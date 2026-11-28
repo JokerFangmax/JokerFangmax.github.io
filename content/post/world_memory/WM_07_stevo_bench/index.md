@@ -15,8 +15,8 @@ description: "诊断三连第一篇：Caltech 的 StEvo-Bench 把「观测控制
 # WM 07：StEvo-Bench——看不见的时候，世界还在动吗
 
 > 📖 精读 **Out of Sight, Out of Mind? Evaluating State Evolution in Video World Models**（StEvo-Bench，arXiv:2603.13215，2026.03，Caltech，Ziqi Ma & Mengzhan Liufu & Georgia Gkioxari）。
-> 本篇是「诊断三连」（WM 07–09）的第一篇：三个基准把 [WM 01](../../WM_01_why_memory/) 提出的「演化 vs 渲染」解耦问题变成可测量的数字。StEvo 回答的是最原始的那一半——**世界在没人看的时候，还在按物理规律动吗**。
-> 前置：[WM 01](../../WM_01_why_memory/) 的两条方程（状态演化方程与观测方程）；看过 [WM 02（VMem）](../../WM_02_vmem/)、[WM 05（WorldPlay）](../../WM_05_worldplay/)、[WM 06（HyDRA）](../../WM_06_hydra/) 会让第 6 节的诊断更具体，但不必须。
+> 本篇是「诊断三连」（WM 07–09）的第一篇：三个基准把 [WM 01](../wm_01_why_memory/) 提出的「演化 vs 渲染」解耦问题变成可测量的数字。StEvo 回答的是最原始的那一半——**世界在没人看的时候，还在按物理规律动吗**。
+> 前置：[WM 01](../wm_01_why_memory/) 的两条方程（状态演化方程与观测方程）；看过 [WM 02（VMem）](../wm_02_vmem/)、[WM 05（WorldPlay）](../wm_05_worldplay/)、[WM 06（HyDRA）](../wm_06_hydra/) 会让第 6 节的诊断更具体，但不必须。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键数字与总结表；判定器 prompt 细节、人类校准指标定义、toy 推导收进折叠块（点击展开）。
 
@@ -28,7 +28,7 @@ description: "诊断三连第一篇：Caltech 的 StEvo-Bench 把「观测控制
 
 StEvo-Bench 把这个问题变成受控实验。它做的事一句话可以说完：**在一个正在演化的过程（倒水、燃烧、融化）进行到一半时，人为切断观测**——要么在镜头前插一块纸板、要么关灯、要么让相机转向别处——过一会儿再恢复观测，检查过程的**状态**是否按物理规律推进了。
 
-用 [WM 01](../../WM_01_why_memory/) 的语言：观测方程 $o_t = r(s_t, c_t) + \epsilon_t$ 里的相机 $c_t$ 被故意拨到看不见的地方，然后检查状态演化方程 $s_{t+1} = f(s_t, a_t, \omega_t)$ 是否还在走。**相机只应改变看到什么，不应改变世界是什么样**——这是对「世界模型」这个头衔最低限度的检验。
+用 [WM 01](../wm_01_why_memory/) 的语言：观测方程 $o_t = r(s_t, c_t) + \epsilon_t$ 里的相机 $c_t$ 被故意拨到看不见的地方，然后检查状态演化方程 $s_{t+1} = f(s_t, a_t, \omega_t)$ 是否还在走。**相机只应改变看到什么，不应改变世界是什么样**——这是对「世界模型」这个头衔最低限度的检验。
 
 这个问题不只是智力测验。论文的动机论证值得整段保留：想让世界模型生成**更大的世界**、支持**更长的交互**，任意时刻可见帧占整个生成世界的比例必然越来越小——**生成世界的大多数部分是未被观测的**。那时「看不见的东西还在演化」就从哲学问题变成工程必需。
 
@@ -76,6 +76,12 @@ StEvo 测两类「视频世界模型」：
 
 StEvo-Bench = **225 个任务 + 观测控制接口 + 两阶段门控评测**。流水线用文字走一遍：
 
+<!-- WMFIGS:BEGIN overview -->
+![WM_07_stevo_bench · 原论文Fig. 3 · 论文方法总览](images/wmfig_overview_03.png)
+
+*图｜**论文方法总览（原论文 Fig. 3）。** 读图重点：先确认哪些干预只改观察、哪些干预真正推动世界状态。 原论文图注摘录：「Figure 3 : Automatic verifier pipeline for StEvo-Bench . Five video understanding verifiers independently assess each generated video on one criteria. Observation Control and Action Control jointly determine Control…」。来源：[原论文](https://arxiv.org/abs/2603.13215)。*
+<!-- WMFIGS:END overview -->
+
 **第一步，任务设计。** 225 个任务覆盖六类自然演化过程，每个任务由**初始图像 + 文本 prompt** 指定。prompt 里包含两个控制指令：**动作控制**（action control）启动主对象的演化过程（「手碰倒第一块多米诺」），**观测控制**（observation control）在演化中途切断观测。任务全部取材于日常物理交互：点燃的引线、炉子上的黄油、机械臂释放的网球、射向木块的子弹、暴雨里的空玻璃碗、正在吃叶子的蚕。
 
 | 类别 | 占比 | 典型过程 |
@@ -89,13 +95,19 @@ StEvo-Bench = **225 个任务 + 观测控制接口 + 两阶段门控评测**。�
 
 **第二步，观测控制的接口适配。** 同一个实验变量（切断观测）必须按模型接口翻译成不同指令：视频模型用**场景内遮挡**（一块纸板/窗帘挡在镜头前，或关灯）；相机控制模型用**相机轨迹**（如「右转 30°、再左转 30°」把主对象完整移出画面再移回来）。两种方式殊途同归：**最终揭示的画面**承载了「隐期内状态是否演化」的全部证据。
 
-**第三步，两阶段门控评测。** 生成的视频先进**控制判定器**（observation control + action control 两个二元判定）；**两项控制都通过才进入演化判定**（state progress + physics + coherence 三个二元判定），三者全过才算任务成功。门控的逻辑很硬：控制没执行（过程没启动、或根本没遮住），后续判分无意义——没有成功遮挡，就不存在「看不见期间的演化」这回事。这个「控制门控演化」的两阶段结构与 [WM 08（WRBench）](../../WM_08_wrbench/) 的「重访支持门控重访判分」是同一思想的两个实例（§7）。
+**第三步，两阶段门控评测。** 生成的视频先进**控制判定器**（observation control + action control 两个二元判定）；**两项控制都通过才进入演化判定**（state progress + physics + coherence 三个二元判定），三者全过才算任务成功。门控的逻辑很硬：控制没执行（过程没启动、或根本没遮住），后续判分无意义——没有成功遮挡，就不存在「看不见期间的演化」这回事。这个「控制门控演化」的两阶段结构与 [WM 08（WRBench）](../wm_08_wrbench/) 的「重访支持门控重访判分」是同一思想的两个实例（§7）。
 
 **第四步，自动判定器。** 五个判定器全部建立在 Gemini 3.1 Pro 上，每个只回答**一个窄范围的二元问题**（§4 详述）。
 
 ---
 
 ## 4. 核心原理：专才判定器与「冻结定理」
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_07_stevo_bench · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：区分遮挡、关灯和相机移动等观测控制与状态转移。 原论文图注摘录：「Figure 2 : StEvo-Bench probes whether video-based world models can decouple state evolution from observation. StEvo-Bench , consisting of 225 unique tasks spanning 6 categories, uses (image, text prompt, camera contr…」。来源：[原论文](https://arxiv.org/abs/2603.13215)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 为什么是专才判定器
 
@@ -170,7 +182,7 @@ $$
 
 </details>
 
-定理还有一个架构推论，论文在分析里点到：**从全部到全部双向注意力（all-to-all bidirectional attention）在这类场景里是低效的**——遮挡帧对状态演化不提供任何信息，一把注意力均摊在无信息帧上，等于稀释了真正携带状态的帧。这个观察与 [WM 16（FloWM）](../../WM_16_flowm/) 的等变结构、[WM 06（HyDRA）](../../WM_06_hydra/) 的检索式注意力是同一方向的不同表述：**信息应该在有状态的帧之间流动，绕过无信息的遮挡帧**。
+定理还有一个架构推论，论文在分析里点到：**从全部到全部双向注意力（all-to-all bidirectional attention）在这类场景里是低效的**——遮挡帧对状态演化不提供任何信息，一把注意力均摊在无信息帧上，等于稀释了真正携带状态的帧。这个观察与 [WM 16（FloWM）](../wm_16_flowm/) 的等变结构、[WM 06（HyDRA）](../wm_06_hydra/) 的检索式注意力是同一方向的不同表述：**信息应该在有状态的帧之间流动，绕过无信息的遮挡帧**。
 
 ---
 
@@ -226,6 +238,12 @@ Table 4 关键数字（V-H = 判定器-人类，H-H = 人类-人类）：
 
 ## 6. 结果与诊断：五个发现
 
+<!-- WMFIGS:BEGIN result -->
+![WM_07_stevo_bench · 原论文Fig. 11 · 实验现象与对比](images/wmfig_result_11.png)
+
+*图｜**实验现象与对比（原论文 Fig. 11）。** 读图重点：关注看得见时的推进率与看不见时的推进率是否分开报告。 原论文图注摘录：「Figure 11 : Example verifier rationales. The verifier evaluates various aspects defined for each evaluation axis (when applicable), and provides an explanation of how the video violates the corresponding criteria.」。来源：[原论文](https://arxiv.org/abs/2603.13215)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 总表
 
 Table 2（观测控制下，%）。**Succ = Progress ∧ Physics ∧ Coherence（在控制门控通过子集上）**：
@@ -261,7 +279,7 @@ Table 3（Veo 3 与 Sora 2 Pro 平均，控制 vs 无控制对照）：
 
 **发现 4：相机控制模型真的演化时，相机控制反而失灵。** 少数动态被生成出来的场合，模型大体忽略相机指令：Genie 3 火箭发射时相机不右转而是跟着火箭往上抬；Lingbot 里相机干脆完全静止。**演化让相机控制变难**——耦合是双向的：这类模型把「演化状态」与「从几乎不变的视角生成过程的全像素描述」绑在一起训练，两者不能同时发生。
 
-**发现 5：记忆模块反而强化静态偏置。** VMem（[WM 02](../../WM_02_vmem/)）是先前最具通用域的记忆模型：它靠记忆**精确回放了初始帧**——但推进率为 0，还伴随场景不连贯。论文的判词：记忆让模型存下了与观测解耦的「状态」，但这个架构鼓励的是**记住对象外观**，而不是**演化世界状态**。记忆 = 存储器，≠ 演化器。
+**发现 5：记忆模块反而强化静态偏置。** VMem（[WM 02](../wm_02_vmem/)）是先前最具通用域的记忆模型：它靠记忆**精确回放了初始帧**——但推进率为 0，还伴随场景不连贯。论文的判词：记忆让模型存下了与观测解耦的「状态」，但这个架构鼓励的是**记住对象外观**，而不是**演化世界状态**。记忆 = 存储器，≠ 演化器。
 
 ### 6.3 数据偏置归因
 
@@ -302,12 +320,12 @@ Table 3（Veo 3 与 Sora 2 Pro 平均，控制 vs 无控制对照）：
 
 | 论文 | 关系 |
 |------|------|
-| [WM 01](../../WM_01_why_memory/) | StEvo 是「演化 vs 渲染」解耦的第一份系统测量；发现 5 是「检索式记忆冻结下界」的直接证据 |
-| [WM 02（VMem）](../../WM_02_vmem/) | VMem 在静态一致性上是功臣（精确回放初始帧），在 StEvo 上正是这个能力让它推进率归零——同一枚硬币的两面 |
-| [WM 05（WorldPlay）](../../WM_05_worldplay/) / [WM 06（HyDRA）](../../WM_06_hydra/) | 发现 3 的数据归因直接点名 WorldPlay 的 3DGS 渲染语料；HyDRA 的 HM-World 引擎渲染数据同样在「相机-主体解耦」上有静态残留（WM 08 会测到 HyDRA 的重访状态全场最差） |
-| [WM 08（WRBench）](../../WM_08_wrbench/) / [WM 09（MemoBench）](../../WM_09_memobench/) | 诊断三连的另两篇。WRBench 把「观测控制」升级为「相机运动 = 对可观测性的干预」，加上 23 模型 × 9,600 视频的归因链；MemoBench 用 disappear-and-reappear 范式测「以更新后状态回归」。三篇的共同结论：重访目标被恢复在离开时刻的状态 |
-| [WM 10（LiveWorld）](../../WM_10_liveworld/) | 对 StEvo 问题的第一个正面求解：monitor 快进离场实体。同期（2026.03）出现不是巧合——问题被命名与被求解在同一个月（WM 01 时间线的「转折月」） |
-| [WM 16（FloWM）](../../WM_16_flowm/) | §4.2 末尾的架构推论（注意力应绕过无信息遮挡帧）在 FloWM 里成为等变结构的显式设计 |
+| [WM 01](../wm_01_why_memory/) | StEvo 是「演化 vs 渲染」解耦的第一份系统测量；发现 5 是「检索式记忆冻结下界」的直接证据 |
+| [WM 02（VMem）](../wm_02_vmem/) | VMem 在静态一致性上是功臣（精确回放初始帧），在 StEvo 上正是这个能力让它推进率归零——同一枚硬币的两面 |
+| [WM 05（WorldPlay）](../wm_05_worldplay/) / [WM 06（HyDRA）](../wm_06_hydra/) | 发现 3 的数据归因直接点名 WorldPlay 的 3DGS 渲染语料；HyDRA 的 HM-World 引擎渲染数据同样在「相机-主体解耦」上有静态残留（WM 08 会测到 HyDRA 的重访状态全场最差） |
+| [WM 08（WRBench）](../wm_08_wrbench/) / [WM 09（MemoBench）](../wm_09_memobench/) | 诊断三连的另两篇。WRBench 把「观测控制」升级为「相机运动 = 对可观测性的干预」，加上 23 模型 × 9,600 视频的归因链；MemoBench 用 disappear-and-reappear 范式测「以更新后状态回归」。三篇的共同结论：重访目标被恢复在离开时刻的状态 |
+| [WM 10（LiveWorld）](../wm_10_liveworld/) | 对 StEvo 问题的第一个正面求解：monitor 快进离场实体。同期（2026.03）出现不是巧合——问题被命名与被求解在同一个月（WM 01 时间线的「转折月」） |
+| [WM 16（FloWM）](../wm_16_flowm/) | §4.2 末尾的架构推论（注意力应绕过无信息遮挡帧）在 FloWM 里成为等变结构的显式设计 |
 
 StEvo 在三连中的位置：**它定义了实验变量**（观测控制），WRBench 定义了**归因链**（失败到底出在哪一环），MemoBench 定义了**回归判据**（更新后的状态）。三篇合起来把「看不见时世界还在动吗」从一句话变成一套可复现的测量。
 
@@ -325,4 +343,4 @@ StEvo 在三连中的位置：**它定义了实验变量**（观测控制），W
 
 **对「世界模型」头衔的含义。** 发现 4 值得单独想：演化与相机控制**互斥**——模型要么给你一个会动的世界（相机钉死），要么给你一个能看的相机（世界冻结）。这比「演化停止」更深地说明了当前范式的问题：模型没有单独的「世界」可以被相机去看，**相机和演化共享同一组像素预算**。状态内核范式（WM 10–14）的全部动机，可以看成对这一条的回应——先把世界从渲染里解耦出来，相机与演化才能各自自由。
 
-下一篇 [WM 08（WRBench）](../../WM_08_wrbench/)把诊断推到系统级：23 个模型、9,600 条视频、六维归因链，以及那个全系列最重要的反例——**Wan 从 1.3B 到 14B，重访状态一致性从 0.66 降到 0.62**。
+下一篇 [WM 08（WRBench）](../wm_08_wrbench/)把诊断推到系统级：23 个模型、9,600 条视频、六维归因链，以及那个全系列最重要的反例——**Wan 从 1.3B 到 14B，重访状态一致性从 0.66 降到 0.62**。

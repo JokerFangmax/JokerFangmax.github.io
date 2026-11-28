@@ -15,7 +15,7 @@ description: "世界模型记忆系列第 15 篇：Causal-JEPA（ICML 2026）把
 # WM 15：Causal-JEPA——把掩码当作干预，让交互推理成为必需
 
 > 📖 本篇精读 **Causal-JEPA: Learning World Models through Object-Level Latent Masking**（Nam, Le Lidec, Maes, LeCun, Balestriero；ICML 2026, arXiv:2602.11389）。它是本系列「结构先验」组的第一篇：WM 02–14 都在**给模型加记忆**（检索库、SSM、程序化状态），这一组反其道而行——**不改记忆模块，改表征本身的结构**。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的「两条方程」框架；知道 transformer 与自监督学习的基本形态即可。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的「两条方程」框架；知道 transformer 与自监督学习的基本形态即可。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。学过的读者沿主线快速回忆，初学者按需展开折叠块深入学习。
 
@@ -53,6 +53,12 @@ C-JEPA 的问题：**能不能设计一个学习目标，让「理解交互」�
 
 C-JEPA 是一个对象中心世界模型的**潜在预测器**（latent predictor），整体流程：
 
+<!-- WMFIGS:BEGIN overview -->
+![WM_15_causal_jepa · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：先辨认哪个对象的历史被遮掉、哪些实体仍然可见。 原论文图注摘录：「Figure 1: C-JEPA training pipeline. A frozen encoder extracts object-centric representations, followed by selective masking across history. The predictor recovers masked history slots and predicts future latent state…」。来源：[原论文](https://arxiv.org/abs/2602.11389)。*
+<!-- WMFIGS:END overview -->
+
 1. **编码**：冻结的对象中心编码器把历史窗口的视频帧变成实体 token 序列 $Z_T = \{S_T, U_T\}$——物体 slot $S$ 加上辅助变量 $U$（动作、本体感受，作为独立实体节点而非拼接进物体 latent）。
 2. **掩码**：按掩码集合 $M$ 选出若干对象，把它们的**全部历史 token**（保留最早时刻 $t_0$ 作为身份锚点）替换为可学习的掩码 token。
 3. **补全 + 预测**：ViT 风格双向注意力预测器同时补全历史中被掩的 token、预测未来 token。
@@ -63,6 +69,12 @@ C-JEPA 是一个对象中心世界模型的**潜在预测器**（latent predicto
 ---
 
 ## 4. 推导：掩码为什么等于干预
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_15_causal_jepa · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：理解掩码如何切断自动力学捷径，迫使预测器利用交互影响邻域。 原论文图注摘录：「Figure 2: Object-level latent masking in C-JEPA. Selected object slots are masked across time, except for a minimal identity anchor, forcing the predictor to infer object dynamics from interactions with other objects…」。来源：[原论文](https://arxiv.org/abs/2602.11389)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 掩 token：身份锚点 + 时间嵌入
 
@@ -212,6 +224,12 @@ CLEVRER 的反事实问题（「如果移走红球，蓝球还会撞上吗？」
 
 ## 6. 实验：只有实跑验证过的数字
 
+<!-- WMFIGS:BEGIN result -->
+![WM_15_causal_jepa · 原论文Fig. 3 · 实验现象与对比](images/wmfig_result_03.png)
+
+*图｜**实验现象与对比（原论文 Fig. 3）。** 读图重点：看反事实推理与规划任务，不要只看普通下一帧重建。 原论文图注摘录：「Figure 3: Comparison of auxiliary variable integration methods.」。来源：[原论文](https://arxiv.org/abs/2602.11389)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 CLEVRER 反事实 VQA：+21.13
 
 掩码对象数 $|M|$ 扫描（VideoSAUR 编码器，OC-JEPA = 同架构但不掩历史，是干净到极致的消融）：
@@ -277,10 +295,10 @@ tube 掩码（时空连续管道）在 50% 预算下**崩到 5.33%**；对象级
 
 | 关联 | 关系 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | 「误差斜率 = 无知程度」的表征版：WM 01 说记忆容器决定演化知识上限，本篇说**训练目标决定 latent 里有没有交互知识可存** |
-| [WM 16 FloWM](../WM_16_flowm/) | 「结构先验」组的两半：本篇用**干预**（掩码）逼出交互结构，FloWM 用**对称性**（等变）逼出空间结构——一个改「学什么」，一个改「怎么放」 |
+| [WM 01](../wm_01_why_memory/) | 「误差斜率 = 无知程度」的表征版：WM 01 说记忆容器决定演化知识上限，本篇说**训练目标决定 latent 里有没有交互知识可存** |
+| [WM 16 FloWM](../wm_16_flowm/) | 「结构先验」组的两半：本篇用**干预**（掩码）逼出交互结构，FloWM 用**对称性**（等变）逼出空间结构——一个改「学什么」，一个改「怎么放」 |
 | WM 02–09（视觉记忆工程 + 基准） | 那些方法在**像素/特征层**外挂记忆；本篇证明同一个世界建模目标换到对象 latent + 掩码目标，反事实与规划能力来自目标函数本身 |
-| [WM 14 可编程世界模型](../WM_14_programmable_wm/) | WM 14 把结构**显式写进**状态（程序/规则）；本篇把结构**隐式压进**目标函数——结构先验的两种注入位置 |
+| [WM 14 可编程世界模型](../wm_14_programmable_wm/) | WM 14 把结构**显式写进**状态（程序/规则）；本篇把结构**隐式压进**目标函数——结构先验的两种注入位置 |
 
 对因果推断背景的读者：推论 1 与 ICP/IRM 的对应（每种掩码 = 一个环境，跨环境稳定依赖 = 干预稳定依赖）是把不变性学习从「数据分布漂移」搬到「预测器可观测性干预」——一个干净但尚未在真实因果图数据上验证的移植（见 §8）。
 
@@ -298,4 +316,4 @@ tube 掩码（时空连续管道）在 50% 预算下**崩到 5.33%**；对象级
 
 ---
 
-> **下一篇**：[WM 16：FloWM——用等变性把记忆变成一张会流动的地图](../WM_16_flowm/)。同样不改记忆模块、只改结构先验，但从干预换成对称性：如果世界的动力学在任何参考系下都成立，记忆就应该是一张随动作平移、随物体流动的地图。
+> **下一篇**：[WM 16：FloWM——用等变性把记忆变成一张会流动的地图](../wm_16_flowm/)。同样不改记忆模块、只改结构先验，但从干预换成对称性：如果世界的动力学在任何参考系下都成立，记忆就应该是一张随动作平移、随物体流动的地图。

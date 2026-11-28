@@ -16,8 +16,8 @@ description: "诊断三连第二篇，全系列的范式转折支点：WRBench�
 
 > 📖 精读 **Current World Models Lack a Persistent State Core**（WRBench，arXiv:2606.20545，2026.06，USTC + X-Humanoid 等，Jinpeng Lu & Dexu Zhu 等）。
 > 论文开篇引爱因斯坦：「我喜欢认为，即使我不看它，月亮也在那里。」（*I like to think the moon is there even if I am not looking at it.*）
-> 本篇是「诊断三连」的收官之作，也是**全系列的支点**：[WM 07（StEvo）](../../WM_07_stevo_bench/)证明了「看不见时演化停止」，本篇回答那个决定后面所有论文走向的问题——**这个缺陷能不能靠规模和工程惯性修掉**。答案是不能，且有数字。
-> 前置：[WM 01](../../WM_01_why_memory/)（两条方程、检索式记忆的冻结下界）、[WM 07](../../WM_07_stevo_bench/)（观测控制范式）。看过 [WM 06（HyDRA）](../../WM_06_hydra/) 会让 §6.3 的状态载体阶梯更好读。
+> 本篇是「诊断三连」的收官之作，也是**全系列的支点**：[WM 07（StEvo）](../wm_07_stevo_bench/)证明了「看不见时演化停止」，本篇回答那个决定后面所有论文走向的问题——**这个缺陷能不能靠规模和工程惯性修掉**。答案是不能，且有数字。
+> 前置：[WM 01](../wm_01_why_memory/)（两条方程、检索式记忆的冻结下界）、[WM 07](../wm_07_stevo_bench/)（观测控制范式）。看过 [WM 06（HyDRA）](../wm_06_hydra/) 会让 §6.3 的状态载体阶梯更好读。
 >
 > 📂 **阅读方式**：正文只保留主线；指标公式细节、失败案例逐帧取证、toy 参数收进折叠块（点击展开）。
 
@@ -25,7 +25,7 @@ description: "诊断三连第二篇，全系列的范式转折支点：WRBench�
 
 ## 1. 这一篇解决什么问题
 
-[WM 07](../../WM_07_stevo_bench/) 的实验设计有一个隐藏的不便：遮挡由文本指令或相机轨迹「请求」，但模型可能不执行、执行得不完整、或者用别的方式遮住了——**当你看到一段失败的视频时，你不知道失败发生在哪一环**。WRBench 把这个麻烦本身变成研究对象，称之为**视角干预的归因问题**（attribution problem of viewpoint intervention）：
+[WM 07](../wm_07_stevo_bench/) 的实验设计有一个隐藏的不便：遮挡由文本指令或相机轨迹「请求」，但模型可能不执行、执行得不完整、或者用别的方式遮住了——**当你看到一段失败的视频时，你不知道失败发生在哪一环**。WRBench 把这个麻烦本身变成研究对象，称之为**视角干预的归因问题**（attribution problem of viewpoint intervention）：
 
 同一个场景里，prompt 说「卧室里，猫跳上床」，相机转走再转回。如果回来的画面里猫还在地板上，至少有四种互斥的解释——
 
@@ -75,6 +75,12 @@ WRBench 的定位表（论文 Table 1）扫过 VBench / WorldModelBench / WorldS
 
 WRBench 按 VBench 确立的「分解式套件」传统组织成四层。文字流程图：
 
+<!-- WMFIGS:BEGIN overview -->
+![WM_08_wrbench · 原论文Fig. 2 · 论文方法总览](images/wmfig_overview_02.png)
+
+*图｜**论文方法总览（原论文 Fig. 2）。** 读图重点：观察基准如何把世界状态的一致性与视频观感分开。 原论文图注摘录：「Figure 2: WRBench method overview. Natural-25 event-view records supply the scene, event, and viewpoint intervention; WRBenchLib translates each record into a generated video and provenance record per model; the eval…」。来源：[原论文](https://arxiv.org/abs/2606.20545)。*
+<!-- WMFIGS:END overview -->
+
 **第一层，Natural-25 提示套件——定义场景与事件基底。** 25 个场景族（来自 19 种场所，室内户外、人与动物演员都有；家庭室内最大，占 8/25，但每族等额贡献，不奖励记住高频场景）× **四级事件设计**：每个事件按「是否空间位移」×「是否原地形变」分解成 2×2 因子——这直接服务于 §6.1 的因果分析。提示只给初始场景、事件与视角请求，**不透露回归时的终点状态**——生成视频必须自己携带重访状态的全部证据。
 
 **第二层，WRBenchLib——统一交付并记录来源。** 评测单位不是 prompt 也不是视频，而是**事件-视角记录**（event-view record）：
@@ -98,6 +104,12 @@ $u$ 是模型特定输入（轨迹/源视频/几何条件/prompt），$d$ 是实
 ---
 
 ## 4. 核心原理：六维归因链与条件化打分
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_08_wrbench · 原论文Fig. 6 · 关键技术机制](images/wmfig_mechanism_06.png)
+
+*图｜**关键技术机制（原论文 Fig. 6）。** 读图重点：确认评测数据、状态跟踪任务与判定器分别处在哪一层。 原论文图注摘录：「Figure 6: Event-factor pressure splits by factor. Boxplots show per-model metric distributions under the Natural-25 2 × 2 2\times 2 event design; bars summarize event-factor pressure on out-of-view behavior. Contrast…」。来源：[原论文](https://arxiv.org/abs/2606.20545)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 六个维度
 
@@ -190,6 +202,12 @@ $$
 
 ## 6. 结果与诊断：六个发现
 
+<!-- WMFIGS:BEGIN result -->
+![WM_08_wrbench · 原论文Fig. 4 · 实验现象与对比](images/wmfig_result_04.png)
+
+*图｜**实验现象与对比（原论文 Fig. 4）。** 读图重点：重点看规模扩大是否真的提高重访状态恢复能力。 原论文图注摘录：「Figure 4: Metric correlation structure. Model-level Pearson correlations among WRBench diagnostic metrics over the 23 evaluated rows. Visible and re-observed consistency form local blocks, while support remains separ…」。来源：[原论文](https://arxiv.org/abs/2606.20545)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 发现 1：世界一致性要在回归时测，不能从画质读出来
 
 23 个模型层面的相关结构（论文 Figure 4）：
@@ -248,8 +266,8 @@ VerseCrafter 渲染会议室：视觉完整性 D2 = 0.85、可见布局 D3 = 0.8
 | 仅相机镜头控制 | Wan-Fun 四档 | 12–18% | 0.62–0.66 | 视野外什么都不存 |
 | 外置几何适配器 | VerseCrafter、Spatia | 26–28% | **0.584 / 0.586** | 存静态布局（Spatia 的点云在 SLAM 更新前**用 SAM2 剥掉了动态物体**——云是纯静态的） |
 | 源视频载体 | ReCamMaster、InSpatio | 58–62% | 0.616 / 0.664 | 动力学是**借来的**——从条件流里借，不是推断的持久状态 |
-| 显式重现记忆 | HyDRA（[WM 06](../../WM_06_hydra/)） | 33.2% | **0.445（全场最差）** | 相机精度全场最佳 0.822 + 合成语料（HM-World）域外回退 |
-| 专用离场状态适配器 | LiveWorld（[WM 10](../../WM_10_liveworld/)） | 39.6% | 0.600 | 前向幻觉主体，回归时**一个坐姿人变两个蹲姿人**（原地形变 D6 ≈ 0.31–0.40） |
+| 显式重现记忆 | HyDRA（[WM 06](../wm_06_hydra/)） | 33.2% | **0.445（全场最差）** | 相机精度全场最佳 0.822 + 合成语料（HM-World）域外回退 |
+| 专用离场状态适配器 | LiveWorld（[WM 10](../wm_10_liveworld/)） | 39.6% | 0.600 | 前向幻觉主体，回归时**一个坐姿人变两个蹲姿人**（原地形变 D6 ≈ 0.31–0.40） |
 | 姿态/动作条件 | LingBot 两档 | **6.0–6.4%** | 0.663†/0.725†（n=30/32） | 可见状态全场最强 0.876/0.735，但相机执行崩到 0.468——**持久状态恰好在要检查它的时候不可判** |
 
 阶梯在**访问修复上单调，在终点绑定上平坦**。LiveWorld 自己的消融把这一点钉死：去掉事件演化引擎（w/o Event Evo），前景保真 VQA 从 59 崩到 18，背景几何纹丝不动——**纯空间记忆从不写入隐藏动态**。
@@ -295,13 +313,13 @@ VerseCrafter 渲染会议室：视觉完整性 D2 = 0.85、可见布局 D3 = 0.8
 
 | 论文 | 关系 |
 |------|------|
-| [WM 07（StEvo）](../../WM_07_stevo_bench/) | WRBench 把 StEvo 的「观测控制」升级为「相机 = 干预」+ 归因链；StEvo 的两阶段门控（控制门控演化）与 WRBench 的「支持门控重访」是同一思想的两次实例化 |
-| [WM 01](../../WM_01_why_memory/) | 发现 1 是「检索式记忆冻结下界」的 23 模型版；发现 4 回答了 WM 01 提出的第五问「scaling 为什么不修复」——**不是数据里没有看不见的演化（Veo 3 的 $q \approx 0.4$），是没有任何损失把回归终点写回状态** |
-| [WM 06（HyDRA）](../../WM_06_hydra/) | HyDRA 在 WRBench 上拿到最矛盾的档案：相机精度全场第一（0.822）、重访状态全场最差（0.445）——HM-World 合成语料教会它精确执行相机，也在未观测区域把它拉回合成域（后院变成城市广场） |
-| [WM 09（MemoBench）](../../WM_09_memobench/) | 诊断三连收官：disappear-and-reappear 范式直接把「以更新后状态回归」做成判据，补上 WRBench 没有真值回归片段的缺口 |
-| [WM 10（LiveWorld）](../../WM_10_liveworld/) | 状态载体阶梯的「专用离场适配器」一级；其回归重复主体的失败签名（E.5）是「生成式前向模拟 ≠ 状态保存」的直接证据 |
-| [WM 12–14](../../WM_12_stateplay/) | 发现 5/6 是状态内核范式的直接动机：既然没有任何载体存 what、没有任何信号写终点，就把状态从渲染里拿出来（StatePlay 的双分支、MASS 的逻辑引擎、PWM 的程序内核分别对应 long-to-short 配方的不同实现） |
-| [WM 15（C-JEPA）](../../WM_15_causal_jepa/) | 「what-memory 该怎么训」的表示学习侧答案：对象级掩码人为制造部分可观测性，反事实查询堵死捷径——正是发现 6 要的那个监督信号的一种构造方式 |
+| [WM 07（StEvo）](../wm_07_stevo_bench/) | WRBench 把 StEvo 的「观测控制」升级为「相机 = 干预」+ 归因链；StEvo 的两阶段门控（控制门控演化）与 WRBench 的「支持门控重访」是同一思想的两次实例化 |
+| [WM 01](../wm_01_why_memory/) | 发现 1 是「检索式记忆冻结下界」的 23 模型版；发现 4 回答了 WM 01 提出的第五问「scaling 为什么不修复」——**不是数据里没有看不见的演化（Veo 3 的 $q \approx 0.4$），是没有任何损失把回归终点写回状态** |
+| [WM 06（HyDRA）](../wm_06_hydra/) | HyDRA 在 WRBench 上拿到最矛盾的档案：相机精度全场第一（0.822）、重访状态全场最差（0.445）——HM-World 合成语料教会它精确执行相机，也在未观测区域把它拉回合成域（后院变成城市广场） |
+| [WM 09（MemoBench）](../wm_09_memobench/) | 诊断三连收官：disappear-and-reappear 范式直接把「以更新后状态回归」做成判据，补上 WRBench 没有真值回归片段的缺口 |
+| [WM 10（LiveWorld）](../wm_10_liveworld/) | 状态载体阶梯的「专用离场适配器」一级；其回归重复主体的失败签名（E.5）是「生成式前向模拟 ≠ 状态保存」的直接证据 |
+| [WM 12–14](../wm_12_stateplay/) | 发现 5/6 是状态内核范式的直接动机：既然没有任何载体存 what、没有任何信号写终点，就把状态从渲染里拿出来（StatePlay 的双分支、MASS 的逻辑引擎、PWM 的程序内核分别对应 long-to-short 配方的不同实现） |
+| [WM 15（C-JEPA）](../wm_15_causal_jepa/) | 「what-memory 该怎么训」的表示学习侧答案：对象级掩码人为制造部分可观测性，反事实查询堵死捷径——正是发现 6 要的那个监督信号的一种构造方式 |
 | VBench（本文 [2, 9]） | WRBench 继承其「分解式 + 人校准 + 开源」的基准工程范式，但换掉测量对象 |
 
 WRBench 在系列里的位置可以一句话说清：**它是「诊断」与「开药」之间的铰链**。发现 1–4 证明问题不随规模消失，发现 5–6 把病名写到架构（what-memory 缺失）与训练目标（终点持久性没人监督）上——后面 WM 10–16 的每一条路线，都是对这两张病单的回应。
@@ -312,7 +330,7 @@ WRBench 在系列里的位置可以一句话说清：**它是「诊断」与「�
 
 **条件化打分的循环风险。** 重访分只在可判子集上算，而「可判」由一个 VLM 门控裁定——门控偏松会把不可判的错回归计入分母拉低分数，偏紧会反过来。论文用独立门控 VLM + 人类裁定校准（重访维度的 judgeability 一致 0.94+）压住了这个问题，但门控本身仍是生成模型时代的工具在诊断生成模型——WM 01 第五问（评测会不会循环）在这里比在 StEvo 更尖锐，因为门控直接决定了分母。
 
-**0.62–0.66 的带子是模型的天花板还是测量的地板？** 全场重访状态锁死在 0.62–0.66，另一种解释是 Qwen-3.5-9B 探针对「正确回归」的判分本身有系统性压低（人类 AC1 0.937 说明方向可信，但绝对水平未必无偏）。区分这两种解释需要真值对照——这正是 [WM 09（MemoBench）](../../WM_09_memobench/) 用 360 个真值片段做的事。
+**0.62–0.66 的带子是模型的天花板还是测量的地板？** 全场重访状态锁死在 0.62–0.66，另一种解释是 Qwen-3.5-9B 探针对「正确回归」的判分本身有系统性压低（人类 AC1 0.937 说明方向可信，但绝对水平未必无偏）。区分这两种解释需要真值对照——这正是 [WM 09（MemoBench）](../wm_09_memobench/) 用 360 个真值片段做的事。
 
 **访问与正确性的权衡可能被接口夸大。** LingBot「相机执行崩、可见状态强」的档案，一部分可能是**评测接口与模型接口的错配**（论文附录也承认 GameCraft 的动作接口与规定的 yaw 协议部分错配）。「范式决定出题权」的大结论有 23 行支撑，但单行的极端数字（如 LingBot 0.468 的 CamPrec）要留接口余量地读。
 
@@ -320,4 +338,4 @@ WRBench 在系列里的位置可以一句话说清：**它是「诊断」与「�
 
 **对「状态内核」论文的反向要求。** 发现 6 提出的 long-to-short 配方有一个隐含前提：长视野训练学到的持久性可以**迁移**到短程受控相机场景。LingBot 行显示学到的状态与相机控制会互相缠住——迁移不是免费的。WM 12–14 的显式内核能否解开这个缠结，是诊断之后真正要回答的问题。
 
-三连的最后一篇 [WM 09（MemoBench）](../../WM_09_memobench/)给诊断补上最后一块：**带真值的回归测试**——360 个片段里，目标该以什么状态回来，是先写好的。
+三连的最后一篇 [WM 09（MemoBench）](../wm_09_memobench/)给诊断补上最后一块：**带真值的回归测试**——360 个片段里，目标该以什么状态回来，是先写好的。

@@ -15,7 +15,7 @@ description: "诊断三连收官：MemoBench 用 disappear-and-reappear 范式�
 
 # WM 09：MemoBench——消失-重现范式下的动态记忆评测
 
-> 📖 本篇是诊断三连（[WM 07](../WM_07_stevo_bench/) → [WM 08](../WM_08_wrbench/) → 本篇）的收官。前置：[WM 01](../WM_01_why_memory/)（「回放 vs 演化」论点与 toy 的误差斜率）。
+> 📖 本篇是诊断三连（[WM 07](../wm_07_stevo_bench/) → [WM 08](../wm_08_wrbench/) → 本篇）的收官。前置：[WM 01](../wm_01_why_memory/)（「回放 vs 演化」论点与 toy 的误差斜率）。
 > 论文：*MemoBench: Benchmarking World Modeling in Dynamically Changing Environments*（arXiv:2606.27537，Harvard / MIT / MIT-IBM Watson / BU / Google / JHU / CMU / Kempner Institute）。数据、代码与排行榜开源（github.com/MemoBench-Team）。
 > 📂 **阅读方式**：正文只保留主线；推导、数字标本与协议细节收进折叠块。
 
@@ -45,13 +45,19 @@ WM 01 §1.3 把失败分成「静态一致性失败」（厨房变了）与「�
 
 ## 2. 所需背景最小集
 
-- [WM 01](../WM_01_why_memory/) §1.2 的两条方程（$s_{t+1}=f(s_t,a_t,\omega_t)$ 与 $o_t=r(s_t,c_t)+\epsilon_t$）——MemoBench 的全部指标设计都在逼问「模型有没有在替看不见的 $s$ 演化」；
-- [WM 01](../WM_01_why_memory/) §4 的 toy 结论一：检索式记忆对动态量的误差随离开时长线性增长，斜率 = 对动力学的无知程度；
-- [WM 08](../WM_08_wrbench/) 的相机执行门槛（先验证相机真的动了，再谈一致性）——本篇 §6 的「搭便车」现象是同一主题的独立复现。
+- [WM 01](../wm_01_why_memory/) §1.2 的两条方程（$s_{t+1}=f(s_t,a_t,\omega_t)$ 与 $o_t=r(s_t,c_t)+\epsilon_t$）——MemoBench 的全部指标设计都在逼问「模型有没有在替看不见的 $s$ 演化」；
+- [WM 01](../wm_01_why_memory/) §4 的 toy 结论一：检索式记忆对动态量的误差随离开时长线性增长，斜率 = 对动力学的无知程度；
+- [WM 08](../wm_08_wrbench/) 的相机执行门槛（先验证相机真的动了，再谈一致性）——本篇 §6 的「搭便车」现象是同一主题的独立复现。
 
 ---
 
 ## 3. 基准总览：数据、结构与评测套件
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_09_memobench · 原论文Fig. 2 · 论文方法总览](images/wmfig_overview_02.png)
+
+*图｜**论文方法总览（原论文 Fig. 2）。** 读图重点：注意消失—状态变化—重新出现这一完整测试链。 原论文图注摘录：「Figure 2 : Data curation pipeline for MemoBench . Left: synthetic data (196 clips, 14 scene subdomains across 5 environment categories) generated in Unreal Engine 5. Right: real-world data (164 clips, 30 physical-sta…」。来源：[原论文](https://arxiv.org/abs/2606.27537)。*
+<!-- WMFIGS:END overview -->
 
 **一句话主线**：两条数据管线各造一半真值——合成管线（Unreal Engine 5）负责空间多样性，真实管线（室内实拍）负责材料多样性；每条片段人工标注两个关键帧把视频切成「可见—消失—重现」三段；评测分两层——自动指标管信号级（质量/检出/保真/相机），LLM-judged VQA 管语义级（四诊断支柱）。
 
@@ -87,6 +93,12 @@ WM 01 §1.3 把失败分成「静态一致性失败」（厨房变了）与「�
 ## 4. 核心指标的设计原理
 
 基准论文的「推导」对象不是损失函数，而是**指标公式为什么这样构造**。四个关键设计各堵一个评测漏洞：
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_09_memobench · 原论文Fig. 1 · 关键技术机制](images/wmfig_mechanism_01.png)
+
+*图｜**关键技术机制（原论文 Fig. 1）。** 读图重点：把对象持久存在、状态变化与相机控制等不同诊断维度区分开。 原论文图注摘录：「Figure 1 : Overview of MemoBench . Rows 1–2 show a synthetic Visible–Disappear–Reappear sequence and its camera trajectory; Rows 3–4 show a real-world state-change sequence (powder pouring). MemoBench contains 196 sy…」。来源：[原论文](https://arxiv.org/abs/2606.27537)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 重现得分（ORS）：为什么用检测而不是 mask IoU
 
@@ -172,6 +184,12 @@ $$
 
 ## 6. 结果：四个发现
 
+<!-- WMFIGS:BEGIN result -->
+![WM_09_memobench · 原论文Fig. 7 · 实验现象与对比](images/wmfig_result_07.png)
+
+*图｜**实验现象与对比（原论文 Fig. 7）。** 读图重点：观察图中对比的是外观一致性还是状态演化正确性。 原论文图注摘录：「Figure 7 : Qualitative comparison of geometric fidelity and perceptual quality on a synthetic clip. SVC preserves scene geometry but introduces artifacts, while Matrix-Game 2.0 produces visually sharper frames but dr…」。来源：[原论文](https://arxiv.org/abs/2606.27537)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 发现一：相机不动的模型搭便车
 
 主表（Table 2）里最扎眼的一行是 LTX-Video（TI2V，无相机条件）：**四项通用质量指标里三项第一**（运动平滑 84.4、对象一致 81.6、3D 一致 94.1），ORS 0.330 也不低——但相机可控性只有 17.1。
@@ -241,11 +259,11 @@ Wan2.2 消融还有一个 scaling 教训：加 V-frame 首帧条件给 5B/14B �
 
 | 论文 | 连接 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | toy 结论一（斜率 = 无知程度）的实证版：ActiveFrozen 的 StateTruth = 演化量 $r\Delta$，正是「恢复离开时刻状态」的定量画像 |
-| [WM 07](../WM_07_stevo_bench/) / [WM 08](../WM_08_wrbench/) | 证据链收官：07 命名问题、08 证明 scaling 不修复、09 把「状态对不对」变成逐相位可测的量；三篇共同结论——失败跨控制范式、跨模型家族、跨规模复现 |
-| [WM 10](../WM_10_liveworld/)（下一篇） | 病与药：MemoBench 的 Continuity of Memory 维度直接对应 LiveWorld 的 out-of-sight dynamics；两个基准互补——MemoBench 有真值视频（R 段可算保真），LiveBench 没有真值但用 monitor 预测做参照、且专测长程（260 帧 4 轮） |
+| [WM 01](../wm_01_why_memory/) | toy 结论一（斜率 = 无知程度）的实证版：ActiveFrozen 的 StateTruth = 演化量 $r\Delta$，正是「恢复离开时刻状态」的定量画像 |
+| [WM 07](../wm_07_stevo_bench/) / [WM 08](../wm_08_wrbench/) | 证据链收官：07 命名问题、08 证明 scaling 不修复、09 把「状态对不对」变成逐相位可测的量；三篇共同结论——失败跨控制范式、跨模型家族、跨规模复现 |
+| [WM 10](../wm_10_liveworld/)（下一篇） | 病与药：MemoBench 的 Continuity of Memory 维度直接对应 LiveWorld 的 out-of-sight dynamics；两个基准互补——MemoBench 有真值视频（R 段可算保真），LiveBench 没有真值但用 monitor 预测做参照、且专测长程（260 帧 4 轮） |
 | MIND / WorldScore 等基准 | 论文 Table 1 的对比定位：WorldScore 测场景一致但无对象永久性；MIND（WM 10 附录讨论）把记忆一致性定义为「不变」——本篇 toy 的排序倒挂机制正是对这类设计的警示 |
-| [VG 12](../../video_generation/VG_12_summary/) §8 | 评测循环性问题（用生成模型时代的工具诊断生成模型）在新领域的重演：Gemini-3.1-Pro 当裁判，92.9% 人机一致率只在 GT 视频上验证过 |
+| [VG 12](../../video_generation/vg_12_summary/) §8 | 评测循环性问题（用生成模型时代的工具诊断生成模型）在新领域的重演：Gemini-3.1-Pro 当裁判，92.9% 人机一致率只在 GT 视频上验证过 |
 
 ---
 
@@ -259,4 +277,4 @@ Wan2.2 消融还有一个 scaling 教训：加 V-frame 首帧条件给 5B/14B �
 
 ---
 
-*诊断三连到此收官：**记住 ≠ 知道**有了三份独立证据，且 scaling 不修复、相机条件不产生记忆、静止可以买分。下一篇转向药：[WM 10：LiveWorld](../WM_10_liveworld/)——把世界演化（E）与观测渲染（R）显式解耦的第一种实现。*
+*诊断三连到此收官：**记住 ≠ 知道**有了三份独立证据，且 scaling 不修复、相机条件不产生记忆、静止可以买分。下一篇转向药：[WM 10：LiveWorld](../wm_10_liveworld/)——把世界演化（E）与观测渲染（R）显式解耦的第一种实现。*

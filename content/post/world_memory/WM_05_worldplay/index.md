@@ -15,7 +15,7 @@ description: "WorldPlay（HKUST + 北航 + 腾讯混元，ICML 2026）精读：7
 # WM 05：WorldPlay——Temporal Reframing 对抗长程注意力衰减
 
 > 📖 **WorldPlay: Towards Long-Term Geometric Consistency for Real-Time Interactive World Modeling**（Sun, Zhang, Wang 等，HKUST + Beihang + Tencent Hunyuan，arXiv:2512.14614，**ICML 2026**, PMLR 306）。720p、24 FPS、8×H800，单图或文本起步。
-> 阅读前提：[WM 01](../WM_01_why_memory/)（设计位置表）；[WM 04（RELIC）](../WM_04_relic/)是同期平行工作，建议先读——本篇多处与其对照。
+> 阅读前提：[WM 01](../wm_01_why_memory/)（设计位置表）；[WM 04（RELIC）](../wm_04_relic/)是同期平行工作，建议先读——本篇多处与其对照。
 >
 > 📂 **阅读方式**：正文只留主线；推导与数字标本收进折叠块（点击展开）。
 
@@ -23,7 +23,7 @@ description: "WorldPlay（HKUST + 北航 + 腾讯混元，ICML 2026）精读：7
 
 ## 1. 这一篇解决什么问题
 
-把 [WM 04](../WM_04_relic/) 的三难（实时 + 长程记忆 + 精确控制）原样搬来，WorldPlay 换了一个病灶诊断：
+把 [WM 04](../wm_04_relic/) 的三难（实时 + 长程记忆 + 精确控制）原样搬来，WorldPlay 换了一个病灶诊断：
 
 > 长程一致性失败的直接机制不在「记没记住」，而在**Transformer 的长程衰减**——即使关键的过去帧完好地躺在上下文里，随着相对距离增长，它对当前预测的影响力也在持续走弱，直到超出 RoPE 的训练插值范围。
 
@@ -43,7 +43,7 @@ description: "WorldPlay（HKUST + 北航 + 腾讯混元，ICML 2026）精读：7
 
 ## 2. 背景最小集
 
-**任务形态**：next-chunk 预测——把视频 latent 按每 4 个 latent（16 帧）分 chunk，因果地逐 chunk 生成，条件是过去观测、动作序列与文本/图像。底座是 Wan / HunyuanVideo 一类的 DiT 视频扩散模型（flow matching 训练，[VG 01](../../video_generation/VG_01_diffusion_basics/)）。
+**任务形态**：next-chunk 预测——把视频 latent 按每 4 个 latent（16 帧）分 chunk，因果地逐 chunk 生成，条件是过去观测、动作序列与文本/图像。底座是 Wan / HunyuanVideo 一类的 DiT 视频扩散模型（flow matching 训练，[VG 01](../../video_generation/vg_01_diffusion_basics/)）。
 
 **两类既有解法与各自的死穴**（论文 Table 1 的骨架）：
 
@@ -59,6 +59,12 @@ description: "WorldPlay（HKUST + 北航 + 腾讯混元，ICML 2026）精读：7
 ---
 
 ## 3. 方法总览
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_05_worldplay · 原论文Fig. 3 · 论文方法总览](images/wmfig_overview_03.png)
+
+*图｜**论文方法总览（原论文 Fig. 3）。** 读图重点：从离散动作、连续位姿到历史记忆重建，顺着推理流阅读。 原论文图注摘录：「Figure 3 : Detailed architecture of our autoregressive diffusion transformer. The discrete key is incorporated with time embedding, while the continuous camera pose is injected into causal self-attention through PRoP…」。来源：[原论文](https://arxiv.org/abs/2512.14614)。*
+<!-- WMFIGS:END overview -->
 
 ```
 用户输入（离散按键 + 连续位姿，可互转）
@@ -81,6 +87,12 @@ description: "WorldPlay（HKUST + 北航 + 腾讯混元，ICML 2026）精读：7
 ---
 
 ## 4. 核心原理
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_05_worldplay · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：注意重赋时间位置索引：检索到的远处记忆如何重新获得注意力。 原论文图注摘录：「Figure 2 : Method overview. Given a single image or text prompt to describe a world, WorldPlay performs a next chunk (16 video frames) prediction task to generate future videos conditioned on action from users. For t…」。来源：[原论文](https://arxiv.org/abs/2512.14614)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 Dual Action Representation：一个输入，两种坐标
 
@@ -133,13 +145,13 @@ $$
 
 合法性的来源是任务语义：WorldPlay 的世界以**静态场景**为主（导航探索），一致性要求的是「同一地点同一长相」——几何身份，不是时间演化。对几何身份而言，帧的可用性只取决于「它看到的地点是否相关」，与它是多久前看的无关；真实时间差反而是噪声。所以重赋固定小距离恰好保留了任务需要的那个变量（几何相关性，由 §4.1 的 PRoPE 与检索得分携带），删掉的是任务不需要的变量（绝对时间）。
 
-代价在动态世界显形：一旦场景里有会随时间变化的对象，「时间差无关」的假设就错了——这正是 [WM 01](../WM_01_why_memory/) 两条方程里 $f$（演化）被显式丢弃的又一种方式。WorldPlay 的 promptable event（文本中途触发的气球、彩虹）走的是**文本条件**通道改内容，不经过记忆的时间语义，所以不与此冲突。这条边界要到 [WM 06（HyDRA）](../WM_06_hydra/)的动态主体才开始松动。
+代价在动态世界显形：一旦场景里有会随时间变化的对象，「时间差无关」的假设就错了——这正是 [WM 01](../wm_01_why_memory/) 两条方程里 $f$（演化）被显式丢弃的又一种方式。WorldPlay 的 promptable event（文本中途触发的气球、彩虹）走的是**文本条件**通道改内容，不经过记忆的时间语义，所以不与此冲突。这条边界要到 [WM 06（HyDRA）](../wm_06_hydra/)的动态主体才开始松动。
 
 </details>
 
 ### 4.3 Context Forcing：先对齐条件，再做分布匹配
 
-蒸馏目标（DMD 家族，[VG 06](../../video_generation/VG_06_videoscene/)）：
+蒸馏目标（DMD 家族，[VG 06](../../video_generation/vg_06_videoscene/)）：
 
 $$
 \nabla_\theta \mathcal{L}_{\mathrm{DMD}} = \mathbb{E}_k\big(\nabla_\theta \mathrm{KL}(p_\theta(x_{0:t}) \,\|\, p_{\text{data}}(x_{0:t}))\big)
@@ -166,7 +178,7 @@ $$
 <details>
 <summary><b>Context Forcing 与 Self-Forcing 的谱系</b></summary>
 
-Self-forcing（[WM 03](../WM_03_memory_forcing/) 有梳理）解决的是「学生 rollout 的历史 vs 教师见过的干净历史」这一错配——让学生在自己生成的历史上训练。Context Forcing 解决的是**记忆维度上的同一类错配**：记忆增强的学生，其蒸馏教师也必须带着**同一个**记忆上下文。可以这样排：
+Self-forcing（[WM 03](../wm_03_memory_forcing/) 有梳理）解决的是「学生 rollout 的历史 vs 教师见过的干净历史」这一错配——让学生在自己生成的历史上训练。Context Forcing 解决的是**记忆维度上的同一类错配**：记忆增强的学生，其蒸馏教师也必须带着**同一个**记忆上下文。可以这样排：
 
 | 方法 | 对齐了什么 |
 |------|-----------|
@@ -244,6 +256,12 @@ DiT 与 VAE 混合并行（序列并行 + 注意力并行，按 chunk 内 token 
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_05_worldplay · 原论文Fig. 6 · 实验现象与对比](images/wmfig_result_06.png)
+
+*图｜**实验现象与对比（原论文 Fig. 6）。** 读图重点：把长期一致性与速度分开看，不要把 FPS 当作记忆准确率。 原论文图注摘录：「Figure 6 : Qualitative comparisons with existing methods. WorldPlay achieves the state-of-the-art long-term consistency ( shown in red boxes ) and visual quality across diverse scenes, including both first- and third…」。来源：[原论文](https://arxiv.org/abs/2512.14614)。*
+<!-- WMFIGS:END result -->
+
 **协议**：600 测试用例（DL3DV + 游戏视频 + AI 生成图像）。短期（61 帧）直接对真值比；**长期（≥250 帧）用定制往返轨迹**——沿定制轨迹走到头再原路返回，在返程上与去程对应帧比 PSNR/SSIM/LPIPS，动作用 ViPE 重建位姿后算 $R_{\text{dist}}$ / $T_{\text{dist}}$。**往返轨迹是把「重访一致性」直接做成考题**的设计（与 RELIC 的预定义动作脚本不同——那边考控制，这边考记忆）。
 
 | 模型 | 实时 | 短期 PSNR | 长期 PSNR | 长期 SSIM | 长期 LPIPS | 长期 $R_{\text{dist}}$ | 长期 $T_{\text{dist}}$ |
@@ -272,14 +290,14 @@ DiT 与 VAE 混合并行（序列并行 + 注意力并行，按 chunk 内 token 
 
 | 对照 | WorldPlay | 对方 | 分歧点 |
 |------|-----------|------|--------|
-| **[WM 04 RELIC](../WM_04_relic/)**（同期，互引） | 重写位置索引，记忆全分辨率、按需重建 | 压缩 token，记忆全历史、6× 下采样 | 同一病症（长程 token 衰减 / 超出 RoPE 范围）两种手术：改坐标 vs 缩内容。RELIC 的 6× schedule 目标恰是「塞回 5 s 位置编码范围」——它用压缩回避了 WorldPlay 用 reframing 正面强攻的问题 |
-| [WM 02 VMem](../WM_02_vmem/) / WorldMem | 检索后**还要重赋位置**——「找回来」与「用得上」是两步 | 检索即终点 | WorldPlay 的贡献点恰在第二步：Fig. 4 的三格对比（全上下文 / 绝对索引 / 相对索引）说明**检索对了但索引不对，照样失效** |
-| [WM 03 Memory Forcing](../WM_03_memory_forcing/) | 记忆检索是架构内的（FOV + 相机距离），训练协议攻蒸馏侧 | 记忆是外挂几何索引，训练协议攻使用侧 | 「教模型用记忆」的两条路径：改数据课程 vs 对齐蒸馏条件 |
+| **[WM 04 RELIC](../wm_04_relic/)**（同期，互引） | 重写位置索引，记忆全分辨率、按需重建 | 压缩 token，记忆全历史、6× 下采样 | 同一病症（长程 token 衰减 / 超出 RoPE 范围）两种手术：改坐标 vs 缩内容。RELIC 的 6× schedule 目标恰是「塞回 5 s 位置编码范围」——它用压缩回避了 WorldPlay 用 reframing 正面强攻的问题 |
+| [WM 02 VMem](../wm_02_vmem/) / WorldMem | 检索后**还要重赋位置**——「找回来」与「用得上」是两步 | 检索即终点 | WorldPlay 的贡献点恰在第二步：Fig. 4 的三格对比（全上下文 / 绝对索引 / 相对索引）说明**检索对了但索引不对，照样失效** |
+| [WM 03 Memory Forcing](../wm_03_memory_forcing/) | 记忆检索是架构内的（FOV + 相机距离），训练协议攻蒸馏侧 | 记忆是外挂几何索引，训练协议攻使用侧 | 「教模型用记忆」的两条路径：改数据课程 vs 对齐蒸馏条件 |
 | Gen3C（显式 3D 路线） | 隐式几何先验 + 记忆 | 显式 3D 表示渲染条件帧 | Table 2 里 Gen3C 短期 PSNR 更高（21.68）但长期被反超（15.37 vs 18.94）——显式表示的深度/对齐误差在长程累积，隐式先验更稳 |
-| [VG 12 §8](../../video_generation/VG_12_summary/) | 蒸馏保住了记忆（18.94@4 NFE） | — | 「蒸馏压平采样空间」的效率-能力冲突在这里被 Context Forcing 部分解开：对齐条件后，蒸馏不仅不伤记忆反而增益 |
-| [WM 06 HyDRA](../WM_06_hydra/)（下一篇） | 静态世界假设合法（§4.2 折叠块） | 动态主体进场 | reframing 删掉的「绝对时间」变量，正是 HyDRA 要还给记忆的东西 |
+| [VG 12 §8](../../video_generation/vg_12_summary/) | 蒸馏保住了记忆（18.94@4 NFE） | — | 「蒸馏压平采样空间」的效率-能力冲突在这里被 Context Forcing 部分解开：对齐条件后，蒸馏不仅不伤记忆反而增益 |
+| [WM 06 HyDRA](../wm_06_hydra/)（下一篇） | 静态世界假设合法（§4.2 折叠块） | 动态主体进场 | reframing 删掉的「绝对时间」变量，正是 HyDRA 要还给记忆的东西 |
 
-在 [WM 01](../WM_01_why_memory/) 的坐标系里，WorldPlay 把位置 ②（隐空间 KV）的一条隐藏依赖第一次摆上台面：**记忆能不能用，不只取决于存了什么、检索到什么，还取决于位置编码让它的声音有多大**。设计位置表要加一列「怎么读」的频响特性。
+在 [WM 01](../wm_01_why_memory/) 的坐标系里，WorldPlay 把位置 ②（隐空间 KV）的一条隐藏依赖第一次摆上台面：**记忆能不能用，不只取决于存了什么、检索到什么，还取决于位置编码让它的声音有多大**。设计位置表要加一列「怎么读」的频响特性。
 
 ---
 
@@ -289,8 +307,8 @@ DiT 与 VAE 混合并行（序列并行 + 注意力并行，按 chunk 内 token 
 
 **顺着系列主线的三条**：
 
-1. **Reframing 是「静态世界豁免权」下的最优解**。它删掉绝对时间差，等于宣告「记忆的效用与时间无关」——对几何一致性成立，对状态演化不成立（§4.2 折叠块的论证）。toy 标本 3 里 reframed 的平坦曲线，前提是锚的存储值 $v_{sp}$ 在离开期间**没有变化**；一旦狗在吃食、水位在涨，平坦就意味着「精确恢复离开时刻」——[WM 01](../WM_01_why_memory/) 结论一的下界换个位置重现。**位置 ② 记忆的两种失败（检索不到 / 演化不了）在这两篇里被分工解决了前者**。
+1. **Reframing 是「静态世界豁免权」下的最优解**。它删掉绝对时间差，等于宣告「记忆的效用与时间无关」——对几何一致性成立，对状态演化不成立（§4.2 折叠块的论证）。toy 标本 3 里 reframed 的平坦曲线，前提是锚的存储值 $v_{sp}$ 在离开期间**没有变化**；一旦狗在吃食、水位在涨，平坦就意味着「精确恢复离开时刻」——[WM 01](../wm_01_why_memory/) 结论一的下界换个位置重现。**位置 ② 记忆的两种失败（检索不到 / 演化不了）在这两篇里被分工解决了前者**。
 2. **蒸馏与记忆的适配是个一般性命题，不止于此文**。Context Forcing 的教训可以推广：**给任何带状态的模型做蒸馏，教师必须复现学生的状态**——否则分布匹配在对齐两个不同的条件分布。系列往后会反复遇到这个形状：蒸馏 LLM 化的世界模型（WM 12/13）、蒸馏带程序内核的渲染器（WM 14），每一步都要回答「教师的世界状态从哪来」。
 3. **两个平行方案没有分出胜负，但给出了可组合性**。RELIC 压 token、WorldPlay 改索引，理论上可以同时做（压缩记忆 + reframed 位置编码）。真正阻止组合的不是技术而是**证据缺失**：两篇都没有「压缩损失 × 衰减曲线」的联合测量——压缩后的 token 在注意力里的衰减特性是否与全分辨率 token 相同，schedule 里 1×/2×/4× 的交错是否本身就是一种频响均衡（偶尔给远处记忆一张全分辨率票）。这个问题留给系列的总结篇（WM 17）。
 
-下一篇 [WM 06（HyDRA）](../WM_06_hydra/)让世界里出现会自己动的主体——静态画布假设的最后一道裂缝。
+下一篇 [WM 06（HyDRA）](../wm_06_hydra/)让世界里出现会自己动的主体——静态画布假设的最后一道裂缝。

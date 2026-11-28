@@ -14,8 +14,8 @@ description: "世界模型记忆系列第 22 篇：World-T3（Meta Reality Labs 
 
 # WM 22：World-T3——把场景记忆写进网络参数
 
-> 📖 本篇精读 **World-T3: Test-Time Training as Persistent Memory for Real-Time Video World Models**（Junyi Wu\*, Zekun Li\*, Chenhongyi Yang 等；Meta Reality Labs + University of Illinois Chicago + Brown University；arXiv:2610.17434v1，2026.10）。「参数即记忆」是 [WM 01](../WM_01_why_memory/) 设计空间表里「记忆放在哪里」的**第五个位置**：前四个位置（像素检索 / 隐空间 KV / 显式状态内核 / 结构化 latent）都把记忆存在**模型之外的容器**里，本篇把它写进**模型参数本身**。这也是第二辑第一组（WM 18–22，记忆机制组）的收官篇。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的两条方程与「记忆放在哪里」设计表；知道扩散模型蒸馏的大概念（[VG 01](../../video_generation/VG_01_diffusion_basics/)有帮助，不必须）。
+> 📖 本篇精读 **World-T3: Test-Time Training as Persistent Memory for Real-Time Video World Models**（Junyi Wu\*, Zekun Li\*, Chenhongyi Yang 等；Meta Reality Labs + University of Illinois Chicago + Brown University；arXiv:2610.17434v1，2026.10）。「参数即记忆」是 [WM 01](../wm_01_why_memory/) 设计空间表里「记忆放在哪里」的**第五个位置**：前四个位置（像素检索 / 隐空间 KV / 显式状态内核 / 结构化 latent）都把记忆存在**模型之外的容器**里，本篇把它写进**模型参数本身**。这也是第二辑第一组（WM 18–22，记忆机制组）的收官篇。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的两条方程与「记忆放在哪里」设计表；知道扩散模型蒸馏的大概念（[VG 01](../../video_generation/vg_01_diffusion_basics/)有帮助，不必须）。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。学过的读者沿主线快速回忆，初学者按需展开折叠块深入学习。
 
@@ -25,7 +25,7 @@ description: "世界模型记忆系列第 22 篇：World-T3（Meta Reality Labs 
 
 ### 1.1 自回归视频世界模型的空间记忆衰减
 
-相机可控的视频世界模型（以参考图 + 文本 + 6-DoF 相机轨迹为条件，自回归地生成后续画面）有一个结构性缺陷，论文的表述是：模型**局部连贯、但一旦早先的场景内容掉出活跃上下文窗口，就从生成先验里重新合成**（resynthesized from the generative prior）——重访旧视点时，楼梯变成了另一段楼梯。这正是 [WM 01](../WM_01_why_memory/) §1.1 的第一层失败（静态一致性）在相机控制场景下的形态：上下文窗口之外的观测**没有任何变量在替它保管**。
+相机可控的视频世界模型（以参考图 + 文本 + 6-DoF 相机轨迹为条件，自回归地生成后续画面）有一个结构性缺陷，论文的表述是：模型**局部连贯、但一旦早先的场景内容掉出活跃上下文窗口，就从生成先验里重新合成**（resynthesized from the generative prior）——重访旧视点时，楼梯变成了另一段楼梯。这正是 [WM 01](../wm_01_why_memory/) §1.1 的第一层失败（静态一致性）在相机控制场景下的形态：上下文窗口之外的观测**没有任何变量在替它保管**。
 
 ### 1.2 现有路线的共同困境
 
@@ -33,9 +33,9 @@ description: "世界模型记忆系列第 22 篇：World-T3（Meta Reality Labs 
 
 | 路线 | 代表 | 代价 |
 |------|------|------|
-| 显式 3D 重建 | Voyager / Spatia / 隐空间空间记忆（[WM 19](../WM_19_spatial_memory/) 一脉） | 重建集合随 rollout 增长，存储无界 |
-| 按几何线索检索历史帧 | VMem（[WM 02](../WM_02_vmem/)）、Context-as-Memory（[WM 20](../WM_20_context_memory/) 一脉） | 历史帧集合不断膨胀，注意力复杂度上升 |
-| 压缩进固定容量 token | RELIC（[WM 04](../WM_04_relic/)）一脉的 KV 压缩 | 固定容量**稀释**早期观测——新内容挤掉旧内容 |
+| 显式 3D 重建 | Voyager / Spatia / 隐空间空间记忆（[WM 19](../wm_19_spatial_memory/) 一脉） | 重建集合随 rollout 增长，存储无界 |
+| 按几何线索检索历史帧 | VMem（[WM 02](../wm_02_vmem/)）、Context-as-Memory（[WM 20](../wm_20_context_memory/) 一脉） | 历史帧集合不断膨胀，注意力复杂度上升 |
+| 压缩进固定容量 token | RELIC（[WM 04](../wm_04_relic/)）一脉的 KV 压缩 | 固定容量**稀释**早期观测——新内容挤掉旧内容 |
 
 两难的一边是「结构化记忆成本随长度增长」，另一边是「固定容量必然稀释」。于是论文问了一个干净的问题：**能否把不断到来的观测合并（consolidate）进一个在线更新的参数记忆，使得存储与每步访问成本都与 rollout 长度无关？**
 
@@ -49,14 +49,14 @@ description: "世界模型记忆系列第 22 篇：World-T3（Meta Reality Labs 
 
 ### 2.1 设计空间的第五个位置
 
-把 [WM 01](../WM_01_why_memory/) §3 的设计表补一行：
+把 [WM 01](../wm_01_why_memory/) §3 的设计表补一行：
 
 | 设计位置 | 记忆是什么 | 怎么读 | 看不见时 | 论文 |
 |---------|-----------|--------|---------|------|
 | ① 像素侧检索 | 过去的帧 + 几何索引 | 按视点检索 | 冻结 | VMem 等 |
 | ② 隐空间 KV | 压缩 latent token | 注意力读取 | 冻结/隐式衰减 | RELIC 等 |
 | ③ 显式状态内核 | typed 状态 + 引擎 | 状态→条件→渲染 | 显式演化 | LiveWorld 等 |
-| ④ 结构化 latent | 等变/对象结构的隐表示 | 表示即信念 | 结构化演化 | FloWM（[WM 16](../WM_16_flowm/)） |
+| ④ 结构化 latent | 等变/对象结构的隐表示 | 表示即信念 | 结构化演化 | FloWM（[WM 16](../wm_16_flowm/)） |
 | **⑤ 参数快权重** | **位姿键控的读出矩阵** | **一次前向** | **冻结（存什么读什么）** | **World-T3（本篇）** |
 
 注意最后一列：位置 ⑤ 换掉了**存储介质**（激活 → 参数），但没有换掉**用法**——它仍是「冻结」型记忆。这个观察会在 §8 展开。
@@ -239,6 +239,12 @@ $$
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_22_world_t3 · 原论文Fig. 4 · 实验现象与对比](images/wmfig_result_04.png)
+
+*图｜**实验现象与对比（原论文 Fig. 4）。** 读图重点：同时读重访 PSNR、时延和参数更新成本，判断是否真的实时。 原论文图注摘录：「Figure 4: Scene Consistency along Out-and-Back Camera Trajectories. Qualitative comparisons on an indoor scene (top) and an outdoor scene (bottom). Each 10-second camera input follows the forward trajectory for 5 sec…」。来源：[原论文](https://arxiv.org/abs/2610.17434)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主表：重访保真、相机跟随与效率
 
 论文 Table 1（120 段重访集；VBench 为七维 0–100 平均）：
@@ -310,13 +316,13 @@ HY-World 1.5 的首访距离与学生相当（≈0.028），但回访误差飙�
 
 | 关联 | 关系 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | 设计空间第五个位置「参数快权重」的第一个完整实例；但按 §1 的分类它仍是**冻结型**记忆——换介质不换用法，WM 01 结论一（动态量误差斜率 = 对动力学的无知程度）依然适用 |
-| [WM 16 FloWM](../WM_16_flowm/) | 结构先验的两个极端：FloWM 把记忆的**几何**写死（等变变换保证对齐，内容靠学），World-T3 把**内容**写进参数（几何只体现在键的空间，容量有界）；一个押注对称性，一个押注可写容量 |
-| [WM 04 RELIC](../WM_04_relic/) | 同样做「压缩 + 蒸馏实时」，但 RELIC 压缩进 KV cache（激活），World-T3 压缩进 $W_2$（参数）——后者的存储与注意力成本严格不随 rollout 增长 |
-| [WM 02 VMem](../WM_02_vmem/) / [WM 20 Context-as-Memory](../WM_20_context_memory/) | 检索路线：VMem 用 surfel 索引挑「哪几帧」，World-T3 用 RLS 解「全部帧的加权最小二乘压缩」——检索是稀疏硬选择，RLS 是稠密软合并 |
-| [WM 19 隐空间空间记忆](../WM_19_spatial_memory/) | 论文引文里「显式 3D / latent 空间记忆」一路（存储随 rollout 增长或容量稀释的两难来源） |
-| [WM 07 StEvo-Bench](../WM_07_stevo_bench/) / [WM 10 LiveWorld](../WM_10_liveworld/) | 同样用「观测控制」做实验变量：StEvo 用遮挡/关灯/lookaway，本文用规定的 out-and-back 轨迹与扫角分层；LiveWorld 用显式状态解重访，本文用参数记忆解重访 |
-| [Self Forcing](../../forcing_07/)（Forcing 系列） | 阶段三的「记忆教师在学生自身 rollout 上初始化记忆状态」是 Self Forcing「训练看见自己的错误」在记忆维度上的直接迁移；DMD/CD 的蒸馏谱系见 [VG 01](../../video_generation/VG_01_diffusion_basics/) |
+| [WM 01](../wm_01_why_memory/) | 设计空间第五个位置「参数快权重」的第一个完整实例；但按 §1 的分类它仍是**冻结型**记忆——换介质不换用法，WM 01 结论一（动态量误差斜率 = 对动力学的无知程度）依然适用 |
+| [WM 16 FloWM](../wm_16_flowm/) | 结构先验的两个极端：FloWM 把记忆的**几何**写死（等变变换保证对齐，内容靠学），World-T3 把**内容**写进参数（几何只体现在键的空间，容量有界）；一个押注对称性，一个押注可写容量 |
+| [WM 04 RELIC](../wm_04_relic/) | 同样做「压缩 + 蒸馏实时」，但 RELIC 压缩进 KV cache（激活），World-T3 压缩进 $W_2$（参数）——后者的存储与注意力成本严格不随 rollout 增长 |
+| [WM 02 VMem](../wm_02_vmem/) / [WM 20 Context-as-Memory](../wm_20_context_memory/) | 检索路线：VMem 用 surfel 索引挑「哪几帧」，World-T3 用 RLS 解「全部帧的加权最小二乘压缩」——检索是稀疏硬选择，RLS 是稠密软合并 |
+| [WM 19 隐空间空间记忆](../wm_19_spatial_memory/) | 论文引文里「显式 3D / latent 空间记忆」一路（存储随 rollout 增长或容量稀释的两难来源） |
+| [WM 07 StEvo-Bench](../wm_07_stevo_bench/) / [WM 10 LiveWorld](../wm_10_liveworld/) | 同样用「观测控制」做实验变量：StEvo 用遮挡/关灯/lookaway，本文用规定的 out-and-back 轨迹与扫角分层；LiveWorld 用显式状态解重访，本文用参数记忆解重访 |
+| [Self Forcing](../../forcing_07/)（Forcing 系列） | 阶段三的「记忆教师在学生自身 rollout 上初始化记忆状态」是 Self Forcing「训练看见自己的错误」在记忆维度上的直接迁移；DMD/CD 的蒸馏谱系见 [VG 01](../../video_generation/vg_01_diffusion_basics/) |
 
 ---
 
@@ -330,8 +336,8 @@ HY-World 1.5 的首访距离与学生相当（≈0.028），但回访误差飙�
 4. **（我的）容量边界未刻画**：论文的措辞是「在参数空间的表达容量之内保持先前遇到的状态」。$W_2$ 是每层一个固定大小矩阵——场景足够大、位姿键足够密之后，新写入必然与旧内容竞争同一组参数。toy 里 RLS 的完美建立在特征恰好够用；真实场景的容量-干扰曲线（多大场景开始互相踩）论文没有给出。
 5. **（我的）评测的轨迹是规定的**：out-and-back 是为了配对评测设计的规整轨迹，真实交互中的重访分布（自由探索、近似重访）只有 Fig 5 的定性结果支撑。
 
-个人评价：这是「存哪」设计空间的一次漂亮的补全——RLS 写入把 TTT 谱系的梯度启发式换成了有精确解、顺序不变、天然处理键相关的形式，工程完成度（20.6 FPS 在线记忆更新、毫秒级写入成本）也是本系列目前最高的。它与 [WM 16](../WM_16_flowm/) 恰好构成一组对照实验：**结构先验买的是保证，可写参数买的是容量**——前者在离集场景不退化，后者在同分布场景更细腻。第二辑机制组到这里收官：五个「存哪」位置都有了代表作，而所有位置共用的那根软肋（冻结 vs 演化）留给了下一组——机器人组要面对的，恰恰是「被操纵物体一定会变」的世界。
+个人评价：这是「存哪」设计空间的一次漂亮的补全——RLS 写入把 TTT 谱系的梯度启发式换成了有精确解、顺序不变、天然处理键相关的形式，工程完成度（20.6 FPS 在线记忆更新、毫秒级写入成本）也是本系列目前最高的。它与 [WM 16](../wm_16_flowm/) 恰好构成一组对照实验：**结构先验买的是保证，可写参数买的是容量**——前者在离集场景不退化，后者在同分布场景更细腻。第二辑机制组到这里收官：五个「存哪」位置都有了代表作，而所有位置共用的那根软肋（冻结 vs 演化）留给了下一组——机器人组要面对的，恰恰是「被操纵物体一定会变」的世界。
 
 ---
 
-> **下一篇**：[WM 23](../WM_23_memoryvla/) 起进入第二辑第二组（VLA / 机器人记忆）——记忆问题从「生成一致性」搬到「策略该记得什么」。
+> **下一篇**：[WM 23](../wm_23_memoryvla/) 起进入第二辑第二组（VLA / 机器人记忆）——记忆问题从「生成一致性」搬到「策略该记得什么」。

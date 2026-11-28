@@ -14,8 +14,8 @@ description: "世界模型记忆系列第 16 篇：FloWM（ICML 2026，Harvard K
 
 # WM 16：FloWM——用等变性把记忆变成一张会流动的地图
 
-> 📖 本篇精读 **Flow Equivariant World Models: Structured Memory for Dynamic Environments**（Jin Lillemark*, Huang*, Zhan, Du, Keller；ICML 2026，Harvard Kempner Institute + UCSD + CMU）。「结构先验」组的第二篇：[WM 15](../WM_15_causal_jepa/) 用**干预**（掩码）逼 latent 编码交互结构，本篇用**对称性**（等变性）逼 latent 长成世界同构的形状。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的两条方程（演化 vs 渲染）；知道 RNN 的隐藏状态是什么。
+> 📖 本篇精读 **Flow Equivariant World Models: Structured Memory for Dynamic Environments**（Jin Lillemark*, Huang*, Zhan, Du, Keller；ICML 2026，Harvard Kempner Institute + UCSD + CMU）。「结构先验」组的第二篇：[WM 15](../wm_15_causal_jepa/) 用**干预**（掩码）逼 latent 编码交互结构，本篇用**对称性**（等变性）逼 latent 长成世界同构的形状。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的两条方程（演化 vs 渲染）；知道 RNN 的隐藏状态是什么。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。学过的读者沿主线快速回忆，初学者按需展开折叠块深入学习。
 
@@ -52,6 +52,12 @@ WM 01 把记忆问题拆成「看不见的东西还在不在」；本篇加一�
 
 FloWM 的推理循环（每个时间步）：
 
+<!-- WMFIGS:BEGIN overview -->
+![WM_16_flowm · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：先辨认随自运动变换的地图记忆与随时间推进的物体状态。 原论文图注摘录：「Figure 1 : Flow Equivariant World Models (FloWM) maintain structured dynamic memory in partially observed environments. When an agent observes dynamics, turns away, then turns back to the original viewpoint, flow equ…」。来源：[原论文](https://arxiv.org/abs/2601.01075)。*
+<!-- WMFIGS:END overview -->
+
 1. **编码**：编码器 $E_\theta$ 读当前观测 $f_t$ 与记忆中视野（FoV）内的 token，输出更新量；
 2. **写入**：更新操作 $U_\theta$ 把编码结果**写回记忆地图的对应空间位置**（门控加法）；
 3. **流动**：整张地图按两重流变换——每个速度通道 $\nu$ 自己流一步 $\psi_1(\nu)$，再叠加智能体动作的逆变换 $T^{-1}_{a_t}$（自运动等变）；
@@ -62,6 +68,12 @@ FloWM 的推理循环（每个时间步）：
 ---
 
 ## 4. 推导：对称性如何逼出记忆
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_16_flowm · 原论文Fig. 3 · 关键技术机制](images/wmfig_mechanism_03.png)
+
+*图｜**关键技术机制（原论文 Fig. 3）。** 读图重点：重点关注自运动等变与 velocity channel：变坐标系和状态演化是两件不同的事。 原论文图注摘录：「Figure 3 : Visualization of the Simple Recurrent FloWM on MNIST World. The world state (bottom) is windowed to produce an observation f t f_{t} . The RNN processes this observation and embeds it in its hidden state c…」。来源：[原论文](https://arxiv.org/abs/2601.01075)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 流动等变性的定义
 
@@ -189,6 +201,12 @@ teacher forcing 12.5% 值得注意：训练时只有 1/8 的步用真实帧替�
 
 ## 6. 实验：只有实跑验证过的数字
 
+<!-- WMFIGS:BEGIN result -->
+![WM_16_flowm · 原论文Fig. 8 · 实验现象与对比](images/wmfig_result_08.png)
+
+*图｜**实验现象与对比（原论文 Fig. 8）。** 读图重点：比较动态部分可观测设置下的长时间外推，不要混淆静态消融。 原论文图注摘录：「Figure 8 : Ground truth block positions and trained probe predictions visualized for two of six blocks in a Dynamic Block World rollout (top down view). a) Probes on FloWM’s learned latent space easily recover the gr…」。来源：[原论文](https://arxiv.org/abs/2601.01075)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 MNIST World：数量级的差距 + 长度泛化
 
 MSE / PSNR（↓/↑，20 帧 = 训练长度 / 150 帧 = 长度外推）：
@@ -229,7 +247,7 @@ DFoT 的失败模式值得记录：生成「看起来像数字」的合理伪影
 - **自运动单独就能杀死 no SME**：dynamic fo 行，no SME 从 0.00006 崩到 0.156（2600 倍）——视角每步随机平移 ±10，无几何锚的隐状态根本对不上号。论文的原话：基线**单个难点都能对付，任何组合都不行**；
 - **static po 行是 §6.5 反面结果的完整版**：无动力学时 no VC 是全场最优（PSNR@150 高达 44.49），速度通道纯属噪声。
 
-这个分解和 [WM 08](../WM_08_wrbench/) 的 2×2 因子对照是同一套方法论：把「部分可观测动态世界建模」拆成可归因的因子，再逐格看谁死在哪。
+这个分解和 [WM 08](../wm_08_wrbench/) 的 2×2 因子对照是同一套方法论：把「部分可观测动态世界建模」拆成可归因的因子，再逐格看谁死在哪。
 
 </details>
 
@@ -300,12 +318,12 @@ MPC（穷举搜索，时域 3，70 帧观测 + 70 帧 rollout，8 个 episode，
 
 | 关联 | 关系 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | Frozen 格 = WM 01 Replay 的空间版，「误差斜率 = $\lvert v\rvert$」原样成立；NoSME 格则是「记忆连静态一致性都保不住」的最小演示 |
-| [WM 15 Causal-JEPA](../WM_15_causal_jepa/) | 结构先验组的两半：掩码（干预）决定 latent **编码什么**（交互结构），等变性（对称）决定 latent **如何安放**（空间结构）；论文自己在未来工作里点名两者的 JEPA 共生可能 |
-| [WM 03 Memory Forcing](../WM_03_memory_forcing/) | DFoT 正是 WM 03 一脉的扩散世界模型 + 记忆增强；本篇的基线对比相当于「检索/SSM 记忆 vs 结构化地图记忆」的正面交锋 |
-| [WM 08 WRBench](../WM_08_wrbench/) | 附录 §J 的 RSSM 50M→400M 消融是「scaling 不修复」的又一独立佐证：8 倍参数只把 MSE@70 从 0.01844 压到 0.01636（12%），仍与 FloWM 差一个数量级——缺的是结构化记忆，不是参数量 |
-| [WM 10 LiveWorld](../WM_10_liveworld/) | LiveWorld 用显式状态跟踪解决「看不见的东西继续变」；FloWM 用对称性得到同一能力的群论版本，且天然支持 3D 第一人称 |
-| [WM 14 可编程世界模型](../WM_14_programmable_wm/) | 三种结构注入位置对照：程序（显式状态机）、掩码（目标函数）、等变（架构几何）——FloWM 是最后一种的最纯样本 |
+| [WM 01](../wm_01_why_memory/) | Frozen 格 = WM 01 Replay 的空间版，「误差斜率 = $\lvert v\rvert$」原样成立；NoSME 格则是「记忆连静态一致性都保不住」的最小演示 |
+| [WM 15 Causal-JEPA](../wm_15_causal_jepa/) | 结构先验组的两半：掩码（干预）决定 latent **编码什么**（交互结构），等变性（对称）决定 latent **如何安放**（空间结构）；论文自己在未来工作里点名两者的 JEPA 共生可能 |
+| [WM 03 Memory Forcing](../wm_03_memory_forcing/) | DFoT 正是 WM 03 一脉的扩散世界模型 + 记忆增强；本篇的基线对比相当于「检索/SSM 记忆 vs 结构化地图记忆」的正面交锋 |
+| [WM 08 WRBench](../wm_08_wrbench/) | 附录 §J 的 RSSM 50M→400M 消融是「scaling 不修复」的又一独立佐证：8 倍参数只把 MSE@70 从 0.01844 压到 0.01636（12%），仍与 FloWM 差一个数量级——缺的是结构化记忆，不是参数量 |
+| [WM 10 LiveWorld](../wm_10_liveworld/) | LiveWorld 用显式状态跟踪解决「看不见的东西继续变」；FloWM 用对称性得到同一能力的群论版本，且天然支持 3D 第一人称 |
+| [WM 14 可编程世界模型](../wm_14_programmable_wm/) | 三种结构注入位置对照：程序（显式状态机）、掩码（目标函数）、等变（架构几何）——FloWM 是最后一种的最纯样本 |
 
 方法论层面值得一提：Neural Map（2017）早就做过「随动作平移的地图记忆」，EgoMap 做过视角反投影——FloWM 的贡献是**把它们收进统一的群论框架**（任意李群动作空间 + 速度通道 + 严格等变性证明），从而指出这条线的本质：**不是工程 trick，是对称性约束的必然形式**。
 
@@ -320,7 +338,7 @@ MPC（穷举搜索，时域 3，70 帧观测 + 70 帧 rollout，8 个 episode，
 | 近似等变 | Park 2022、Ghaemi 2026（Seq-JEPA）：辅助损失「鼓励」等变 | 等变是软约束；FloWM 直接把表示空间本身造成流等变的——硬结构 vs 软正则 |
 | 神经科学对应 | Keller 2012 / Leinweber 2017：视觉皮层响应受自运动调制；place/grid 细胞的相位随运动等变平移；Dorrell 2023：仅施加等变约束即可涌现 grid 细胞 | 不是竞争者，是「大脑真的在用这套几何」的证据 |
 
-论文对前三条线的态度都是**互补而非替代**——尤其点名 FloWM 的 latent 记忆天然兼容非生成式目标（JEPA 类），与结构先验组的另一半 [WM 15](../WM_15_causal_jepa/) 有明确的合流预期。
+论文对前三条线的态度都是**互补而非替代**——尤其点名 FloWM 的 latent 记忆天然兼容非生成式目标（JEPA 类），与结构先验组的另一半 [WM 15](../wm_15_causal_jepa/) 有明确的合流预期。
 
 </details>
 

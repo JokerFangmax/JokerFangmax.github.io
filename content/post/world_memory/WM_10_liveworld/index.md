@@ -15,7 +15,7 @@ description: "状态内核范式第一篇：LiveWorld 把「out-of-sight dynamic
 
 # WM 10：LiveWorld——演化与渲染解耦，看不见的世界继续走
 
-> 📖 本篇是状态内核范式（WM 10–14）第一篇。前置：[WM 01](../WM_01_why_memory/)（两条方程与「回放 vs 演化」）；建议先读 [WM 09](../WM_09_memobench/)（病已确诊：无模型 ORS 过 0.6，冻结恢复离开时刻状态）。
+> 📖 本篇是状态内核范式（WM 10–14）第一篇。前置：[WM 01](../wm_01_why_memory/)（两条方程与「回放 vs 演化」）；建议先读 [WM 09](../wm_09_memobench/)（病已确诊：无模型 ORS 过 0.6，冻结恢复离开时刻状态）。
 > 论文：*LiveWorld: Simulating Out-of-Sight Dynamics in Generative Video World Models*（arXiv:2603.07145，Adelaide / ANU / Monash / 浙大 / Auckland）。WM 01 开篇的「狗咬第一口」场景就出自这篇——观察者从吃饭的狗身上移开视线，几分钟后回来，狗应该已经吃完，而不是冻结在第一口。
 > 📂 **阅读方式**：正文只保留主线；推导与训练细节收进折叠块。
 
@@ -56,14 +56,20 @@ $$
 
 ## 2. 所需背景最小集
 
-- [WM 01](../WM_01_why_memory/) §1.2 两条方程、§4 toy 的因子分解结论（把静态当动态演化与把动态当静态冻结是同一场灾难的两面）；
-- [WM 02](../WM_02_vmem/) / [WM 04](../WM_04_relic/)：检索式与 KV cache 记忆为什么天然停在「快照」——本篇 related work 对这两条路线的定性：**KV cache 与显式 3D 空间记忆存的都是观测时刻的 2D 快照，静态世界假设内建于存储格式本身**；
-- 3DGS/点云渲染与 ControlNet 式条件注入：[VG 02](../../video_generation/VG_02_video_3d_priors/)；
-- Flow matching 训练目标：[VG 01](../../video_generation/VG_01_diffusion_basics/) §4.3。
+- [WM 01](../wm_01_why_memory/) §1.2 两条方程、§4 toy 的因子分解结论（把静态当动态演化与把动态当静态冻结是同一场灾难的两面）；
+- [WM 02](../wm_02_vmem/) / [WM 04](../wm_04_relic/)：检索式与 KV cache 记忆为什么天然停在「快照」——本篇 related work 对这两条路线的定性：**KV cache 与显式 3D 空间记忆存的都是观测时刻的 2D 快照，静态世界假设内建于存储格式本身**；
+- 3DGS/点云渲染与 ControlNet 式条件注入：[VG 02](../../video_generation/vg_02_video_3d_priors/)；
+- Flow matching 训练目标：[VG 01](../../video_generation/vg_01_diffusion_basics/) §4.3。
 
 ---
 
 ## 3. 方法总览：一个骨干，两个角色
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_10_liveworld · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：区分静态 3D 背景、动态实体和持续推进状态的 monitor。 原论文图注摘录：「Figure 1 : LiveWorld enables persistent out-of-sight dynamics. Instead of freezing unobserved regions, our framework explicitly decouples world evolution from observation rendering. We register stationary Monitors to…」。来源：[原论文](https://arxiv.org/abs/2603.07145)。*
+<!-- WMFIGS:END overview -->
 
 **一句话主线**：世界状态 $\{\mathcal{M}_{\text{static}}, \mathcal{M}_{\text{dyn},t}\}$ 由两条并行流水线维护——静态侧用 SLAM 把历史帧背景增量融成全局点云；动态侧给每个检出的活跃实体挂一个**固定不动的虚拟 monitor**，每轮由演化引擎快进其局部视频、提升成局部 4D 点云；渲染时把两个表示投影到目标相机轨迹上，作为显式几何条件交给状态感知渲染器出图。
 
@@ -106,6 +112,12 @@ $$
 ### 3.2 Monitor：离场实体的自主演化
 
 Monitor 机制的完整生命周期：
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_10_liveworld · 原论文Fig. 3 · 关键技术机制](images/wmfig_mechanism_03.png)
+
+*图｜**关键技术机制（原论文 Fig. 3）。** 读图重点：追踪动态实体出画后，其内部状态如何按时间向前推进。 原论文图注摘录：「Figure 3 : LiveWorld overview. Our system explicitly decouples world modeling into two processes. (1) Static Accumulation (Blue): Temporally-invariant backgrounds are fused into a static 3D point cloud via SLAM. (2)…」。来源：[原论文](https://arxiv.org/abs/2603.07145)。*
+<!-- WMFIGS:END mechanism -->
 
 **注册**——每轮生成前，用 VLM（Qwen3-VL）+ SAM3 检查刚生成的帧里有没有动态实体。检出**未见过的**实体、且与已有 monitor 覆盖区域的空间重叠低于阈值，就在该位姿（锚位姿）注册一个新 monitor，当前帧作为锚帧。去重用 DINOv2 嵌入余弦相似度（阈值 0.45）：新检出与已有 monitor 的实例嵌入过近则合并而非新开。**预算**：活跃 monitor 上限 $M=3$，超限时丢弃离观察者最远的那个。
 
@@ -189,6 +201,12 @@ $w_{\text{img}}=832$、$r_{\text{shift}}=0.18$（画面宽的 18%）、$z_{\text
 
 ## 6. 实验结果
 
+<!-- WMFIGS:BEGIN result -->
+![WM_10_liveworld · 原论文Fig. 5 · 实验现象与对比](images/wmfig_result_05.png)
+
+*图｜**实验现象与对比（原论文 Fig. 5）。** 读图重点：观察返场时状态是否正确，而不只是物体是否仍在原地。 原论文图注摘录：「Figure 5 : A comparison result with the latest state-of-the-art methods on LiveBench. With the camera view repeatedly moving rightwards and backwards, our methods stand out alone to successfully maintain long-horizon…」。来源：[原论文](https://arxiv.org/abs/2603.07145)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主对比：基线全军覆没在动态维度
 
 四个 SOTA 相机条件世界模型（Matrix-Game 2.0、Hunyuan-GameCraft 1.0、Spatia†——显式空间记忆的最强代表、以及本文的纯相机控制变体）在 LiveBench 上的第二次重访（长程压力点）：
@@ -254,12 +272,12 @@ $w_{\text{img}}=832$、$r_{\text{shift}}=0.18$（画面宽的 18%）、$z_{\text
 
 | 论文 | 连接 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | 「狗咬第一口」场景出处；Eq.1 就是 WM 01 两条方程的原文；toy 结论二（因子分解是必要条件）的 HyDRA/LiveWorld 一行的定量版 |
-| [WM 09](../WM_09_memobench/) | 病-药配对：MemoBench 的 Continuity of Memory 维度 = 本篇的 out-of-sight dynamics。互补点：MemoBench 有真值（R 段保真可算）但 gap 短（59–113 帧）；LiveBench 无真值（用 monitor 预测当参照）但长程（260 帧 4 轮） |
-| [WM 04](../WM_04_relic/) / [WM 05](../WM_05_worldplay/) | 同代的静态画布路线：RELIC/WorldPlay 把记忆做到实时与长程，但存储格式（KV token / 重排上下文）冻结在快照语义——LiveWorld 对这条路线的诊断是结构性的 |
-| [WM 11](../WM_11_world_director/)（下一篇） | WorldDirector 开篇即批评 monitor 路线：实体一多、遮挡一长，逐实体挂 monitor 扩展不动——状态演化机制升级为 LLM 编排 |
-| [WM 16](../WM_16_flowm/) | 论文附录 D.2 亲自对比 FloWM：FloWM 用潜空间流等变**外推**连续刚性运动，LiveWorld 用生成式演化**模拟**语义化非刚性离散事件（人站起来、动物吃东西）——数学约束 vs 生成先验的路线分叉 |
-| [VG 06](../../video_generation/VG_06_videoscene/) / [VG 10](../../video_generation/VG_10_video_t1/) | 演化引擎的多轮稳定性问题（§6.3）= 蒸馏与 AR rollout 的训练-推理错配一族 |
+| [WM 01](../wm_01_why_memory/) | 「狗咬第一口」场景出处；Eq.1 就是 WM 01 两条方程的原文；toy 结论二（因子分解是必要条件）的 HyDRA/LiveWorld 一行的定量版 |
+| [WM 09](../wm_09_memobench/) | 病-药配对：MemoBench 的 Continuity of Memory 维度 = 本篇的 out-of-sight dynamics。互补点：MemoBench 有真值（R 段保真可算）但 gap 短（59–113 帧）；LiveBench 无真值（用 monitor 预测当参照）但长程（260 帧 4 轮） |
+| [WM 04](../wm_04_relic/) / [WM 05](../wm_05_worldplay/) | 同代的静态画布路线：RELIC/WorldPlay 把记忆做到实时与长程，但存储格式（KV token / 重排上下文）冻结在快照语义——LiveWorld 对这条路线的诊断是结构性的 |
+| [WM 11](../wm_11_world_director/)（下一篇） | WorldDirector 开篇即批评 monitor 路线：实体一多、遮挡一长，逐实体挂 monitor 扩展不动——状态演化机制升级为 LLM 编排 |
+| [WM 16](../wm_16_flowm/) | 论文附录 D.2 亲自对比 FloWM：FloWM 用潜空间流等变**外推**连续刚性运动，LiveWorld 用生成式演化**模拟**语义化非刚性离散事件（人站起来、动物吃东西）——数学约束 vs 生成先验的路线分叉 |
+| [VG 06](../../video_generation/vg_06_videoscene/) / [VG 10](../../video_generation/vg_10_video_t1/) | 演化引擎的多轮稳定性问题（§6.3）= 蒸馏与 AR rollout 的训练-推理错配一族 |
 
 ---
 
@@ -274,4 +292,4 @@ $w_{\text{img}}=832$、$r_{\text{shift}}=0.18$（画面宽的 18%）、$z_{\text
 
 ---
 
-*病（WM 07–09）有了第一种药：演化与渲染解耦。但 monitor 是「逐实体保姆」——下一个自然的问题是：实体多了怎么办、规则复杂了怎么办。[WM 11：WorldDirector](../WM_11_world_director/) 把状态演化交给 LLM 编排。*
+*病（WM 07–09）有了第一种药：演化与渲染解耦。但 monitor 是「逐实体保姆」——下一个自然的问题是：实体多了怎么办、规则复杂了怎么办。[WM 11：WorldDirector](../wm_11_world_director/) 把状态演化交给 LLM 编排。*

@@ -16,7 +16,7 @@ description: "世界模型记忆系列第 24 篇：Mem-World（大连理工 + �
 # WM 24：Mem-World——腕部视角的 4D surfel 记忆与抓取中的持久世界
 
 > 📖 本篇精读 **Mem-World: Memory-Augmented Action-Conditioned World Models for Persistent Robot Manipulation**（Zirui Zheng, Jiaqian Yu, Xiongfeng Peng 等；大连理工大学 + Samsung R&D Institute China-Beijing；arXiv:2606.18960v3，2026.09）。VLA / 机器人组（WM 23–27）第二篇：把系列一直讨论的「遮挡持久性」搬进真实抓取流程——腕部相机频繁被夹爪遮挡、快速自运动，世界模型必须在**证据时有时无**的条件下保持场景。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的观测方程（$o_t$ 只是 $s_t$ 的局部快照）与 [WM 02](../WM_02_vmem/) 的 surfel 记忆（本篇的直接前身）。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的观测方程（$o_t$ 只是 $s_t$ 的局部快照）与 [WM 02](../wm_02_vmem/) 的 surfel 记忆（本篇的直接前身）。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。学过的读者沿主线快速回忆，初学者按需展开折叠块深入学习。
 
@@ -28,7 +28,7 @@ description: "世界模型记忆系列第 24 篇：Mem-World（大连理工 + �
 
 操作型世界模型通常用多视角：第三方相机给全局场景，腕部相机给细粒度的手-物交互。问题在于**腕部视角既高度 informative 又高度 unstable**：相机随末端执行器运动，自运动快；末端与被操纵物体频繁遮挡视野。结果是「当前观测常常只包含场景状态的部分证据」——自回归世界模型因此**遗忘或幻觉早先帧里看过的物体**，长程 rollout 尤其严重。
 
-用 [WM 01](../WM_01_why_memory/) 的语言：观测方程 $o_t = r(s_t, c_t)$ 里，腕部相机的 $c_t$ 剧烈变化且常被遮挡，$o_t$ 对 $s_t$ 的覆盖时断时续——**记忆必须回答「上次看到这块区域是什么时候、从哪个视角」**，而不能只依赖最近几帧。
+用 [WM 01](../wm_01_why_memory/) 的语言：观测方程 $o_t = r(s_t, c_t)$ 里，腕部相机的 $c_t$ 剧烈变化且常被遮挡，$o_t$ 对 $s_t$ 的覆盖时断时续——**记忆必须回答「上次看到这块区域是什么时候、从哪个视角」**，而不能只依赖最近几帧。
 
 ### 1.2 现有检索策略为什么不够
 
@@ -37,7 +37,7 @@ description: "世界模型记忆系列第 24 篇：Mem-World（大连理工 + �
 | Interactive World Simulator | 调大条件窗口，用最近 $N$ 帧相邻历史 | 扩窗口不解决本质：旧的干净证据早被挤出 |
 | Ctrl-World / EVAC-AC | 全历史按固定步长采样 + **关节位姿相似度**加权 | 关节相似只是上下文相关性的**间接代理**：既捕捉不到末端遮挡引入的可见性约束，也无法优先「覆盖更全」的视角（如高位腕部俯视） |
 | 导航式 FOV 检索（WorldMem / Context-as-Memory） | 相机 FOV 重叠或静态 3D 锚点检索 | 假设**静态场景**；抓取违反之——场景部分动态，机械臂本身造成结构化遮挡 |
-| VMem（[WM 02](../WM_02_vmem/)） | surfel 索引的视图记忆 | 假设相机位姿直接可得、不区分时变元素——静态第一人称场景的设定 |
+| VMem（[WM 02](../wm_02_vmem/)） | surfel 索引的视图记忆 | 假设相机位姿直接可得、不区分时变元素——静态第一人称场景的设定 |
 
 ### 1.3 答案的一句话版
 
@@ -49,7 +49,7 @@ description: "世界模型记忆系列第 24 篇：Mem-World（大连理工 + �
 
 **动作条件世界模型**（action-conditioned world model）：在预训练视频扩散底座上加入低层动作条件，生成动作一致的机器人视频 rollout，可充当策略评估与训练的虚拟环境。谱系：IRASim（轨迹到视频的帧级动作条件）→ Ctrl-World（多视角：两个第三方 + 一个腕部，本篇底座）→ Interactive World Simulator（头视角 + 一致性模型实时闭环）。
 
-**VMem 的 surfel 记忆**（[WM 02](../WM_02_vmem/)，本篇的直接前身）：每个 surfel $s_k = (p_k, n_k, r_k, I_k)$ 存 3D 位置、法向、半径、以及**观测过它的帧索引集** $I_k$。给定未来相机位姿，渲染可见 surfel、聚合其 $I_k$，检索覆盖比例最大的历史帧作为生成条件；预测帧再转成 surfel 合并回记忆。局限：假设场景静态（所有 surfel 联合渲染）、相机位姿已知、不区分时变元素。
+**VMem 的 surfel 记忆**（[WM 02](../wm_02_vmem/)，本篇的直接前身）：每个 surfel $s_k = (p_k, n_k, r_k, I_k)$ 存 3D 位置、法向、半径、以及**观测过它的帧索引集** $I_k$。给定未来相机位姿，渲染可见 surfel、聚合其 $I_k$，检索覆盖比例最大的历史帧作为生成条件；预测帧再转成 surfel 合并回记忆。局限：假设场景静态（所有 surfel 联合渲染）、相机位姿已知、不区分时变元素。
 
 **位姿从哪来**：导航世界模型里相机位姿是输入；机器人场景里输入的是**关节空间动作**——需要正运动学（forward kinematics）把动作变成未来腕部位姿。这是本篇必须补的第一块砖。
 
@@ -58,6 +58,12 @@ description: "世界模型记忆系列第 24 篇：Mem-World（大连理工 + �
 ## 3. 方法总览
 
 Mem-World = W-VMem 记忆模块 + 多视角动作条件世界模型（Ctrl-World 底座），rollout 时循环执行（论文 Algorithm 1）：
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_24_mem_world · 原论文Fig. 3 · 论文方法总览](images/wmfig_overview_03.png)
+
+*图｜**论文方法总览（原论文 Fig. 3）。** 读图重点：看短期观测与持久记忆如何共同作为动作条件世界模型的输入。 原论文图注摘录：「Figure 3: Ablation on memory retrieval strategies. By retrieving geometrically relevant historical frames, W-VMem helps the world model preserve consistent object appearances across future observations. In contrast…」。来源：[原论文](https://arxiv.org/abs/2606.18960)。*
+<!-- WMFIGS:END overview -->
 
 1. **初始化**：用离点图估计器（Depth Anything 3）从**首帧三个视角**构建初始 surfel 集——首帧三视角提供场景的完整观测；
 2. **动作到位姿**：拿到未来动作 chunk，正运动学 + 腕部相机与末端的固定安装变换，得到未来各腕部位姿（转到点云参考系），取**平均未来腕部位姿** $\bar{c}_w$；
@@ -70,6 +76,12 @@ Mem-World = W-VMem 记忆模块 + 多视角动作条件世界模型（Ctrl-World
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_24_mem_world · 原论文Fig. 1 · 关键技术机制](images/wmfig_mechanism_01.png)
+
+*图｜**关键技术机制（原论文 Fig. 1）。** 读图重点：关注遮挡之后历史证据的检索、更新及过期权重机制。 原论文图注摘录：「Figure 1: Pipeline of Mem-World. During rollout, a wrist-view 4D surfel memory maintains a geometry-aware representation of past observations, from which relevant history frames are retrieved. Given these retrieved f…」。来源：[原论文](https://arxiv.org/abs/2606.18960)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 问题形式化
 
@@ -152,7 +164,7 @@ for t = 0 .. T−1:
 <details><summary><b>展开：训练配方（数字标本）</b></summary>
 
 - **底座与数据**：世界模型建立在 Ctrl-World 之上（两个第三方视角 + 一个腕视角的多视角动作条件模型）；主数据源 DROID（95,599 条轨迹，腕部相机运动多样）。硬件为 Franka Emika Panda + 2 自由度夹爪，1 腕部相机 + 2 第三方相机。
-- **训练 clip 构造**：从 DROID 采 11K 条轨迹，把原本「时间相邻」的条件上下文**替换为 training-free W-VMem 检索出的几何相关上下文**——即先用不训练的 W-VMem 跑检索，再造训练样本，让模型在训练时就见到「推理时会遇到的条件分布」。这是一个与 [WM 03](../WM_03_memory_forcing/)「训练协议教模型分场合用记忆」同向的设计。
+- **训练 clip 构造**：从 DROID 采 11K 条轨迹，把原本「时间相邻」的条件上下文**替换为 training-free W-VMem 检索出的几何相关上下文**——即先用不训练的 W-VMem 跑检索，再造训练样本，让模型在训练时就见到「推理时会遇到的条件分布」。这是一个与 [WM 03](../wm_03_memory_forcing/)「训练协议教模型分场合用记忆」同向的设计。
 - **微调范围**：只微调世界模型的**时间注意力层**；8×H100、总 batch 32、约 2 天。
 - **打分参数**（Eq. 2）：$\lambda_{\min} = 0.1$，时间半衰期 $H = 0.3 \times T_{\max}$。（原文此句有排版断错：「the λmin in Eq. (2) is set to 0.1, the temporal half-life H is set to 0.3 × Tmax」——语义可复原，但 $H$ 与 Eq. 1 的动作时域撞符号，论文未消歧。）
 - **损失加权**：考虑到腕视角的重要性，腕视角预测的损失项上权。
@@ -174,6 +186,12 @@ for t = 0 .. T−1:
 ---
 
 ## 6. 实验与消融
+
+<!-- WMFIGS:BEGIN result -->
+![WM_24_mem_world · 原论文Fig. 2 · 实验现象与对比](images/wmfig_result_02.png)
+
+*图｜**实验现象与对比（原论文 Fig. 2）。** 读图重点：比较仅靠短期窗口与加入外部记忆时的重访质量。 原论文图注摘录：「Figure 2: Qualitative results on long-horizon rollouts. Mem-World exhibits persistent and temporally consistent world modeling: the lid remains recoverable after transient occlusion by the gripper, and the black snac…」。来源：[原论文](https://arxiv.org/abs/2606.18960)。*
+<!-- WMFIGS:END result -->
 
 ### 6.1 世界模型一致性（论文 Table 1，34 条记忆压力重放轨迹）
 
@@ -248,14 +266,14 @@ for t = 0 .. T−1:
 
 | 关联 | 关系 |
 |------|------|
-| [WM 02 VMem](../WM_02_vmem/) | 直接前身：静态 3D surfel → 4D 时间感知 surfel；观测索引集 → 时间步集；联合渲染 → 逐时间步渲染；静态第一人称 → 动态抓取 |
-| [WM 07 StEvo-Bench](../WM_07_stevo_bench/) | StEvo 用「插入遮挡物」做观测控制实验；本篇的 34 条重放轨迹用同一原理筛数据（夹爪遮挡后重现、大幅往返），相当于把诊断基准的筛选条件变成训练评测集 |
-| [WM 09 MemoBench](../WM_09_memobench/) | disappear-and-reappear 范式的机器人版：被操纵物体在腕视角里遮挡-重现，且以**更新后的状态**（抓取后）回归——MemoBench 诊断的失效在这里被正面求解 |
-| [WM 10 LiveWorld](../WM_10_liveworld/) | 同一个「遮挡后状态怎么保持」问题的两种答案：LiveWorld 给离场实体挂 monitor 快进（演化式），Mem-World 靠几何检索追回最近证据（检索式 + 衰减软处理）——后者不演化，只追新 |
-| [WM 22 World-T3](../WM_22_world_t3/) | 同辑对照：World-T3 把记忆压进参数（容量有界、与 rollout 长度无关），Mem-World 把记忆摊在显式几何上（可解释、可渲染，但 surfel 集随时间增长）——「参数容量 vs 几何结构」的取舍在两篇里各执一端 |
-| [WM 23 MemoryVLA](../WM_23_memoryvla/) / [WM 25 MemoryWAM](../WM_25_memorywam/) | 同组（VLA/机器人记忆）近邻：一个在策略侧问「VLA 该记什么」，本篇在世界模型侧问「想象空间该记什么」——策略评估保真度（r=0.97）是两边的接口 |
-| [WM 18 Gen3C](../WM_18_gen3c/)（第二辑） | 显式 3D 表示路线在机器人场景的对照：Gen3C 一脉依赖重建质量、计算开销大；W-VMem 走轻量 surfel 索引 + 检索 |
-| [WM 01](../WM_01_why_memory/) | 腕部相机是「$o_t$ 只是 $s_t$ 局部快照」的最极端现场：快门率跟不上、视野窄、还自遮挡——记忆问题在机器人组比在游戏/导航组更尖锐 |
+| [WM 02 VMem](../wm_02_vmem/) | 直接前身：静态 3D surfel → 4D 时间感知 surfel；观测索引集 → 时间步集；联合渲染 → 逐时间步渲染；静态第一人称 → 动态抓取 |
+| [WM 07 StEvo-Bench](../wm_07_stevo_bench/) | StEvo 用「插入遮挡物」做观测控制实验；本篇的 34 条重放轨迹用同一原理筛数据（夹爪遮挡后重现、大幅往返），相当于把诊断基准的筛选条件变成训练评测集 |
+| [WM 09 MemoBench](../wm_09_memobench/) | disappear-and-reappear 范式的机器人版：被操纵物体在腕视角里遮挡-重现，且以**更新后的状态**（抓取后）回归——MemoBench 诊断的失效在这里被正面求解 |
+| [WM 10 LiveWorld](../wm_10_liveworld/) | 同一个「遮挡后状态怎么保持」问题的两种答案：LiveWorld 给离场实体挂 monitor 快进（演化式），Mem-World 靠几何检索追回最近证据（检索式 + 衰减软处理）——后者不演化，只追新 |
+| [WM 22 World-T3](../wm_22_world_t3/) | 同辑对照：World-T3 把记忆压进参数（容量有界、与 rollout 长度无关），Mem-World 把记忆摊在显式几何上（可解释、可渲染，但 surfel 集随时间增长）——「参数容量 vs 几何结构」的取舍在两篇里各执一端 |
+| [WM 23 MemoryVLA](../wm_23_memoryvla/) / [WM 25 MemoryWAM](../wm_25_memorywam/) | 同组（VLA/机器人记忆）近邻：一个在策略侧问「VLA 该记什么」，本篇在世界模型侧问「想象空间该记什么」——策略评估保真度（r=0.97）是两边的接口 |
+| [WM 18 Gen3C](../wm_18_gen3c/)（第二辑） | 显式 3D 表示路线在机器人场景的对照：Gen3C 一脉依赖重建质量、计算开销大；W-VMem 走轻量 surfel 索引 + 检索 |
+| [WM 01](../wm_01_why_memory/) | 腕部相机是「$o_t$ 只是 $s_t$ 局部快照」的最极端现场：快门率跟不上、视野窄、还自遮挡——记忆问题在机器人组比在游戏/导航组更尖锐 |
 
 ---
 
@@ -269,8 +287,8 @@ for t = 0 .. T−1:
 4. **（我的）组件误差链**：W-VMem 依赖点图估计（Depth Anything 3）、VLM 任务物体识别（Qwen3）、分割（RoboEngine）与 FK 位姿——每一环的误差都会错位「surfel → 帧」的关联。论文没有报告这些组件失效时的鲁棒性。
 5. **（我的）证据理想化**：正文所有一致性数字建立在「检索帧喂给世界模型」的端到端评测上，但**检索质量与生成利用程度没有分离**（toy 用理想化读取做了分离，论文没有）——r=0.97 的策略评估保真度里，多少来自检索、多少来自 Ctrl-World 底座本身的能力，无法从正文拆出。
 
-个人评价：这是「把记忆工程搬到真机器人上」的一篇务实工作——机制上没有发明新东西（surfel 检索是 VMem 的、时间衰减是常规设计），但它对**操作场景特有约束**的三个回答都是对的：动作 → 未来位姿让检索可以**面向预测目标**（检索「马上要看的区域」的证据，而不是「刚看过什么」）；只用腕视角更新保住了时间戳的语义；逐时间步渲染 + NMS 处理了交互阶段与冗余。最有长期价值的数字反而是 r = 0.97：**世界模型要当策略评估器用，记忆一致性不是锦上添花，是排名正确性的瓶颈**——Ctrl-World 的 r = 0.85 崩在哪里？崩在长程任务，崩在物体扭曲。与 [WM 22](../WM_22_world_t3/) 合看，第二辑给出的两条路线（参数容量 / 几何结构）在机器人组都还有很长的路：真正的下一步是给检索记忆补上「物体在遮挡期间如何变化」的模型——那正是 [WM 27](../WM_27_evomem_vla/) 要谈的演化式记忆。
+个人评价：这是「把记忆工程搬到真机器人上」的一篇务实工作——机制上没有发明新东西（surfel 检索是 VMem 的、时间衰减是常规设计），但它对**操作场景特有约束**的三个回答都是对的：动作 → 未来位姿让检索可以**面向预测目标**（检索「马上要看的区域」的证据，而不是「刚看过什么」）；只用腕视角更新保住了时间戳的语义；逐时间步渲染 + NMS 处理了交互阶段与冗余。最有长期价值的数字反而是 r = 0.97：**世界模型要当策略评估器用，记忆一致性不是锦上添花，是排名正确性的瓶颈**——Ctrl-World 的 r = 0.85 崩在哪里？崩在长程任务，崩在物体扭曲。与 [WM 22](../wm_22_world_t3/) 合看，第二辑给出的两条路线（参数容量 / 几何结构）在机器人组都还有很长的路：真正的下一步是给检索记忆补上「物体在遮挡期间如何变化」的模型——那正是 [WM 27](../wm_27_evomem_vla/) 要谈的演化式记忆。
 
 ---
 
-> **下一篇**：[WM 25](../WM_25_memorywam/) 继续机器人组——世界-动作模型（WAM）一路的记忆设计。
+> **下一篇**：[WM 25](../wm_25_memorywam/) 继续机器人组——世界-动作模型（WAM）一路的记忆设计。

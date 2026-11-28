@@ -15,7 +15,7 @@ description: "状态内核范式的第五级（收顶）：把状态演化从「
 
 # WM 14：Programmable World Model——代码即世界规则
 
-> 📖 本系列精读 15 篇 world model memory 论文。本篇是**状态内核范式的第五级（收顶）：程序内核**——前置 [WM 01（两条方程）](../WM_01_why_memory/)、[WM 10 LiveWorld](../WM_10_liveworld/)（monitor）、[WM 11 WorldDirector](../WM_11_world_director/)（LLM 编排）、[WM 12 StatePlay](../WM_12_stateplay/)（双分支）、[WM 13 MASS](../WM_13_mass/)（学习的逻辑引擎）。
+> 📖 本系列精读 15 篇 world model memory 论文。本篇是**状态内核范式的第五级（收顶）：程序内核**——前置 [WM 01（两条方程）](../wm_01_why_memory/)、[WM 10 LiveWorld](../wm_10_liveworld/)（monitor）、[WM 11 WorldDirector](../wm_11_world_director/)（LLM 编排）、[WM 12 StatePlay](../wm_12_stateplay/)（双分支）、[WM 13 MASS](../wm_13_mass/)（学习的逻辑引擎）。
 > 论文：*Programmable World Models*（arXiv:2609.10540v1，2026.09）。与 MASS 同门（Alaya Lab 一脉），是它的直接续作。
 > 本篇所有数字按论文 v1 正文逐条核对；toy 数字来自实跑（§6.4）。
 >
@@ -34,7 +34,7 @@ description: "状态内核范式的第五级（收顶）：把状态演化从「
 | **状态语义** | 「目标中弹死亡」这种事件无法用 prompt 表达——模型只会动镜头和姿态 | 50 次死亡事件，LingBot-World-V2 只画出 4 次（State Acc 8.0%），YUME 58.0% |
 | **数量语义** | 「画面里该有 3 个敌人」——生成模型对实体计数没有概念 | 计数准确率 40.75% / 32.00% |
 
-注意这两条**不是渲染质量问题**：三个方法的成像质量、主体/背景一致性、时序稳定性全部在同一档（§6.1 主表前四行咬得很紧）——**坏的是状态与计数，好的是像素**。这正好是 [WM 01](../WM_01_why_memory/) 两条方程的病：观测生成 $r$ 很强，世界动力学 $f$ 寄生在视觉 token 里、根本没有可编址的状态。
+注意这两条**不是渲染质量问题**：三个方法的成像质量、主体/背景一致性、时序稳定性全部在同一档（§6.1 主表前四行咬得很紧）——**坏的是状态与计数，好的是像素**。这正好是 [WM 01](../wm_01_why_memory/) 两条方程的病：观测生成 $r$ 很强，世界动力学 $f$ 寄生在视觉 token 里、根本没有可编址的状态。
 
 ### 1.2 二元对立与中间路线
 
@@ -45,7 +45,7 @@ description: "状态内核范式的第五级（收顶）：把状态演化从「
 | 游戏引擎（程序化生成） | 完整——代码就是一切 | 显式、typed、可单元测试 | 写一个世界要一支团队；外观受资产管线约束 |
 | 生成式视频模型 | 只有 prompt 与低层轨迹控制 | 无——状态在像素里 | 语义事件（死亡/计数/规则）不可控 |
 
-本文的路线是把两者**按职责切开再拼回**：agent 写程序定义「世界是什么、规则是什么」，确定性引擎执行程序演化状态，冻结的视频生成主干只负责「世界看起来什么样」。[WM 13 MASS](../WM_13_mass/) 用学习的 Logic Engine 换掉了手写转移函数，本篇把最后这块「学习」也换成程序执行。PWM 的 related work 原文点名了两级前辈的软肋——StatePlay「状态由模型预测，误差累积」、MASS「权威状态演化仍依赖学习的转移，对转移预测误差敏感」——第五级的答案是把转移从概率模型变成**代码**。
+本文的路线是把两者**按职责切开再拼回**：agent 写程序定义「世界是什么、规则是什么」，确定性引擎执行程序演化状态，冻结的视频生成主干只负责「世界看起来什么样」。[WM 13 MASS](../wm_13_mass/) 用学习的 Logic Engine 换掉了手写转移函数，本篇把最后这块「学习」也换成程序执行。PWM 的 related work 原文点名了两级前辈的软肋——StatePlay「状态由模型预测，误差累积」、MASS「权威状态演化仍依赖学习的转移，对转移预测误差敏感」——第五级的答案是把转移从概率模型变成**代码**。
 
 ### 1.3 五级梯度收顶
 
@@ -63,16 +63,22 @@ description: "状态内核范式的第五级（收顶）：把状态演化从「
 
 ## 2. 所需背景最小集
 
-- [WM 01 §1.2](../WM_01_why_memory/)：$s_{t+1}=f(s_t,a_t,\omega_t)$ 与 $o_t=r(s_t,c_t)+\epsilon_t$ 两条方程——本篇是全系列里对这两条方程**分工最极端**的实现：$f$ 完全交给代码引擎，$r$ 完全交给生成模型；
-- [WM 13 MASS](../WM_13_mass/)：typed 状态作循环记忆与同步对象的全套论证；本篇继承「显式结构化状态」的载体结论，替换掉演化机制；
-- [WM 12 StatePlay](../WM_12_stateplay/)：双分支已证状态显式化涨一致性，但状态仍是预测目标——本篇把它变成程序的输出；
-- [VG 01（扩散基础与 ControlNet）](../../video_generation/VG_01_diffusion_basics/)：本篇控制注入就是 ControlNet 式的旁路注入（§4.4），主干冻结、只训旁路；
-- [VG 10（自回归视频生成）](../../video_generation/VG_10_video_t1/)：chunk 自回归长程渲染的思想来源（§4.5）；
+- [WM 01 §1.2](../wm_01_why_memory/)：$s_{t+1}=f(s_t,a_t,\omega_t)$ 与 $o_t=r(s_t,c_t)+\epsilon_t$ 两条方程——本篇是全系列里对这两条方程**分工最极端**的实现：$f$ 完全交给代码引擎，$r$ 完全交给生成模型；
+- [WM 13 MASS](../wm_13_mass/)：typed 状态作循环记忆与同步对象的全套论证；本篇继承「显式结构化状态」的载体结论，替换掉演化机制；
+- [WM 12 StatePlay](../wm_12_stateplay/)：双分支已证状态显式化涨一致性，但状态仍是预测目标——本篇把它变成程序的输出；
+- [VG 01（扩散基础与 ControlNet）](../../video_generation/vg_01_diffusion_basics/)：本篇控制注入就是 ControlNet 式的旁路注入（§4.4），主干冻结、只训旁路；
+- [VG 10（自回归视频生成）](../../video_generation/vg_10_video_t1/)：chunk 自回归长程渲染的思想来源（§4.5）；
 - 无需游戏引擎开发背景——「引擎」在本篇指一个执行结构化规则的确定性运行时，概念上就是一个 `dict` + 规则函数。
 
 ---
 
 ## 3. 方法总览：一个交互步的完整旅程
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_14_programmable_wm · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：辨认程序规则、状态转移和生成式渲染的边界。 原论文图注摘录：「Figure 1 : Overview of the programmable world model. Given a single reference image and a user description, a coding agent generates executable programs that specify entity states and interaction rules. A lightweight…」。来源：[原论文](https://arxiv.org/abs/2609.10540)。*
+<!-- WMFIGS:END overview -->
 
 **文字版流程图**（编号步骤 + 表格）：
 
@@ -89,6 +95,12 @@ description: "状态内核范式的第五级（收顶）：把状态演化从「
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_14_programmable_wm · 原论文Fig. 3 · 关键技术机制](images/wmfig_mechanism_03.png)
+
+*图｜**关键技术机制（原论文 Fig. 3）。** 读图重点：重点看程序如何定义状态变量与更新规则，渲染不负责决定世界真值。 原论文图注摘录：「Figure 3 : Architecture of the programmable world model. (1) Agent-orchestrated world programming starts from natural-language specifications to instantiate an executable canonical world state, which is maintained an…」。来源：[原论文](https://arxiv.org/abs/2609.10540)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 交互环：程序在环里，模型在环外
 
@@ -136,7 +148,7 @@ $$
 | direction（Eq.9） | $M^{\text{dir}}_t=\psi(v^{\text{world}}_t)$ | 7 态离散方向：forward/backward/left/right/static/up/down | **从世界系速度算，不从像面位移算**——相机旋转时像面位移全变、世界系方向不变，控制信号对相机运动免疫 |
 | 拼接（Eq.10） | $M_{\text{ctrl}}=M^{\text{id}}_t\oplus M^{\text{sem}}_t\oplus M^{\text{dir}}_t$ | 三图沿通道拼合 | — |
 
-direction 的「世界系 vs 像面」值得停一拍：像面方向是观测函数 $r$ 的性质（随相机变），世界系方向是状态 $s$ 的性质（不随相机变）。把控制信号定义在 $s$ 一侧，是 [WM 01](../WM_01_why_memory/) 状态/观测分离在控制接口上的落点。
+direction 的「世界系 vs 像面」值得停一拍：像面方向是观测函数 $r$ 的性质（随相机变），世界系方向是状态 $s$ 的性质（不随相机变）。把控制信号定义在 $s$ 一侧，是 [WM 01](../wm_01_why_memory/) 状态/观测分离在控制接口上的落点。
 
 ### 4.4 Structured Spatial ControlNet：冻结主干 + 旁路注入
 
@@ -150,7 +162,7 @@ $$
 
 ### 4.5 chunk 自回归与退化历史：长程的工程学
 
-长程渲染按 chunk 滚动（论文 Eq.13–14）：第 $k$ 个 chunk 以（a）前一个 chunk 的尾部帧（temporal history）和（b）geometry-aligned spatial memory（来自 AlayaWorld 一脉的 3D 对齐空间记忆）为条件生成。训练时对 temporal history 做**随机退化**——加噪、损坏、整段丢弃——逼模型适应推理时「历史其实是自己生成的、会带伤」的分布。这是对训练-推理错配的正面处理，与 [WM 03 Memory Forcing](../WM_03_memory_forcing/) 同一主题、不同手段：记忆 forcing 是把真值喂回去矫正，这里是故意喂坏的让模型脱敏。
+长程渲染按 chunk 滚动（论文 Eq.13–14）：第 $k$ 个 chunk 以（a）前一个 chunk 的尾部帧（temporal history）和（b）geometry-aligned spatial memory（来自 AlayaWorld 一脉的 3D 对齐空间记忆）为条件生成。训练时对 temporal history 做**随机退化**——加噪、损坏、整段丢弃——逼模型适应推理时「历史其实是自己生成的、会带伤」的分布。这是对训练-推理错配的正面处理，与 [WM 03 Memory Forcing](../wm_03_memory_forcing/) 同一主题、不同手段：记忆 forcing 是把真值喂回去矫正，这里是故意喂坏的让模型脱敏。
 
 <details>
 <summary><b>训练-推理不对称：同一个 $P(\cdot\mid\cdot)$，两个定义</b></summary>
@@ -200,6 +212,12 @@ $$
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_14_programmable_wm · 原论文Fig. 4 · 实验现象与对比](images/wmfig_result_04.png)
+
+*图｜**实验现象与对比（原论文 Fig. 4）。** 读图重点：对比规则内状态准确率与规则写错时的系统性偏差。 原论文图注摘录：「Figure 4 : Qualitative comparison of entity-death interactions over five generated frames. We compare LingBot-World-v2 and YUME with our method under (a) a static camera and (b) a dynamic camera with moving entities…」。来源：[原论文](https://arxiv.org/abs/2609.10540)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主表：像素打平，状态碾压
 
 CombatStateBench（50 clips，战斗语义事件密集；论文 Table 1）：
@@ -225,14 +243,14 @@ CombatStateBench（50 clips，战斗语义事件密集；论文 Table 1）：
 
 两个细节值得记：judge 是 Qwen3.6-27B、**只看 RGB**——评测端不接触状态，逼着「状态正确」必须体现为「画面对」；采样点在事件后第 3 帧而非当帧——状态变更需要几帧才能在画面上完成（倒地动画），协议上给了渲染的物理时间。
 
-评测循环性的老问题（[WM 01 §7](../WM_01_why_memory/)：VLM 评生成模型）依然在，但这里它的杀伤力小一档：主结论的差距是 90 点对 8 点，量级远超 judge 噪声；且 count/state 都有明确的程序化真值（引擎说了算），不是模型自由发挥的审美题。
+评测循环性的老问题（[WM 01 §7](../wm_01_why_memory/)：VLM 评生成模型）依然在，但这里它的杀伤力小一档：主结论的差距是 90 点对 8 点，量级远超 judge 噪声；且 count/state 都有明确的程序化真值（引擎说了算），不是模型自由发挥的审美题。
 
 </details>
 
 ### 6.2 定性长程：持久状态的可见证据
 
 - **897 帧自回归**不断裂、不漂移——chunk AR + 退化历史的组合在开放域撑住了长程；
-- **大角度相机旋转实验**：初始视野外的角色，转过镜头后出现在正确的位置与状态——角色在不可见的整段时间里由引擎持续演化，「看不见时怎么演化」这个问题（[WM 01](../WM_01_why_memory/) 三轴地图第三轴）在第五级有唯一确定的答案：按代码演化；
+- **大角度相机旋转实验**：初始视野外的角色，转过镜头后出现在正确的位置与状态——角色在不可见的整段时间里由引擎持续演化，「看不见时怎么演化」这个问题（[WM 01](../wm_01_why_memory/) 三轴地图第三轴）在第五级有唯一确定的答案：按代码演化；
 - **minotaur 泛化**：训练集没有的怪物类别，靠 semantic 图的文本嵌入组合出来——控制接口是组合式的，不依赖每个类别见过一次；
 - 赛车（Forza 域）与异构实体（人 + 载具同屏）复用同一套 schema 机制。
 
@@ -273,12 +291,12 @@ CombatStateBench（50 clips，战斗语义事件密集；论文 Table 1）：
 
 | 论文 | 连接点 |
 |------|--------|
-| [WM 13 MASS](../WM_13_mass/) | 同门直接续作：继承 typed 权威状态与「状态唯一循环记忆」的全部论证，把学习的 Logic Engine 换成程序执行——MASS 的软肋（转移误差随 H 累积、72.3%@128）在第五级被架构性消除；MASS 的强项（渲染与状态解耦、按需出视图）被完整保留并升级成生成式主干 |
-| [WM 12 StatePlay](../WM_12_stateplay/) | PWM 论文原文点名：StatePlay 状态由模型预测、误差累积——三级到五级是「状态从预测目标 → 学习系统的事实源 → 代码的输出」的三步收紧 |
-| [WM 11 WorldDirector](../WM_11_world_director/) | 都用 LLM 写「世界怎么变」；差别在产物：WorldDirector 产出的是**在线的编排决策**（每次调用都有采样噪声、不可复现），PWM 产出的是**离线的代码**（离散、可审计、可版本化）——把 LLM 的输出从控制流降格为数据，是这条线上最关键的一步 |
-| [WM 10 LiveWorld](../WM_10_liveworld/) | monitor 式演化只覆盖「所见即所得」的 dynamics；PWM 的规则覆盖度 c 是它的推广形式——toy 的 c 扫描就是一张「演化机制覆盖度」的标尺 |
-| [WM 05 WorldPlay](../WM_05_worldplay/) | 都关心「世界模型里的交互一致性」；WorldPlay 在学习式世界模型里保一致性，PWM 把一致性外包给引擎、把学习预算全押到渲染 |
-| [VG 01 ControlNet](../../video_generation/VG_01_diffusion_basics/) / [VG 10 自回归视频](../../video_generation/VG_10_video_t1/) | 渲染侧的全部技术来源：旁路注入 + chunk AR——第五级范式「规则交给代码、渲染交给生成模型」里，后半句的工程学就是这两篇的题 |
+| [WM 13 MASS](../wm_13_mass/) | 同门直接续作：继承 typed 权威状态与「状态唯一循环记忆」的全部论证，把学习的 Logic Engine 换成程序执行——MASS 的软肋（转移误差随 H 累积、72.3%@128）在第五级被架构性消除；MASS 的强项（渲染与状态解耦、按需出视图）被完整保留并升级成生成式主干 |
+| [WM 12 StatePlay](../wm_12_stateplay/) | PWM 论文原文点名：StatePlay 状态由模型预测、误差累积——三级到五级是「状态从预测目标 → 学习系统的事实源 → 代码的输出」的三步收紧 |
+| [WM 11 WorldDirector](../wm_11_world_director/) | 都用 LLM 写「世界怎么变」；差别在产物：WorldDirector 产出的是**在线的编排决策**（每次调用都有采样噪声、不可复现），PWM 产出的是**离线的代码**（离散、可审计、可版本化）——把 LLM 的输出从控制流降格为数据，是这条线上最关键的一步 |
+| [WM 10 LiveWorld](../wm_10_liveworld/) | monitor 式演化只覆盖「所见即所得」的 dynamics；PWM 的规则覆盖度 c 是它的推广形式——toy 的 c 扫描就是一张「演化机制覆盖度」的标尺 |
+| [WM 05 WorldPlay](../wm_05_worldplay/) | 都关心「世界模型里的交互一致性」；WorldPlay 在学习式世界模型里保一致性，PWM 把一致性外包给引擎、把学习预算全押到渲染 |
+| [VG 01 ControlNet](../../video_generation/vg_01_diffusion_basics/) / [VG 10 自回归视频](../../video_generation/vg_10_video_t1/) | 渲染侧的全部技术来源：旁路注入 + chunk AR——第五级范式「规则交给代码、渲染交给生成模型」里，后半句的工程学就是这两篇的题 |
 | AlayaWorld 一脉 | geometry-aligned spatial memory 的来源——长程 chunk AR 的空间条件；与本篇同生态，状态侧/渲染侧互为拼图 |
 
 ---
@@ -296,4 +314,4 @@ CombatStateBench（50 clips，战斗语义事件密集；论文 Table 1）：
 
 ---
 
-*下一篇 [WM 15：Causal JEPA](../WM_15_causal_jepa/)——离开状态内核范式，转向另一条主线：用因果表征学习回答「世界模型该学什么不变量」。全系列目录见 [WM 01 §6](../WM_01_why_memory/)。*
+*下一篇 [WM 15：Causal JEPA](../wm_15_causal_jepa/)——离开状态内核范式，转向另一条主线：用因果表征学习回答「世界模型该学什么不变量」。全系列目录见 [WM 01 §6](../wm_01_why_memory/)。*

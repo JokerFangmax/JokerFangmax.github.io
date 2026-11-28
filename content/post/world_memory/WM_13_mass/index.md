@@ -15,7 +15,7 @@ description: "把多人在线游戏 30 年的权威服务器架构搬进学习�
 
 # WM 13：MASS——多人世界模型与权威共享状态
 
-> 📖 本系列精读 15 篇 world model memory 论文。本篇是**状态内核范式的第四级：学习的逻辑引擎**——前置 [WM 01（两条方程）](../WM_01_why_memory/)、[WM 10 LiveWorld](../WM_10_liveworld/)（monitor）、[WM 11 WorldDirector](../WM_11_world_director/)（LLM 编排）、[WM 12 StatePlay](../WM_12_stateplay/)（双分支联合预测）。
+> 📖 本系列精读 15 篇 world model memory 论文。本篇是**状态内核范式的第四级：学习的逻辑引擎**——前置 [WM 01（两条方程）](../wm_01_why_memory/)、[WM 10 LiveWorld](../wm_10_liveworld/)（monitor）、[WM 11 WorldDirector](../wm_11_world_director/)（LLM 编排）、[WM 12 StatePlay](../wm_12_stateplay/)（双分支联合预测）。
 > 论文：*MASS: Multiplayer World Models with Authoritative Shared State*（arXiv:2608.06257v2，2026.08）。Alaya Lab + 北大 + 东京科学大学；作者 Ziqi Cai、Siqi Yang 等，通讯 Boxin Shi。
 > 本篇所有数字按论文 v2 正文与附录逐条核对；toy 数字来自实跑（§6.7）。
 >
@@ -27,7 +27,7 @@ description: "把多人在线游戏 30 年的权威服务器架构搬进学习�
 
 ### 1.1 多人世界模型的三个结构性症状
 
-[WM 01](../WM_01_why_memory/) 里把视频世界模型写成 $p(o_{t+1:T}\mid o_{t-k:t}, a_{t-k:t})$：**循环记忆寄生在视觉隐变量里**。单玩家时无所谓；一到多人，这个设计一次爆出三个症状：
+[WM 01](../wm_01_why_memory/) 里把视频世界模型写成 $p(o_{t+1:T}\mid o_{t-k:t}, a_{t-k:t})$：**循环记忆寄生在视觉隐变量里**。单玩家时无所谓；一到多人，这个设计一次爆出三个症状：
 
 | 症状 | 机制 | 代价 |
 |------|------|------|
@@ -48,7 +48,7 @@ description: "把多人在线游戏 30 年的权威服务器架构搬进学习�
 | 每个客户端渲染自己的相机 | **Rendering Engine** 从共享状态按任意相机按需出视图 |
 | 世界模拟一次，与客户端数无关 | 转移每 tick 跑一次；渲染按请求付费 |
 
-两处「学习」替换了「手写」：转移函数 $F_\theta$ 是学的（rollout 全程**零原生引擎调用**），渲染器 $R_\phi$ 是学的。中间那份状态是**显式、typed、可直接评估**的——这是与 [WM 12 StatePlay](../WM_12_stateplay/)（状态由模型预测、误差直通世界）和 WM 11（LLM 在线编排）的分水岭。
+两处「学习」替换了「手写」：转移函数 $F_\theta$ 是学的（rollout 全程**零原生引擎调用**），渲染器 $R_\phi$ 是学的。中间那份状态是**显式、typed、可直接评估**的——这是与 [WM 12 StatePlay](../wm_12_stateplay/)（状态由模型预测、误差直通世界）和 WM 11（LLM 在线编排）的分水岭。
 
 ### 1.3 五级梯度里站哪一级
 
@@ -66,9 +66,9 @@ description: "把多人在线游戏 30 年的权威服务器架构搬进学习�
 
 ## 2. 所需背景最小集
 
-- [WM 01 §1.2](../WM_01_why_memory/)：状态/观测两条方程 $s_{t+1}=f(s_t,a_t,\omega_t)$、$o_t=r(s_t,c_t)+\epsilon_t$。MASS 是整个系列里把这两条方程**拆得最彻底**的实现：$f$ 归 Logic Engine，$r$ 归 Rendering Engine，中间以 typed 状态为唯一接口；
-- [WM 08 WRBench](../WM_08_wrbench/)：「世界模型缺持久状态内核」——MASS 的 typed 状态就是那个内核的多人版（论文直接引 WRBench 作动机：事件离开视野后模型不再推进）；
-- [WM 12 StatePlay](../WM_12_stateplay/)：状态预测分支已证明显式状态能涨机制一致性，但状态仍是「模型的输出」；MASS 把状态升级为「系统的唯一事实来源」；
+- [WM 01 §1.2](../wm_01_why_memory/)：状态/观测两条方程 $s_{t+1}=f(s_t,a_t,\omega_t)$、$o_t=r(s_t,c_t)+\epsilon_t$。MASS 是整个系列里把这两条方程**拆得最彻底**的实现：$f$ 归 Logic Engine，$r$ 归 Rendering Engine，中间以 typed 状态为唯一接口；
+- [WM 08 WRBench](../wm_08_wrbench/)：「世界模型缺持久状态内核」——MASS 的 typed 状态就是那个内核的多人版（论文直接引 WRBench 作动机：事件离开视野后模型不再推进）；
+- [WM 12 StatePlay](../wm_12_stateplay/)：状态预测分支已证明显式状态能涨机制一致性，但状态仍是「模型的输出」；MASS 把状态升级为「系统的唯一事实来源」；
 - 序列建模：decoder-only Transformer + 自回归交叉熵（不展开，任何 LM 教程皆可）；
 - 无需视频扩散背景——本篇渲染器是 U-Net 而非扩散（这也是它与 WM 04/05 的有趣的差异，见 §8）。
 
@@ -92,6 +92,12 @@ Snake 大规模实例贯穿全文：512×512 场地，1,024 条蛇记录 + 4,096
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_13_mass · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：关注逻辑引擎怎样更新 typed 状态，以及渲染器怎样读取它。 原论文图注摘录：「Figure 2: Overview of MASS. Clients send player actions to the server each tick. The game schema defines the typed state, and the learned Logic Engine advances it from the joint actions to produce the next world stat…」。来源：[原论文](https://arxiv.org/abs/2608.06257)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 状态与 schema：表示归声明，转移归学习
 
@@ -150,7 +156,7 @@ $$
 \tag{Eq.12}
 $$
 
-就是语言模型的损失，训练上下文只有**一步转移**（20k 次更新）。推理时贪心解码、每步把**自己的预测**喂回去——没有任何原生转移调用、状态替换或规则修补。注意这里没有 [WM 03 Memory Forcing](../WM_03_memory_forcing/) 那类训练-推理错配修正：一步 teacher forcing 直接上，长程靠 typed 载体自身的稳定性扛（§6.3 显示确实扛到了 4,096 步）。
+就是语言模型的损失，训练上下文只有**一步转移**（20k 次更新）。推理时贪心解码、每步把**自己的预测**喂回去——没有任何原生转移调用、状态替换或规则修补。注意这里没有 [WM 03 Memory Forcing](../wm_03_memory_forcing/) 那类训练-推理错配修正：一步 teacher forcing 直接上，长程靠 typed 载体自身的稳定性扛（§6.3 显示确实扛到了 4,096 步）。
 
 ### 4.4 结构有效性 ≠ 语义正确性：掩码只保格式
 
@@ -201,7 +207,7 @@ matched 基准（48×48 场地、≤8 玩家槽）把整个状态压进一条序
 - 真值只在基准里有。部署时没有引擎在旁边对照，**预测状态就是世界**：两台相机必须看到同一个世界，这个「同」比「对」更根本；
 - 于是评测拆成两个正交轴：跨视图分歧（一致性，部署生命线）与对引擎真值的状态恢复（基准里测的准确率）。§6.7 toy 的 Panel B 会给出这两个轴**可以反向**的定量例子：逐视图方案在「自己看得见的地方」更准、但互相矛盾。
 
-这与 [WM 01](../WM_01_why_memory/) 的信念状态视角严丝合缝：MASS 维护的不是「对世界的正确信念」而是「一份被全员采纳的信念」——一致性是协议性质，准确率是模型性质，两者解耦后才能分别优化。
+这与 [WM 01](../wm_01_why_memory/) 的信念状态视角严丝合缝：MASS 维护的不是「对世界的正确信念」而是「一份被全员采纳的信念」——一致性是协议性质，准确率是模型性质，两者解耦后才能分别优化。
 
 </details>
 
@@ -244,7 +250,7 @@ matched Snake，128 tick rollout（论文 Table 2）：
 
 - **状态恢复 0.764 vs 最强视频基线 0.128**——近 6 倍。Parser 是冻结解析器从渲染帧恢复的前景 F1：typed 载体滚 128 步后仍有一多半可恢复世界内容；
 - **X-view 0.000 是构造保证的验证**：两台相机解码同一份预测，学习出的渲染器没有引入分歧（数值 0 不是巧合，是架构性质的实测确认）；
-- **B-UN 的 LPIPS 陷阱**：感知距离 0.123 全场第二好，Parser 却是 0.000——**帧长得像 ≠ 帧里有一个可恢复的世界**。这是全系列反复出现的主题（[WM 08](../WM_08_wrbench/) 的「外观对、事件错」），MASS 用受控消融把它钉死了。
+- **B-UN 的 LPIPS 陷阱**：感知距离 0.123 全场第二好，Parser 却是 0.000——**帧长得像 ≠ 帧里有一个可恢复的世界**。这是全系列反复出现的主题（[WM 08](../wm_08_wrbench/) 的「外观对、事件错」），MASS 用受控消融把它钉死了。
 
 ### 6.2 直接状态评估：载体决定身份存亡
 
@@ -292,7 +298,7 @@ oracle 条件全 1.000 ⇒ 衰减**全部**来自「不知道别人的动作」�
 
 ### 6.6 SRSC 四轴分解：错误归因的架构红利
 
-显式状态接口让 MASS 能做四路对照（教师渲染真值状态 / 教师渲染预测状态 / 学习渲染真值 / 学习渲染预测），VLM 逐轴打分。关键结果：**Renderer-GT 轴（去掉 Logic Engine）跨 1,200 步平稳无衰减**（Snake 63.8–75.0 波动、Crate Pusher 基本满分）——语义衰减几乎全部来自学习转移而非渲染器。评测循环性（用 VLM 评生成模型，[WM 01 §7](../WM_01_why_memory/) 的老问题）的防御：logic 轴分数与程序化状态指标相关 **r=0.962**，且确定性指标做定量结论、VLM 只做归因。
+显式状态接口让 MASS 能做四路对照（教师渲染真值状态 / 教师渲染预测状态 / 学习渲染真值 / 学习渲染预测），VLM 逐轴打分。关键结果：**Renderer-GT 轴（去掉 Logic Engine）跨 1,200 步平稳无衰减**（Snake 63.8–75.0 波动、Crate Pusher 基本满分）——语义衰减几乎全部来自学习转移而非渲染器。评测循环性（用 VLM 评生成模型，[WM 01 §7](../wm_01_why_memory/) 的老问题）的防御：logic 轴分数与程序化状态指标相关 **r=0.962**，且确定性指标做定量结论、VLM 只做归因。
 
 ### 6.7 toy 实验：载体与协议的两个受控对照
 
@@ -326,12 +332,12 @@ typed 的 0.687@100 与论文的 72.3%@128 意外地同量级；dense 的崩溃�
 
 | 论文 | 连接点 |
 |------|--------|
-| [WM 12 StatePlay](../WM_12_stateplay/) | 同样给状态显式通道；StatePlay 的状态是**模型预测的输出**（错一步直通世界更新），MASS 把状态变成**系统唯一事实源**——转移误差不再污染「世界是什么」的仲裁 |
-| [WM 14 Programmable WM](../WM_14_programmable_wm/) | 同门 Alaya Lab 的接力。PWM 的 related work 原文点名 MASS：「权威状态演化仍依赖学习的转移，对转移预测误差敏感」——第五级把学习换成程序执行，正是对本篇剩余软肋（§6.2 语义精度随 H 衰减）的回应 |
-| [WM 10 LiveWorld](../WM_10_liveworld/) / [WM 11 WorldDirector](../WM_11_world_director/) | monitor 与 LLM 编排的演化机制都在「单玩家 + 在线推断」框架里；MASS 把演化机制**固化成离线学习的转移算子**，换来多人与同步能力 |
-| [WM 08 WRBench](../WM_08_wrbench/) | 「缺持久状态内核」的诊断 → typed 权威状态是 一种直接实现；MASS 也直接引 WRBench 作动机（视野外事件不推进） |
-| [RL 01](../../RL/RL_01_foundations/) / Dreamer 家谱 | Ha & Schmidhuber 以降的 latent 世界模型（RSSM 等）是稠密隐状态载体——论文 Table B.2 里 RSSM 位置准确率 0%、矛盾率 100%，把「latent 世界模型 vs typed 世界模型」的差距摆在了同一张表里 |
-| [WM 01](../WM_01_why_memory/) §4 toy | Replay 的动态斜率 0.285 = 对动力学的无知；本篇的 Logic Engine 把「动力学」变成可学的转移算子——斜率被打到 0.045–0 这一档的前提，是状态先从观测里解耦出来 |
+| [WM 12 StatePlay](../wm_12_stateplay/) | 同样给状态显式通道；StatePlay 的状态是**模型预测的输出**（错一步直通世界更新），MASS 把状态变成**系统唯一事实源**——转移误差不再污染「世界是什么」的仲裁 |
+| [WM 14 Programmable WM](../wm_14_programmable_wm/) | 同门 Alaya Lab 的接力。PWM 的 related work 原文点名 MASS：「权威状态演化仍依赖学习的转移，对转移预测误差敏感」——第五级把学习换成程序执行，正是对本篇剩余软肋（§6.2 语义精度随 H 衰减）的回应 |
+| [WM 10 LiveWorld](../wm_10_liveworld/) / [WM 11 WorldDirector](../wm_11_world_director/) | monitor 与 LLM 编排的演化机制都在「单玩家 + 在线推断」框架里；MASS 把演化机制**固化成离线学习的转移算子**，换来多人与同步能力 |
+| [WM 08 WRBench](../wm_08_wrbench/) | 「缺持久状态内核」的诊断 → typed 权威状态是 一种直接实现；MASS 也直接引 WRBench 作动机（视野外事件不推进） |
+| [RL 01](../../rl/rl_01_foundations/) / Dreamer 家谱 | Ha & Schmidhuber 以降的 latent 世界模型（RSSM 等）是稠密隐状态载体——论文 Table B.2 里 RSSM 位置准确率 0%、矛盾率 100%，把「latent 世界模型 vs typed 世界模型」的差距摆在了同一张表里 |
+| [WM 01](../wm_01_why_memory/) §4 toy | Replay 的动态斜率 0.285 = 对动力学的无知；本篇的 Logic Engine 把「动力学」变成可学的转移算子——斜率被打到 0.045–0 这一档的前提，是状态先从观测里解耦出来 |
 
 ---
 
@@ -340,7 +346,7 @@ typed 的 0.687@100 与论文的 72.3%@128 意外地同量级；dense 的崩溃�
 1. **2D 网格游戏的世界**。Snake/Pac-Man 的状态是离散格子 + 少量字段；连续物理、开放域外观都还没碰（结论自陈：3D 与更丰富交互是 future work）。渲染器是 U-Net 而非视频扩散——风格化小游戏够用，照片级场景要等 WM 14 那条「生成式渲染」路线；
 2. **学习转移的误差依旧累积**。位置准确率 72.3%@128、SRSC logic 轴 H=600 后崩到 1.2——权威保证的是「大家一致地错」，不是「不错」。第四级的软肋正好是第五级的动机；
 3. **记录级因子分解 = 局部性假设**。交互全部经 9×9 邻域窗口进上下文；窗口外的因果（隔屏狙击、全局经济）对单条记录不可见。游戏选型恰好局部，但「因子化半径」本质上是被架构固定的先验；
-4. **typed 慢一个数量级**（45.55 ms vs 3.3 ms）。可批处理、可并行，但自回归逐 token 解码在实时线上仍是负担——与 [WM 04 RELIC](../WM_04_relic/)（蒸馏换实时）的取舍方向相反：MASS 用延迟换可评估性与同步能力；
+4. **typed 慢一个数量级**（45.55 ms vs 3.3 ms）。可批处理、可并行，但自回归逐 token 解码在实时线上仍是负担——与 [WM 04 RELIC](../wm_04_relic/)（蒸馏换实时）的取舍方向相反：MASS 用延迟换可评估性与同步能力；
 5. **每游戏一份 schema + 轨迹**。架构复用是真的（换 codec 即换游戏），但数据工程没消失——谁写 schema、谁录轨迹，是成本转移而非成本消灭（WM 14 把这一步交给 coding agent）；
 6. **评测的两个软肋**：matched 基准的 Snake 是自家生成；VLM judge 是 Qwen3.5-27B（虽做了 r=0.962 相关性校准与确定性指标主结论的分层）。
 
@@ -348,4 +354,4 @@ typed 的 0.687@100 与论文的 72.3%@128 意外地同量级；dense 的崩溃�
 
 ---
 
-*下一篇 [WM 14：Programmable World Model](../WM_14_programmable_wm/)——把 Logic Engine 里最后一块「学习」也换成程序：代码即世界规则，引擎执行、模型只管渲染。全系列目录见 [WM 01 §6](../WM_01_why_memory/)。*
+*下一篇 [WM 14：Programmable World Model](../wm_14_programmable_wm/)——把 Logic Engine 里最后一块「学习」也换成程序：代码即世界规则，引擎执行、模型只管渲染。全系列目录见 [WM 01 §6](../wm_01_why_memory/)。*

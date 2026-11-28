@@ -15,9 +15,9 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 
 # WM 06：HyDRA——静态画布假设的破口与混合记忆
 
-> 📖 本篇是视觉记忆工程线（[WM 02 VMem](../WM_02_vmem/) → [WM 03 Memory Forcing](../WM_03_memory_forcing/) → [WM 04 RELIC](../WM_04_relic/) / [WM 05 WorldPlay](../WM_05_worldplay/)）的终点，也是它的**自我否定**：前四篇把「记住静态世界」做到了实时，本篇承认世界里**有会自己走的主体**——纯回放从此不够用了。
+> 📖 本篇是视觉记忆工程线（[WM 02 VMem](../wm_02_vmem/) → [WM 03 Memory Forcing](../wm_03_memory_forcing/) → [WM 04 RELIC](../wm_04_relic/) / [WM 05 WorldPlay](../wm_05_worldplay/)）的终点，也是它的**自我否定**：前四篇把「记住静态世界」做到了实时，本篇承认世界里**有会自己走的主体**——纯回放从此不够用了。
 > 论文：*Out of Sight but Not Out of Mind: Hybrid Memory for Dynamic Video World Models*（arXiv:2603.25716，2026.03，华中科技大学 + 快手 Kling 团队）。一作 Kaijin Chen（Kling 实习期间完成）；方法名 HyDRA（**Hy**brid **D**ynamic **R**etrieval **A**ttention），配数据集 HM-World；代码已开源（H-EmbodVis/HyDRA）。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的两条方程、回放下界与 toy 斜率结论（本篇反复引用）；[VG 01](../../video_generation/VG_01_diffusion_basics/) 的 flow matching 一节（Eq. 1 的底座）。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的两条方程、回放下界与 toy 斜率结论（本篇反复引用）；[VG 01](../../video_generation/vg_01_diffusion_basics/) 的 flow matching 一节（Eq. 1 的底座）。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。
 
@@ -31,12 +31,12 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 
 | 篇 | 记忆机制 | 隐含假设 |
 |---|---------|---------|
-| [WM 02](../WM_02_vmem/) VMem | surfel 几何索引检索过去视图 | 重访 = 回放存过的画面 |
-| [WM 03](../WM_03_memory_forcing/) | 几何索引空间记忆 + 训练协议 | 同上（Minecraft 方块世界） |
-| [WM 04](../WM_04_relic/) RELIC | KV cache 压缩历史 token | 静态场景一致性，蒸馏出实时 |
-| [WM 05](../WM_05_worldplay/) WorldPlay | temporal reframing + Context Forcing | 长程**几何**一致性 |
+| [WM 02](../wm_02_vmem/) VMem | surfel 几何索引检索过去视图 | 重访 = 回放存过的画面 |
+| [WM 03](../wm_03_memory_forcing/) | 几何索引空间记忆 + 训练协议 | 同上（Minecraft 方块世界） |
+| [WM 04](../wm_04_relic/) RELIC | KV cache 压缩历史 token | 静态场景一致性，蒸馏出实时 |
+| [WM 05](../wm_05_worldplay/) WorldPlay | temporal reframing + Context Forcing | 长程**几何**一致性 |
 
-这个假设下「记忆 = 忠实回放」是最优解（[WM 01](../WM_01_why_memory/) toy 的静态格：检索式停在观测噪声地板）。破口在论文摘要的第一句话里：**物理世界不是画布，是一个住着会自己动的主体的舞台**。行人、动物有自己的运动逻辑；当主体走出相机视野，静态画布式记忆对它无能为力。论文观察到三种具体失败：
+这个假设下「记忆 = 忠实回放」是最优解（[WM 01](../wm_01_why_memory/) toy 的静态格：检索式停在观测噪声地板）。破口在论文摘要的第一句话里：**物理世界不是画布，是一个住着会自己动的主体的舞台**。行人、动物有自己的运动逻辑；当主体走出相机视野，静态画布式记忆对它无能为力。论文观察到三种具体失败：
 
 | 失败模式 | 症状 | 记忆机制根源 |
 |---------|------|-------------|
@@ -51,7 +51,7 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 - **精确的档案员**（precise archivist）：静态背景（建筑、道路）的视角级重建，重访长得一样——这是 WM 02–05 已经解决的静态一致性；
 - **警觉的追踪者**（vigilant tracker）：动态主体（行人、奔跑的狗）的**身份与运动**，尤其是出画期间——模型必须「心里推演」看不见的轨迹，保证重入帧时外观连贯、位置合理、运动连续。
 
-用 [WM 01](../WM_01_why_memory/) 的语言：档案员近似 $p(s \mid \text{最近看得见的部分})$，追踪者要近似 $p(s \mid \text{看不见但该继续演化的部分})$——后者正是开篇说的「知道」，需要动力学模型的外推。
+用 [WM 01](../wm_01_why_memory/) 的语言：档案员近似 $p(s \mid \text{最近看得见的部分})$，追踪者要近似 $p(s \mid \text{看不见但该继续演化的部分})$——后者正是开篇说的「知道」，需要动力学模型的外推。
 
 论文把难点拆成三条（§3.1），每条都对应后面一个设计：
 
@@ -61,15 +61,15 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 | **出画外推** | 主体出画后失去全部视觉证据，只能在隐空间隐式模拟其运动 | 亲和检索取回出画侧的关键帧（§4.3）+ 生成先验外推 |
 | **特征纠缠** | 扩散 latent 里背景特征与主体特征高度耦合，不分离就检索，主体会「冻进背景」或扭曲 | 3D 卷积记忆分词器造运动感知 token（§4.2） |
 
-一句话：**这篇论文 = 静态画布时代的收官 + 「出画-入画」问题的第一次系统化（数据集 + 指标 + 方法三件套）**。它与 [WM 07 StEvo-Bench](../WM_07_stevo_bench/)、[WM 10 LiveWorld](../WM_10_liveworld/) 同属 2026.03 转折月——问题、评测、解法在同一个月被三篇论文分别立起。
+一句话：**这篇论文 = 静态画布时代的收官 + 「出画-入画」问题的第一次系统化（数据集 + 指标 + 方法三件套）**。它与 [WM 07 StEvo-Bench](../wm_07_stevo_bench/)、[WM 10 LiveWorld](../wm_10_liveworld/) 同属 2026.03 转折月——问题、评测、解法在同一个月被三篇论文分别立起。
 
 ---
 
 ## 2. 所需背景最小集
 
-- **[WM 01](../WM_01_why_memory/)**：状态/观测两条方程；回放式记忆在动态量上误差随离开时长线性增长、斜率 = 对动力学的无知程度（0.285 → 0.096 → 0.045 → 0）；「看不见区域的演化在训练目标里没有梯度」——本篇 §7 的 toy 直接复用这个结论框架；
-- **[WM 02](../WM_02_vmem/)**：VMem 的 surfel 索引检索——「按几何相关性而非时间近邻取条件」的思想在本篇被推进为「按内容亲和性检索」；
-- **[VG 01](../../video_generation/VG_01_diffusion_basics/) §4.3**：flow matching 的速度场参数化——本篇训练目标（Eq. 1）的底座；
+- **[WM 01](../wm_01_why_memory/)**：状态/观测两条方程；回放式记忆在动态量上误差随离开时长线性增长、斜率 = 对动力学的无知程度（0.285 → 0.096 → 0.045 → 0）；「看不见区域的演化在训练目标里没有梯度」——本篇 §7 的 toy 直接复用这个结论框架；
+- **[WM 02](../wm_02_vmem/)**：VMem 的 surfel 索引检索——「按几何相关性而非时间近邻取条件」的思想在本篇被推进为「按内容亲和性检索」；
+- **[VG 01](../../video_generation/vg_01_diffusion_basics/) §4.3**：flow matching 的速度场参数化——本篇训练目标（Eq. 1）的底座；
 - 本篇特有的两个前人（不在本系列精读范围内，但消融里反复出现）：**Context-as-Memory**（SIGGRAPH Asia 2025，按 FOV 重叠检索的静态场景记忆，本篇的 FOV 基线）与 **DFoT**（ICML 2025，邻居上下文窗口的视频扩散）。
 
 ---
@@ -77,6 +77,12 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 ## 3. 方法总览：数据集 + 架构双件套
 
 论文的贡献是三件套：范式定义（§1）+ 数据集 HM-World + 方法 HyDRA。后两者互为表里——**没有出画-入画数据，检索再聪明也学不到重入该长什么样**。
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_06_hydra · 原论文Fig. 4 · 论文方法总览](images/wmfig_overview_04.png)
+
+*图｜**论文方法总览（原论文 Fig. 4）。** 读图重点：先辨认静态记忆与动态主体记忆分别编码什么。 原论文图注摘录：「Figure 4 : Model architecture.」。来源：[原论文](https://arxiv.org/abs/2603.25716)。*
+<!-- WMFIGS:END overview -->
 
 ### 3.1 HM-World：第一个混合记忆数据集
 
@@ -119,6 +125,12 @@ description: "视觉记忆工程线（WM 02–05）的终点篇：VMem/Memory Fo
 
 ## 4. 核心原理完整推导
 
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_06_hydra · 原论文Fig. 5 · 关键技术机制](images/wmfig_mechanism_05.png)
+
+*图｜**关键技术机制（原论文 Fig. 5）。** 读图重点：寻找 3D 记忆 token 与时空亲和检索对应的组件。 原论文图注摘录：「Figure 5 : Overview of HyDRA . (a) Memory Tokenization Module. (b) Dynamic retrieval attention computes relevance between the target query and memory tokens to retrieve the top-k relevant tokens, enabling the model t…」。来源：[原论文](https://arxiv.org/abs/2603.25716)。*
+<!-- WMFIGS:END mechanism -->
+
 ### 4.1 训练目标与相机注入
 
 底座是全序列视频扩散：因果 3D VAE + DiT，flow matching 训练。视频 $x$ 编码为干净 latent $z_0$，与高斯噪声 $z_1 \sim \mathcal{N}(0, I)$ 做线性插值得 $z_t$，网络 $u$ 学预测速度 $v_t = z_0 - z_1$：
@@ -137,7 +149,7 @@ $$
 \frac{d z_t}{d t} = z_0 - z_1 = v_t
 $$
 
-所以 $v_t$ 指向**干净方向**。推理时从 $z_1$（纯噪声）出发，把学到的速度场 $u$ 从 $t=0$ 积分到 $t=1$，终点即生成 latent。这与 [VG 01](../../video_generation/VG_01_diffusion_basics/) §4.3 的 flow matching 一致——「换坐标把扩散写成 ODE」：损失（Eq. 1）就是**回归**，没有对抗、没有平衡技巧，DDPM 的三件套（$\tilde\mu_t$、ELBO、score 换算）在这里全部塌缩成一条直线。
+所以 $v_t$ 指向**干净方向**。推理时从 $z_1$（纯噪声）出发，把学到的速度场 $u$ 从 $t=0$ 积分到 $t=1$，终点即生成 latent。这与 [VG 01](../../video_generation/vg_01_diffusion_basics/) §4.3 的 flow matching 一致——「换坐标把扩散写成 ODE」：损失（Eq. 1）就是**回归**，没有对抗、没有平衡技巧，DDPM 的三件套（$\tilde\mu_t$、ELBO、score 换算）在这里全部塌缩成一条直线。
 
 注意各论文的 $t$ 方向约定不同（有的 $t=1$ 是噪声），读代码时先确认插值方向再对照公式——本篇按论文原文的 $v_t = z_0 - z_1$ 约定书写。
 
@@ -150,7 +162,7 @@ H_{\text{out}} = H_{\text{in}} + \mathcal{E}_{\text{cam}}(c_{\text{cam}})
 \tag{Eq. 2}
 $$
 
-**为什么是加性注入而不是 cross-attention**：相机位姿是逐帧对齐的稠密条件（每一帧都有、且只作用于自己的 token），加性调制让「这一帧从哪里看」成为每个 token 的出厂属性——这正对应 [WM 01](../WM_01_why_memory/) 观测方程里的 $c_t$：相机只该改变看到什么，不该改变世界是什么样。**相机走显式通道，主体走记忆通道**——这就是难点表里「时空解耦」在架构上的落点。
+**为什么是加性注入而不是 cross-attention**：相机位姿是逐帧对齐的稠密条件（每一帧都有、且只作用于自己的 token），加性调制让「这一帧从哪里看」成为每个 token 的出厂属性——这正对应 [WM 01](../wm_01_why_memory/) 观测方程里的 $c_t$：相机只该改变看到什么，不该改变世界是什么样。**相机走显式通道，主体走记忆通道**——这就是难点表里「时空解耦」在架构上的落点。
 
 ### 4.2 记忆分词：为什么检索前要先过 3D 卷积
 
@@ -209,7 +221,7 @@ $$
 \tag{Eq. 6}
 $$
 
-**为什么局部窗口必须强制保留**：检索负责长程（出画主体的下落），但去噪的**局部稳定性**靠邻近帧的互相注视——目标片段内部的运动连续性如果也交给检索，top-K 一旦没选中近邻，帧间运动就断了。论文的表述是「保持原自注意力的结构完整性」。用 [WM 01](../WM_01_why_memory/) 的话说：局部窗口管 $\Delta \approx 0$ 的「现在时」，检索管 $\Delta$ 大的「过去时」——**记忆机制天然是按离开时长分层的**（本篇 toy §7 会把 $\Delta$ 拎出来当横轴）。
+**为什么局部窗口必须强制保留**：检索负责长程（出画主体的下落），但去噪的**局部稳定性**靠邻近帧的互相注视——目标片段内部的运动连续性如果也交给检索，top-K 一旦没选中近邻，帧间运动就断了。论文的表述是「保持原自注意力的结构完整性」。用 [WM 01](../wm_01_why_memory/) 的话说：局部窗口管 $\Delta \approx 0$ 的「现在时」，检索管 $\Delta$ 大的「过去时」——**记忆机制天然是按离开时长分层的**（本篇 toy §7 会把 $\Delta$ 拎出来当横轴）。
 
 ### 4.5 评测指标 DSC：把「重入主体」单独拎出来量
 
@@ -220,12 +232,12 @@ $$
 \tag{Eq. 7}
 $$
 
-两个分数各拴住一头：$\text{DSC}_{ctx}$ 问「重入的主体像不像出画前的那个」（**身份/历史对齐**——回到过去），$\text{DSC}_{GT}$ 问「重入的主体位置与状态对不对」（**演化保真**——推进过去）。这一对正好对应 [WM 01](../WM_01_why_memory/) 静态一致性/状态演化失败的二分，也预告了 [WM 07](../WM_07_stevo_bench/)–[09](../WM_09_memobench/) 诊断三连的核心关切。
+两个分数各拴住一头：$\text{DSC}_{ctx}$ 问「重入的主体像不像出画前的那个」（**身份/历史对齐**——回到过去），$\text{DSC}_{GT}$ 问「重入的主体位置与状态对不对」（**演化保真**——推进过去）。这一对正好对应 [WM 01](../wm_01_why_memory/) 静态一致性/状态演化失败的二分，也预告了 [WM 07](../wm_07_stevo_bench/)–[09](../wm_09_memobench/) 诊断三连的核心关切。
 
 <details>
 <summary><b>评测循环性：DSC 的工具链依赖</b></summary>
 
-DSC 的链条是「YOLOv11 检测 + CLIP 特征 + 余弦相似度」——用视觉基础模型给视频世界模型打分。[WM 01](../WM_01_why_memory/) §7 把「评测循环性」列为系列的五个开放问题之一：自动指标与 VQA 的增益里有多少是工具自我兑现？本篇的做法值得注意的两点：
+DSC 的链条是「YOLOv11 检测 + CLIP 特征 + 余弦相似度」——用视觉基础模型给视频世界模型打分。[WM 01](../wm_01_why_memory/) §7 把「评测循环性」列为系列的五个开放问题之一：自动指标与 VQA 的增益里有多少是工具自我兑现？本篇的做法值得注意的两点：
 
 - DSC 只做**检测与特征比对**，不生成内容——比「用 LLM 判 LLM」的循环弱一层；
 - 但 CLIP 特征对**位置**不敏感（它管外观与语义）——Eq. 7 量的是「像不像」，不是「在不在正确的位置」。论文正文没有按离场时长 $D$ 分桶报告 DSC（本篇 toy §7 补上这个维度）；位置保真最终要靠 HM-World 的逐帧主体位置标注——这部分标注在正文指标里其实没有被直接使用。
@@ -253,6 +265,12 @@ DSC 的链条是「YOLOv11 检测 + CLIP 特征 + 余弦相似度」——用视
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_06_hydra · 原论文Fig. 9 · 实验现象与对比](images/wmfig_result_09.png)
+
+*图｜**实验现象与对比（原论文 Fig. 9）。** 读图重点：重点看主体出画并重入后，身份和运动能否同时保持。 原论文图注摘录：「Figure 9 : Qualitative comparison between retrieval methods. The upper displays frames selected by different methods, while the lower shows the generation results. Selected frames are the source frames of the selecte…」。来源：[原论文](https://arxiv.org/abs/2603.25716)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主结果：全面但幅度温和
 
 | 方法 | PSNR↑ | SSIM↑ | LPIPS↓ | DSC_ctx↑ | DSC_GT↑ | 主体一致↑ | 背景一致↑ |
@@ -265,7 +283,7 @@ DSC 的链条是「YOLOv11 检测 + CLIP 特征 + 余弦相似度」——用视
 三个值得停下来看的读数：
 
 1. **Baseline 输给所有带记忆机制的对手**——把全部上下文无差别拼进输入（77 帧洪泛）连「检索一部分」都不如，呼应 §4.2 的「无关信息洪泛」论证：记忆的价值一半在**存**，一半在**不取回什么**；
-2. **DFoT 垫底**：邻居窗口只有时间局部性，重访/重入需要的长程信息根本没有通道——时间近邻 ≠ 内容相关（[WM 02](../WM_02_vmem/) VMem 的老论点在动态主体上重演）；
+2. **DFoT 垫底**：邻居窗口只有时间局部性，重访/重入需要的长程信息根本没有通道——时间近邻 ≠ 内容相关（[WM 02](../wm_02_vmem/) VMem 的老论点在动态主体上重演）；
 3. **HyDRA 对 Context-as-Memory 的 +1.436 PSNR** 是本篇最干净的对照：两者都是「检索式记忆」，唯一区别是**打分函数**（FOV 几何重叠 vs Eq. 4 内容亲和）与**检索单元**（帧 vs 运动感知 token）——§6.3 的消融会把这两个变量拆开。
 
 ### 6.2 对照商业模型：WorldPlay 零样本
@@ -275,7 +293,7 @@ DSC 的链条是「YOLOv11 检测 + CLIP 特征 + 余弦相似度」——用视
 | WorldPlay（零样本，未微调） | 14.855 | 0.500 | 0.822 | 0.832 |
 | HyDRA | 20.357 | 0.289 | 0.827 | 0.849 |
 
-PSNR 差 5.502——但这个对照的**公平性有限**（WorldPlay 没在 HM-World 上微调，域分布差距直接砸在像素级指标上）。论文自己点出了真正有趣的读数：WorldPlay 的 $\text{DSC}_{ctx}$ 高达 0.822（几乎追平 HyDRA 的 0.827）——**大规模训练出来的商用模型对「重入主体像不像出画前」有一定的鲁棒性**，弱在 $\text{DSC}_{GT}$（重入状态对不对）。这条观察既佐证了 DSC 指标测的东西真实存在，也预告了 [WM 08 WRBench](../WM_08_wrbench/) 的 scaling 证据：规模买得到外观连贯，买不到状态演化。
+PSNR 差 5.502——但这个对照的**公平性有限**（WorldPlay 没在 HM-World 上微调，域分布差距直接砸在像素级指标上）。论文自己点出了真正有趣的读数：WorldPlay 的 $\text{DSC}_{ctx}$ 高达 0.822（几乎追平 HyDRA 的 0.827）——**大规模训练出来的商用模型对「重入主体像不像出画前」有一定的鲁棒性**，弱在 $\text{DSC}_{GT}$（重入状态对不对）。这条观察既佐证了 DSC 指标测的东西真实存在，也预告了 [WM 08 WRBench](../wm_08_wrbench/) 的 scaling 证据：规模买得到外观连贯，买不到状态演化。
 
 ### 6.3 三个消融：时间维、token 预算、检索方式
 
@@ -351,9 +369,9 @@ FOV 的误差只有一个两项公式：$\text{MAE} \approx \text{hit率} \times
 
 </details>
 
-**结论二：内容检索把误差改写成离场时长的函数。** Affinity 锚定在出画帧，误差 = $0.039 \times D$——斜率精确等于动力学学习误差 $\mathbb{E}|\mathcal{N}(0, \sigma_v)| = 0.0399$。[WM 01](../WM_01_why_memory/) 的「误差斜率 = 对动力学的无知程度」在本篇复现：短离场（$\bar{D}=10$）时 Affinity 比 FOV 好 **16 倍**（0.52 vs 8.59）——锚点对了，剩下的误差只从演化来。
+**结论二：内容检索把误差改写成离场时长的函数。** Affinity 锚定在出画帧，误差 = $0.039 \times D$——斜率精确等于动力学学习误差 $\mathbb{E}|\mathcal{N}(0, \sigma_v)| = 0.0399$。[WM 01](../wm_01_why_memory/) 的「误差斜率 = 对动力学的无知程度」在本篇复现：短离场（$\bar{D}=10$）时 Affinity 比 FOV 好 **16 倍**（0.52 vs 8.59）——锚点对了，剩下的误差只从演化来。
 
-**结论三：检索修复锚点，不修复演化。** Oracle（同锚点 + 完美动力学）把误差打回 0.24 的观测噪声地板，斜率 0.000。Affinity 与 Oracle 的差距随 $D$ 线性拉大（$\bar{D}=97$ 时 3.92 vs 0.25，约 16 倍）——**这根斜率是内容检索原理上压不掉的**：检索再准，取回的也只是出画时刻的状态；出画之后的演化只能靠生成先验去猜。压掉这根斜率要换武器：显式动力学（[WM 10](../WM_10_liveworld/) LiveWorld 的 monitor 快进）或结构先验（[WM 15](../WM_15_causal_jepa/) / [WM 16](../WM_16_flowm/)）。
+**结论三：检索修复锚点，不修复演化。** Oracle（同锚点 + 完美动力学）把误差打回 0.24 的观测噪声地板，斜率 0.000。Affinity 与 Oracle 的差距随 $D$ 线性拉大（$\bar{D}=97$ 时 3.92 vs 0.25，约 16 倍）——**这根斜率是内容检索原理上压不掉的**：检索再准，取回的也只是出画时刻的状态；出画之后的演化只能靠生成先验去猜。压掉这根斜率要换武器：显式动力学（[WM 10](../wm_10_liveworld/) LiveWorld 的 monitor 快进）或结构先验（[WM 15](../wm_15_causal_jepa/) / [WM 16](../wm_16_flowm/)）。
 
 把结论二和三合起来，就是本篇在系列叙事里的位置：**HyDRA 把「取回什么」做到了内容级（锚点修复），「看不见时怎么演化」仍然停在隐式外推**——它是视觉记忆工程线能走到的地方，也是状态内核范式（WM 10–14）的起跳板。
 
@@ -367,14 +385,14 @@ FOV 的误差只有一个两项公式：$\text{MAE} \approx \text{hit率} \times
 
 | 连接 | 内容 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | 「看不见区域的演化没有梯度」的**数据级修复**：HM-World 的出画-入画片段提供了（出画状态, 重入状态）端点对——中间的隐式轨迹从未被观测，但端点把它钉住。对比 WM 10–14 的**架构级修复**（外挂显式状态内核），这是同一枚硬币的另一面 |
-| [WM 02](../WM_02_vmem/) VMem | VMem 说「条件该用最相关而非最近的过去视图」——HyDRA 把「相关」的定义从几何（surfel/FOV）推进到内容（QK 亲和）。检索式记忆两代人的分水岭 |
-| [WM 04](../WM_04_relic/) / [WM 05](../WM_05_worldplay/) | RELIC 均匀空间下采样压缩、WorldPlay 重写位置编码——都是「时间维原样保留」的压缩；HyDRA 的 3D 卷积分词器首次把**时间维也压进 token**（消融一证明时间维才是关键） |
-| [WM 07](../WM_07_stevo_bench/)–[09](../WM_09_memobench/) | 同月（2026.03 起）的诊断三连会把「重入状态对不对」系统化——本篇的 $\text{DSC}_{GT}$ 是它的先声；WorldPlay 零样本「$DSC_{ctx}$ 高、$DSC_{GT}$ 低」的分裂是 WRBench scaling 结论的前奏 |
-| [WM 10](../WM_10_liveworld/) LiveWorld | 同月、同一问题的另一答案：HyDRA 靠数据教会生成先验隐式外推（toy 结论三的斜率仍在）；LiveWorld 用 monitor 显式快进离场实体（直接攻斜率）。两篇对照 = 隐式 vs 显式的范式分岔点 |
-| [WM 12](../WM_12_stateplay/) StatePlay | HyDRA 的 DSC 量「主体外观与运动」；StatePlay 会把「状态」扩到 HP/技能条这类**不可见规则量**——外观只是状态的最浅层 |
-| [VG 01](../../video_generation/VG_01_diffusion_basics/) | Eq. 1 的 flow matching 底座与速度约定 |
-| [VG 12](../../video_generation/VG_12_summary/) | 版图缺角之「长程一致性 / 记忆」的正面展开：本篇补的是其中「动态主体」的格子 |
+| [WM 01](../wm_01_why_memory/) | 「看不见区域的演化没有梯度」的**数据级修复**：HM-World 的出画-入画片段提供了（出画状态, 重入状态）端点对——中间的隐式轨迹从未被观测，但端点把它钉住。对比 WM 10–14 的**架构级修复**（外挂显式状态内核），这是同一枚硬币的另一面 |
+| [WM 02](../wm_02_vmem/) VMem | VMem 说「条件该用最相关而非最近的过去视图」——HyDRA 把「相关」的定义从几何（surfel/FOV）推进到内容（QK 亲和）。检索式记忆两代人的分水岭 |
+| [WM 04](../wm_04_relic/) / [WM 05](../wm_05_worldplay/) | RELIC 均匀空间下采样压缩、WorldPlay 重写位置编码——都是「时间维原样保留」的压缩；HyDRA 的 3D 卷积分词器首次把**时间维也压进 token**（消融一证明时间维才是关键） |
+| [WM 07](../wm_07_stevo_bench/)–[09](../wm_09_memobench/) | 同月（2026.03 起）的诊断三连会把「重入状态对不对」系统化——本篇的 $\text{DSC}_{GT}$ 是它的先声；WorldPlay 零样本「$DSC_{ctx}$ 高、$DSC_{GT}$ 低」的分裂是 WRBench scaling 结论的前奏 |
+| [WM 10](../wm_10_liveworld/) LiveWorld | 同月、同一问题的另一答案：HyDRA 靠数据教会生成先验隐式外推（toy 结论三的斜率仍在）；LiveWorld 用 monitor 显式快进离场实体（直接攻斜率）。两篇对照 = 隐式 vs 显式的范式分岔点 |
+| [WM 12](../wm_12_stateplay/) StatePlay | HyDRA 的 DSC 量「主体外观与运动」；StatePlay 会把「状态」扩到 HP/技能条这类**不可见规则量**——外观只是状态的最浅层 |
+| [VG 01](../../video_generation/vg_01_diffusion_basics/) | Eq. 1 的 flow matching 底座与速度约定 |
+| [VG 12](../../video_generation/vg_12_summary/) | 版图缺角之「长程一致性 / 记忆」的正面展开：本篇补的是其中「动态主体」的格子 |
 
 ### 8.2 局限
 
@@ -396,4 +414,4 @@ FOV 的误差只有一个两项公式：$\text{MAE} \approx \text{hit率} \times
 
 ---
 
-*下一篇（[WM 07](../WM_07_stevo_bench/)）转入诊断线：三个基准用受控实验证明「记住 ≠ 知道」不是 HyDRA 一家的实现瑕疵，而是整个静态画布范式的结构性缺陷——且 scaling 不修复它。*
+*下一篇（[WM 07](../wm_07_stevo_bench/)）转入诊断线：三个基准用受控实验证明「记住 ≠ 知道」不是 HyDRA 一家的实现瑕疵，而是整个静态画布范式的结构性缺陷——且 scaling 不修复它。*

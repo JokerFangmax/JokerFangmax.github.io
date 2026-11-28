@@ -15,8 +15,8 @@ description: "世界模型记忆系列第二辑收官：快照式记忆只存「
 
 # WM 27：EvoMem-VLA——状态演化记忆，兼第二辑收束
 
-> 📖 本篇精读 **EvoMem-VLA: State-Evolution Memory for Long-Horizon Robot Manipulation**（Yuheng Na\*, Zhide Zhong\*, Junjie He\*, Junfeng Li\* 等共同一作；HKUST(GZ) + CUHK + 西安交通大学 + Xbotics；arXiv:2610.05418v1，附 AI 使用声明与可复现性声明）。第二辑 **VLA/机器人操纵记忆组（WM 23–27）收官篇**，也是 [WM 01](../WM_01_why_memory/)「看不见时怎么演化」主线在本辑的收束点。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的两条方程与「误差斜率 = 对动力学的无知程度」；[WM 07–09](../WM_07_stevo_bench/) 诊断三连；[WM 25（MemoryWAM）](../WM_25_memorywam/) 与 [WM 26（AtlasVLA）](../WM_26_atlasvla/)（VLA 组前两篇）。
+> 📖 本篇精读 **EvoMem-VLA: State-Evolution Memory for Long-Horizon Robot Manipulation**（Yuheng Na\*, Zhide Zhong\*, Junjie He\*, Junfeng Li\* 等共同一作；HKUST(GZ) + CUHK + 西安交通大学 + Xbotics；arXiv:2610.05418v1，附 AI 使用声明与可复现性声明）。第二辑 **VLA/机器人操纵记忆组（WM 23–27）收官篇**，也是 [WM 01](../wm_01_why_memory/)「看不见时怎么演化」主线在本辑的收束点。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的两条方程与「误差斜率 = 对动力学的无知程度」；[WM 07–09](../wm_07_stevo_bench/) 诊断三连；[WM 25（MemoryWAM）](../wm_25_memorywam/) 与 [WM 26（AtlasVLA）](../wm_26_atlasvla/)（VLA 组前两篇）。
 >
 > 📂 **阅读方式**：正文只留主线——结论、关键公式与总结表；推导、数字标本和详细解释收进折叠块（点击展开）。
 
@@ -26,7 +26,7 @@ description: "世界模型记忆系列第二辑收官：快照式记忆只存「
 
 ### 1.1 快照记忆的盲区：存了状态，没存变化
 
-VLA 组前几篇的记忆都是**快照式**的：MemoryVLA 存感知/认知 token（[WM 23](../WM_23_memoryvla/)），MemoryWAM 存近帧 + 事件锚帧 + gist（[WM 25](../WM_25_memorywam/)），AtlasVLA 存体素地图（[WM 26](../WM_26_atlasvla/)）。论文 Figure 1(a) 点出它们的共同盲区：**任务相关的变化在存储的历史里是隐式的**——策略拿到一堆稀疏状态，还得自己推断「这两帧之间发生了什么、做到哪一步了」。
+VLA 组前几篇的记忆都是**快照式**的：MemoryVLA 存感知/认知 token（[WM 23](../wm_23_memoryvla/)），MemoryWAM 存近帧 + 事件锚帧 + gist（[WM 25](../wm_25_memorywam/)），AtlasVLA 存体素地图（[WM 26](../wm_26_atlasvla/)）。论文 Figure 1(a) 点出它们的共同盲区：**任务相关的变化在存储的历史里是隐式的**——策略拿到一堆稀疏状态，还得自己推断「这两帧之间发生了什么、做到哪一步了」。
 
 最干净的例子是 RMBench 的 Press Button：指令要求按九次左键、一次中键、再按终止键。每次按压前后画面**几乎相同**（按钮按下去会弹回来），当前观测完全无法区分「按了三次」和「按了七次」。论文 Figure 4 的失败轨迹很形象：去掉 delta token 的变体走错轨迹回到左键；朴素特征差变体到了中键却反复按、不知道该去按终止键。
 
@@ -38,17 +38,23 @@ VLA 组前几篇的记忆都是**快照式**的：MemoryVLA 存感知/认知 tok
 
 ## 2. 最小背景
 
-- **[WM 01](../WM_01_why_memory/)**：演化式 vs 回放式记忆的分野。本篇的立场微妙：它**不是**在观测端外推（StEvo 意义上的演化），而是把「已经观测到的演化」显式存进上下文——详见 §8 的辨析；
-- **[WM 07（StEvo-Bench）](../WM_07_stevo_bench/)**：状态演化能否与观测解耦——本篇是操纵场景里对这个问题的一次正面回应（答案：先把可见的演化存好）；
-- **[WM 09（MemoBench）](../WM_09_memobench/)**：消失-重现 + 状态变化范式——Press Button 的重复按压正是「状态变化」支柱的操纵版；
+- **[WM 01](../wm_01_why_memory/)**：演化式 vs 回放式记忆的分野。本篇的立场微妙：它**不是**在观测端外推（StEvo 意义上的演化），而是把「已经观测到的演化」显式存进上下文——详见 §8 的辨析；
+- **[WM 07（StEvo-Bench）](../wm_07_stevo_bench/)**：状态演化能否与观测解耦——本篇是操纵场景里对这个问题的一次正面回应（答案：先把可见的演化存好）；
+- **[WM 09（MemoBench）](../wm_09_memobench/)**：消失-重现 + 状态变化范式——Press Button 的重复按压正是「状态变化」支柱的操纵版；
 - **DeltaTok**（Kerssies et al. 2026）：视频条件特征压缩——给定源帧特征，把目标帧里**源解释不了的信息**压进单个 token。EvoMem-VLA 把它从视频领域搬进 VLA 记忆；
-- **[WM 25（MemoryWAM）](../WM_25_memorywam/)**：近帧 + 事件锚帧 + gist 的混合记忆——本篇的记忆布局（初始帧 + 近三帧 + 关键帧）与 EventVLA（Yang et al. 2026a）一脉相承，并在每个状态旁边多放一个变化 token。
+- **[WM 25（MemoryWAM）](../wm_25_memorywam/)**：近帧 + 事件锚帧 + gist 的混合记忆——本篇的记忆布局（初始帧 + 近三帧 + 关键帧）与 EventVLA（Yang et al. 2026a）一脉相承，并在每个状态旁边多放一个变化 token。
 
 ---
 
 ## 3. 方法总览
 
 EvoMem-VLA 的推理循环（文字版流水线）：
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_27_evomem_vla · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：看原始状态、时间差分 token 和关键帧怎样联合构成策略上下文。 原论文图注摘录：「Figure 1 : Overview of EvoMem-VLA. EvoMem-VLA uses conditional delta tokenization to retain observed changes in state-evolution memory. (a) Motivation: sparse historical observations can leave important interaction c…」。来源：[原论文](https://arxiv.org/abs/2610.05418)。*
+<!-- WMFIGS:END overview -->
 
 1. **Delta Tokenizer（离线预训练，部署时冻结）**：冻结 DINOv3 提源/目标帧 patch 特征，编码器 $g_\Delta$ 配一个可学习查询把「目标帧中源帧解释不了的信息」压成单 token，解码器只用于预训练期的重建监督，用完即弃；
 2. **组装多尺度状态演化记忆**：固定锚（第 0 帧、$t-30$、$t-15$、$t$ 的视觉 token）+ 三组近期 delta token（帧对 $(t-45, t-30)$、$(t-30, t-15)$、$(t-15, t)$，每组每相机流一个 token）+ 事件状态银行（Keyframe Head 在线选中的关键帧，每个配一个 event-local delta token）；
@@ -60,6 +66,12 @@ EvoMem-VLA 的推理循环（文字版流水线）：
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_27_evomem_vla · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：注意条件化 delta tokenizer 的源帧与目标帧不是可交换的。 原论文图注摘录：「Figure 2 : Architecture of EvoMem-VLA. (a) A shared VLM performs action prediction, subtask generation, and keyframe selection from the current observation, state-evolution memory, instruction, and optional subtask h…」。来源：[原论文](https://arxiv.org/abs/2610.05418)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 基线：reactive VLA 的动作路径
 
@@ -161,6 +173,12 @@ $$
 
 ## 6. 实验：只有核对过的数字
 
+<!-- WMFIGS:BEGIN result -->
+![WM_27_evomem_vla · 原论文Fig. 3 · 实验现象与对比](images/wmfig_result_03.png)
+
+*图｜**实验现象与对比（原论文 Fig. 3）。** 读图重点：比较重复按钮等隐状态任务；朴素特征差可能比完全不用变化记忆更差。 原论文图注摘录：「Figure 3 : Real-world tasks and success rates. Four tasks across two robot embodiments. Results on the right report each task’s success rate (%) averaged across the two embodiments.」。来源：[原论文](https://arxiv.org/abs/2610.05418)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 RMBench：M(n) 的提升是主菜（Table 1）
 
 | 方法 | M(1) 平均 | M(n) 平均 | 总分 |
@@ -202,7 +220,7 @@ $$
 
 ### 6.4 与诊断三连的回环
 
-[WM 08（WRBench）](../WM_08_wrbench/) 证明视频世界模型的记忆失败 scaling 不修复；[WM 09（MemoBench）](../WM_09_memobench/) 把「消失-重现 + 状态变化」立为诊断支柱。EvoMem-VLA 的 Press Button 3.0→70.0 正是「状态变化」支柱在操纵里的可解版——**前提是给变化留出显式的表示位**。反过来看，朴素特征差 47.1 也说明：这个表示位不能随便拿差分填充，瓶颈式的条件压缩是必要的。
+[WM 08（WRBench）](../wm_08_wrbench/) 证明视频世界模型的记忆失败 scaling 不修复；[WM 09（MemoBench）](../wm_09_memobench/) 把「消失-重现 + 状态变化」立为诊断支柱。EvoMem-VLA 的 Press Button 3.0→70.0 正是「状态变化」支柱在操纵里的可解版——**前提是给变化留出显式的表示位**。反过来看，朴素特征差 47.1 也说明：这个表示位不能随便拿差分填充，瓶颈式的条件压缩是必要的。
 
 ### 6.5 toy 实验：误差斜率的操纵版四级台阶
 
@@ -229,7 +247,7 @@ $$
 <details><summary><b>展开：脚本教训（调试过程中踩的坑）</b></summary>
 
 1. **基线搜索的 0/0 除零**：EvoMem 的速率估计在「此前全部观测都距今超过 45 步」时，候选循环会一路走到**最后一条观测自己**（间隔 0）→ 0/0 产生 NaN、斜率拟合崩溃。教训：**候选集必须排除查询点自身**——用 `obs[:-1]` 搜索，全超时则退回最长可用基线；
-2. **静默空统计**：面板（3）最初用一个从未写入的噪声缓存取历史观测，`.get()` 恒返回 None → 样本列表恒空 → RMSE 打印 NaN。教训与 [WM 01](../WM_01_why_memory/) 的分母 bug 同族：**统计代码先手工验证一格的期望值再信输出**——NaN 至少会报警，最危险的是空列表恰好有默认值时。
+2. **静默空统计**：面板（3）最初用一个从未写入的噪声缓存取历史观测，`.get()` 恒返回 None → 样本列表恒空 → RMSE 打印 NaN。教训与 [WM 01](../wm_01_why_memory/) 的分母 bug 同族：**统计代码先手工验证一格的期望值再信输出**——NaN 至少会报警，最危险的是空列表恰好有默认值时。
 
 </details>
 
@@ -239,13 +257,13 @@ $$
 
 | 关联 | 关系 |
 |------|------|
-| [WM 01](../WM_01_why_memory/) | 演化主线的操纵收束：Replay（冻结）→ slope $=\bar r$ 的定量重演；「把变化存进上下文」是对「看不见时怎么演化」的一种新回答——不外推，但让每次可见的演化都留下证据 |
-| [WM 07–09 诊断三连](../WM_07_stevo_bench/) | StEvo 问「状态演化能否与观测解耦」；EvoMem 的答案偏保守：只存**观测到的**演化（论文明言不推断远距帧间转移、不重建未观测状态）——与 WRBench「scaling 不修复」互补：显式表示位 + 条件压缩才修复 |
-| [WM 26 AtlasVLA](../WM_26_atlasvla/) | 前篇的「冻结 + 覆盖」局限（体素条目不演化、幽灵只能等衰减）在此篇正面回应：变化是一等公民。但方向相反——AtlasVLA 有全局几何，EvoMem 无空间地图：两篇合起来才是「存哪 × 存什么 × 怎么演化」的完整对照 |
-| [WM 25 MemoryWAM](../WM_25_memorywam/) | 记忆布局同族（近帧 + 事件锚帧 + 摘要）：EvoMem 把 gist 换成 delta——摘要回答「大概在干什么」，delta 回答「具体变了什么」 |
-| [WM 23 MemoryVLA](../WM_23_memoryvla/) | 认知记忆是语义级进度（「做完第几步」）；delta 是感知级变化证据——Press Button 需要的恰是后者（数按压次数语义摘要数不清） |
-| [WM 14 可编程世界模型](../WM_14_programmable_wm/) | 显式状态的两个极端：PWM 用程序演化状态（可验证但覆盖受限），EvoMem 用学习的变化 token（覆盖广但不可验证）——显式性的两种代价 |
-| [WM 17 总结](../WM_17_summary/) | 第一辑收束的三轴地图在第二辑的增补见 §8.3 |
+| [WM 01](../wm_01_why_memory/) | 演化主线的操纵收束：Replay（冻结）→ slope $=\bar r$ 的定量重演；「把变化存进上下文」是对「看不见时怎么演化」的一种新回答——不外推，但让每次可见的演化都留下证据 |
+| [WM 07–09 诊断三连](../wm_07_stevo_bench/) | StEvo 问「状态演化能否与观测解耦」；EvoMem 的答案偏保守：只存**观测到的**演化（论文明言不推断远距帧间转移、不重建未观测状态）——与 WRBench「scaling 不修复」互补：显式表示位 + 条件压缩才修复 |
+| [WM 26 AtlasVLA](../wm_26_atlasvla/) | 前篇的「冻结 + 覆盖」局限（体素条目不演化、幽灵只能等衰减）在此篇正面回应：变化是一等公民。但方向相反——AtlasVLA 有全局几何，EvoMem 无空间地图：两篇合起来才是「存哪 × 存什么 × 怎么演化」的完整对照 |
+| [WM 25 MemoryWAM](../wm_25_memorywam/) | 记忆布局同族（近帧 + 事件锚帧 + 摘要）：EvoMem 把 gist 换成 delta——摘要回答「大概在干什么」，delta 回答「具体变了什么」 |
+| [WM 23 MemoryVLA](../wm_23_memoryvla/) | 认知记忆是语义级进度（「做完第几步」）；delta 是感知级变化证据——Press Button 需要的恰是后者（数按压次数语义摘要数不清） |
+| [WM 14 可编程世界模型](../wm_14_programmable_wm/) | 显式状态的两个极端：PWM 用程序演化状态（可验证但覆盖受限），EvoMem 用学习的变化 token（覆盖广但不可验证）——显式性的两种代价 |
+| [WM 17 总结](../wm_17_summary/) | 第一辑收束的三轴地图在第二辑的增补见 §8.3 |
 | [Forcing 12（Context Forcing）](../../forcing_12/) | 跨系列：都信「上下文要筛选不要全量」——Context Forcing 蒸馏「哪些上下文值得条件」，DeltaTok 压缩「源帧解释不了的目标信息」，同一哲学在两个领域落地 |
 
 ---
@@ -262,24 +280,24 @@ $$
 
 ### 8.2 个人评价
 
-这是 VLA 组里**概念上最贴主线的一篇**：它把「记忆该存什么」从状态（快照）推到变化（delta），并用一个几乎工程洁癖的设计实现——预训练完就丢解码器、冻结一切可冻结的、每个 token 只代表真实观测过的帧对。最值得记住的消融是朴素特征差 47.1 < 不用 delta 52.3：**表示学习在这里不是锦上添花，是把「变化」从噪声里分离出来的唯一途径**。局限同样清晰：它解决的是「记不住发生了什么」，不是「看不见时在发生什么」——后者要等动力学模型（[WM 24](../WM_24_mem_world/) 一脉）或真正的外推机制。
+这是 VLA 组里**概念上最贴主线的一篇**：它把「记忆该存什么」从状态（快照）推到变化（delta），并用一个几乎工程洁癖的设计实现——预训练完就丢解码器、冻结一切可冻结的、每个 token 只代表真实观测过的帧对。最值得记住的消融是朴素特征差 47.1 < 不用 delta 52.3：**表示学习在这里不是锦上添花，是把「变化」从噪声里分离出来的唯一途径**。局限同样清晰：它解决的是「记不住发生了什么」，不是「看不见时在发生什么」——后者要等动力学模型（[WM 24](../wm_24_mem_world/) 一脉）或真正的外推机制。
 
 ### 8.3 第二辑收束（WM 18–27）
 
-[WM 17](../WM_17_summary/) 收束第一辑时立了三轴地图（存哪 × 存什么 × 看不见时怎么演化）。第二辑十篇在上面添的格：
+[WM 17](../wm_17_summary/) 收束第一辑时立了三轴地图（存哪 × 存什么 × 看不见时怎么演化）。第二辑十篇在上面添的格：
 
 | 组 | 篇 | 三轴上的新格 |
 |----|----|--------------|
-| 视频组 18–22 | [GEN3C](../WM_18_gen3c/) / [空间记忆](../WM_19_spatial_memory/) / [Context as Memory](../WM_20_context_memory/) / [WorldPack](../WM_21_worldpack/) / [World-T3](../WM_22_world_t3/) | 「存哪」轴五个新值：3D 点云缓存、TSDF 锚定分层记忆、检索式交互上下文、动态帧压缩、**参数即记忆**（TTT——把记忆从上下文搬进权重） |
-| VLA 组 23–27 | [MemoryVLA](../WM_23_memoryvla/) / [Mem-World](../WM_24_mem_world/) / [MemoryWAM](../WM_25_memorywam/) / [AtlasVLA](../WM_26_atlasvla/) / 本篇 | 「怎么演化」轴的操纵答案梯度：检索回放（23）→ 动作条件世界模型外推（24）→ 事件锚帧混合（25）→ 几何锚 + 覆盖更新（26）→ **变化证据**（27） |
+| 视频组 18–22 | [GEN3C](../wm_18_gen3c/) / [空间记忆](../wm_19_spatial_memory/) / [Context as Memory](../wm_20_context_memory/) / [WorldPack](../wm_21_worldpack/) / [World-T3](../wm_22_world_t3/) | 「存哪」轴五个新值：3D 点云缓存、TSDF 锚定分层记忆、检索式交互上下文、动态帧压缩、**参数即记忆**（TTT——把记忆从上下文搬进权重） |
+| VLA 组 23–27 | [MemoryVLA](../wm_23_memoryvla/) / [Mem-World](../wm_24_mem_world/) / [MemoryWAM](../wm_25_memorywam/) / [AtlasVLA](../wm_26_atlasvla/) / 本篇 | 「怎么演化」轴的操纵答案梯度：检索回放（23）→ 动作条件世界模型外推（24）→ 事件锚帧混合（25）→ 几何锚 + 覆盖更新（26）→ **变化证据**（27） |
 
 两条跨辑的主线观察：
 
 1. **「看不见时怎么演化」的两辑合账**：第一辑给出的答案梯度（冻结 → 隐式 → monitor → 编排 → 引擎 → 程序 → 等变）在第二辑增加了三个新格——**参数**（TTT，22）、**几何覆盖**（AtlasVLA，26）、**变化证据**（本篇）。但两辑共同留下的空格只有一个：**观测中断期间的外推**——视频侧靠生成先验硬猜（MemoBench 证明猜不准），操纵侧靠世界模型（Mem-World）或干脆存证据（本篇）绕开。把这一格填上的那篇论文，会是第三辑的头条；
 2. **操纵版给记忆问题加了一个视频版没有的约束**：动作。视频世界模型的记忆只需服务渲染；VLA 的记忆还要服务**控制**——所以「任务相关性」变成了第一公民（AtlasVLA 的意图查询、本篇的子任务路由、MemoryVLA 的认知流）。三轴地图或许该加第四轴：**记忆为谁服务**（渲染 vs 规划 vs 控制）。
 
-第一辑的五个开放问题（[WM 17](../WM_17_summary/) §开放问题）状态更新，如实汇报：开放域类型系统——未解决；隐式/显式切换器——AtlasVLA 的任务级配置路由是最接近的雏形（但不是学的）；评测地面真值——RMBench/RoboMME 延续了「用基准测基准」的循环性（WM_07 已辨析）；写入端主动视觉——Keyframe Head 的「预测何时记录」是这一格的第一个学习式答案；可学性统一定理——两辑 26 个 toy 的斜率表仍在等一个统一表述。
+第一辑的五个开放问题（[WM 17](../wm_17_summary/) §开放问题）状态更新，如实汇报：开放域类型系统——未解决；隐式/显式切换器——AtlasVLA 的任务级配置路由是最接近的雏形（但不是学的）；评测地面真值——RMBench/RoboMME 延续了「用基准测基准」的循环性（WM_07 已辨析）；写入端主动视觉——Keyframe Head 的「预测何时记录」是这一格的第一个学习式答案；可学性统一定理——两辑 26 个 toy 的斜率表仍在等一个统一表述。
 
 ---
 
-> **系列状态**：第二辑（WM 18–27）至此收官。[WM 17](../WM_17_summary/) 是第一辑的总结篇；本篇 §8.3 是第二辑的收束视角，不替代它。第三辑未定——候选头条见上文那个两辑共同的空格：观测中断期间的状态外推。
+> **系列状态**：第二辑（WM 18–27）至此收官。[WM 17](../wm_17_summary/) 是第一辑的总结篇；本篇 §8.3 是第二辑的收束视角，不替代它。第三辑未定——候选头条见上文那个两辑共同的空格：观测中断期间的状态外推。

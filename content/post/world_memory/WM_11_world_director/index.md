@@ -15,7 +15,7 @@ description: "世界模型记忆系列第 11 篇：LiveWorld 的 monitor 显式�
 
 # WM 11：WorldDirector——LLM 编排的持久动态记忆
 
-> 📖 系列总起见 [WM 01](../WM_01_why_memory/)。本篇是状态内核范式的第二级：[WM 10（LiveWorld）](../WM_10_liveworld/)的 monitor 路线之后，「LLM 编排」这一级梯度。
+> 📖 系列总起见 [WM 01](../wm_01_why_memory/)。本篇是状态内核范式的第二级：[WM 10（LiveWorld）](../wm_10_liveworld/)的 monitor 路线之后，「LLM 编排」这一级梯度。
 > 论文：*WorldDirector: Building Controllable World Simulators with Persistent Dynamic Memory*（arXiv:2607.02517v1，2026.07，preprint）。Hanlin Wang 等，HKUST + 蚂蚁集团 + 浙大 + CUHK，通讯 Qifeng Chen。本篇所有数字按论文 v1 正文与附录逐条核对。
 >
 > 📂 阅读方式同系列惯例：正文只留主线，推导与数字走查收折叠块。
@@ -24,12 +24,12 @@ description: "世界模型记忆系列第 11 篇：LiveWorld 的 monitor 显式�
 
 ## 1. 这一篇解决什么问题
 
-[WM 01](../WM_01_why_memory/) §1.3 说过：看不见的对象，模型唯一可用的信息是「上次看到的样子」。到 WM 10–11 为止，对这条病根已经出现了两种药，而两种都有明确的失效边界：
+[WM 01](../wm_01_why_memory/) §1.3 说过：看不见的对象，模型唯一可用的信息是「上次看到的样子」。到 WM 10–11 为止，对这条病根已经出现了两种药，而两种都有明确的失效边界：
 
 | 路线 | 机制 | 失效边界（本篇论文的批评） |
 |------|------|--------------------------|
-| **隐式外推**（HyDRA，[WM 06](../WM_06_hydra/)） | 动态 token 留在记忆里，轨迹外推交给生成先验 | 短暂遮挡够用；**相机长时间移开或动态交互复杂时轨迹坍缩、状态冻结、重入时身份错误** |
-| **monitor 显式跟踪**（LiveWorld，[WM 10](../WM_10_liveworld/)） | 检出活跃实体后挂监控，离场期间自主快进 | **多实体场景扩展性差、计算开销 prohibitive**——每个实体一条监控管线 |
+| **隐式外推**（HyDRA，[WM 06](../wm_06_hydra/)） | 动态 token 留在记忆里，轨迹外推交给生成先验 | 短暂遮挡够用；**相机长时间移开或动态交互复杂时轨迹坍缩、状态冻结、重入时身份错误** |
+| **monitor 显式跟踪**（LiveWorld，[WM 10](../wm_10_liveworld/)） | 检出活跃实体后挂监控，离场期间自主快进 | **多实体场景扩展性差、计算开销 prohibitive**——每个实体一条监控管线 |
 
 WorldDirector 的判断：两条路共同的问题是把「动态物体怎么走」这件事**留给了视频模型自己去猜**（隐式）或**逐实体地跟踪**（monitor）。换一个思路——既然动态物体的运动本来就是**可以被规划出来的**，那就不猜也不追，直接**把规划结果当作控制信号喂给生成器**。
 
@@ -46,11 +46,11 @@ WorldDirector 的判断：两条路共同的问题是把「动态物体怎么走
 
 ## 2. 所需背景最小集
 
-- **[WM 01](../WM_01_why_memory/) §1.2–1.3**：状态/观测两条方程；「看不见区域的演化在训练目标里没有梯度」——本篇是对这条病根的第三种药（前两种：检索式记忆、monitor）；
-- **[WM 10](../WM_10_liveworld/)**：monitor 快进机制——本篇 §1 批评的起点；
-- **[WM 06](../WM_06_hydra/)**：混合记忆的隐式外推——另一条被批评的路线；
-- **flow matching 训练目标**：本篇在 LingBot-World-Base 上做后训练，用的是 flow matching 的 MSE 目标（速度回归）。公式与直觉见 [VG 01（扩散模型基础）](../../video_generation/VG_01_diffusion_basics/)——flow matching 是「换坐标」版扩散，训练同样是回归；
-- **检索式上下文**：静态场景的 FoV 重叠检索来自 [WM 02（VMem）](../WM_02_vmem/)一系的「按几何相关性而非时间近邻取上下文」。
+- **[WM 01](../wm_01_why_memory/) §1.2–1.3**：状态/观测两条方程；「看不见区域的演化在训练目标里没有梯度」——本篇是对这条病根的第三种药（前两种：检索式记忆、monitor）；
+- **[WM 10](../wm_10_liveworld/)**：monitor 快进机制——本篇 §1 批评的起点；
+- **[WM 06](../wm_06_hydra/)**：混合记忆的隐式外推——另一条被批评的路线；
+- **flow matching 训练目标**：本篇在 LingBot-World-Base 上做后训练，用的是 flow matching 的 MSE 目标（速度回归）。公式与直觉见 [VG 01（扩散模型基础）](../../video_generation/vg_01_diffusion_basics/)——flow matching 是「换坐标」版扩散，训练同样是回归；
+- **检索式上下文**：静态场景的 FoV 重叠检索来自 [WM 02（VMem）](../wm_02_vmem/)一系的「按几何相关性而非时间近邻取上下文」。
 
 ---
 
@@ -71,6 +71,12 @@ WorldDirector 的判断：两条路共同的问题是把「动态物体怎么走
 ---
 
 ## 4. 核心原理：四路条件与三个防泄漏设计
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_11_world_director · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：辨认 LLM 编排和 appearance binding：一个管状态演化，一个管身份连续性。 原论文图注摘录：「Figure 2: Overview of WorldDirector . An LLM orchestrates 3D trajectories that are projected into 2D Location Conditions for causal chunk generation. Location ( ℬ \mathcal{B} ) and Appearance ( 𝒜 \mathcal{A} ) condit…」。来源：[原论文](https://arxiv.org/abs/2607.02517)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 条件元组
 
@@ -143,7 +149,7 @@ $$
 
 数字：去掉 $\mathcal{A}$ 后 PSNR 18.127→16.764、DSC_DINO 0.769→0.693；加路由补救反而 0.686（Table 2）。
 
-这个论证和 [WM 01](../WM_01_why_memory/) §1.3 「看不见的演化没有梯度」同构：**凡是要靠小面积像素区域承载的关键能力，端到端隐式学习都会输给显式条件/显式监督**——StatePlay（[WM 12](../WM_12_stateplay/)）对状态分支的论证、C-JEPA（[WM 15](../WM_15_causal_jepa/)）对掩码的论证，都是这一条的不同侧面。
+这个论证和 [WM 01](../wm_01_why_memory/) §1.3 「看不见的演化没有梯度」同构：**凡是要靠小面积像素区域承载的关键能力，端到端隐式学习都会输给显式条件/显式监督**——StatePlay（[WM 12](../wm_12_stateplay/)）对状态分支的论证、C-JEPA（[WM 15](../wm_15_causal_jepa/)）对掩码的论证，都是这一条的不同侧面。
 
 </details>
 
@@ -172,7 +178,7 @@ $$
 - **动态流**：贪心覆盖——维护每个实体的覆盖计数器，每轮挑**覆盖最少的实体**、取其可见框面积最大的帧，再用该帧里归一化框面积更新所有实体计数；
 - **融合**：两个排序交错取帧、去重、强制最小时间间隔 4 帧，按时间序输出 $N$ 帧。
 
-静态流管「背景长什么样」，动态流管「每个实体最近在哪被看清过」——[WM 06](../WM_06_hydra/)「档案员 + 追踪者」的检索版。
+静态流管「背景长什么样」，动态流管「每个实体最近在哪被看清过」——[WM 06](../wm_06_hydra/)「档案员 + 追踪者」的检索版。
 
 **Promptable World Events**：编排不限于初始帧里已有的实体——LLM 可以在剧本里定义**新实体的身份、入场时机与 3D 轨迹**；首次入画时外观直接由文本合成，随后进入外观条件池保持一致。这让框架从「外推已有视频」升级为「开放式编排世界事件」。
 
@@ -199,6 +205,12 @@ $$
 ---
 
 ## 6. 实验与消融
+
+<!-- WMFIGS:BEGIN result -->
+![WM_11_world_director · 原论文Fig. 3 · 实验现象与对比](images/wmfig_result_03.png)
+
+*图｜**实验现象与对比（原论文 Fig. 3）。** 读图重点：着重比较再次入镜时的人物身份及位置是否一致。 原论文图注摘录：「Figure 3: Qualitative comparison with baselines. Note that HyDRA uses the initial 10s of our results as a reference video for its generation. Please refer to the video results on our project page for intuitive demons…」。来源：[原论文](https://arxiv.org/abs/2607.02517)。*
+<!-- WMFIGS:END result -->
 
 ### 6.1 主对比（100 个测试样本，新场景新主体）
 
@@ -263,12 +275,12 @@ $$
 
 | 论文 | 连接点 |
 |------|--------|
-| [WM 10（LiveWorld）](../WM_10_liveworld/) | monitor vs LLM 编排：同一问题（离场实体怎么演化）的两级梯度。monitor 逐实体跟踪、扩展性差；编排一次性规划所有实体（含未入场的），计算量与实体数解耦 |
-| [WM 06（HyDRA）](../WM_06_hydra/) | 隐式外推 vs 显式编排：HyDRA 靠生成先验猜轨迹（短遮挡可用），WorldDirector 用外部规划器写死轨迹（长遮挡不变质）。toy 的 Monitor vs Orchestrated 列就是这对矛盾 |
-| [WM 12（StatePlay）](../WM_12_stateplay/) | 同月的两种「显式状态」：WorldDirector 把状态（轨迹）放在**模型外**（LLM + 投影），StatePlay 把状态分支放进**模型内**（联合预测）。外部方案可控性强、但世界只能演计划内的事；内部方案可学规则、但表达力受网络容量限制 |
-| [WM 13（MASS）](../WM_13_mass/)/[WM 14（PWM）](../WM_14_programmable_wm/) | 梯度继续向上：编排仍由 LLM 逐案例规划，逻辑引擎/程序内核把演化规则本身固化——「导演」升级为「物理引擎」 |
-| [WM 02（VMem）](../WM_02_vmem/) | 静态流的 FoV 检索就是 VMem 的几何相关性检索；本篇把它降级为「档案员」一路，动态流另起一路 |
-| [VG 01（扩散基础）](../../video_generation/VG_01_diffusion_basics/) | flow matching 训练目标（Eq. 3 的速度回归）的完整推导 |
+| [WM 10（LiveWorld）](../wm_10_liveworld/) | monitor vs LLM 编排：同一问题（离场实体怎么演化）的两级梯度。monitor 逐实体跟踪、扩展性差；编排一次性规划所有实体（含未入场的），计算量与实体数解耦 |
+| [WM 06（HyDRA）](../wm_06_hydra/) | 隐式外推 vs 显式编排：HyDRA 靠生成先验猜轨迹（短遮挡可用），WorldDirector 用外部规划器写死轨迹（长遮挡不变质）。toy 的 Monitor vs Orchestrated 列就是这对矛盾 |
+| [WM 12（StatePlay）](../wm_12_stateplay/) | 同月的两种「显式状态」：WorldDirector 把状态（轨迹）放在**模型外**（LLM + 投影），StatePlay 把状态分支放进**模型内**（联合预测）。外部方案可控性强、但世界只能演计划内的事；内部方案可学规则、但表达力受网络容量限制 |
+| [WM 13（MASS）](../wm_13_mass/)/[WM 14（PWM）](../wm_14_programmable_wm/) | 梯度继续向上：编排仍由 LLM 逐案例规划，逻辑引擎/程序内核把演化规则本身固化——「导演」升级为「物理引擎」 |
+| [WM 02（VMem）](../wm_02_vmem/) | 静态流的 FoV 检索就是 VMem 的几何相关性检索；本篇把它降级为「档案员」一路，动态流另起一路 |
+| [VG 01（扩散基础）](../../video_generation/vg_01_diffusion_basics/) | flow matching 训练目标（Eq. 3 的速度回归）的完整推导 |
 
 ---
 
@@ -282,4 +294,4 @@ $$
 
 ---
 
-*下一篇 [WM 12（StatePlay）](../WM_12_stateplay/)：把状态从 LLM 的剧本里搬回网络内部——双分支联合预测画面与游戏状态，攻 [WM 01](../WM_01_why_memory/) 失败场景三「零血攻击」。*
+*下一篇 [WM 12（StatePlay）](../wm_12_stateplay/)：把状态从 LLM 的剧本里搬回网络内部——双分支联合预测画面与游戏状态，攻 [WM 01](../wm_01_why_memory/) 失败场景三「零血攻击」。*

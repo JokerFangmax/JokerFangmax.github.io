@@ -15,9 +15,9 @@ description: "世界模型记忆系列第二辑 VLA 组第三篇：世界动作�
 
 # WM 25：MemoryWAM——锚帧、滑窗与 gist token 的三级 KV 记忆
 
-> 📖 系列总起见 [WM 01](../WM_01_why_memory/)。本篇是第二辑 **VLA/机器人操纵记忆组（WM 23–27）的第三篇**：[WM 23（MemoryVLA）](../WM_23_memoryvla/)把记忆做成检索式银行，本篇换一个视角——**记忆的预算问题**。KV cache 里每一个 token 都要在延迟和显存上付钱，问题变成：给定每帧预算，钱该花在哪一段历史上？
+> 📖 系列总起见 [WM 01](../wm_01_why_memory/)。本篇是第二辑 **VLA/机器人操纵记忆组（WM 23–27）的第三篇**：[WM 23（MemoryVLA）](../wm_23_memoryvla/)把记忆做成检索式银行，本篇换一个视角——**记忆的预算问题**。KV cache 里每一个 token 都要在延迟和显存上付钱，问题变成：给定每帧预算，钱该花在哪一段历史上？
 > 论文：*MemoryWAM: Efficient World Action Modeling with Persistent Memory*（arXiv:2606.20562v1）。Sizhe Yang、Juncheng Mu（共同一作）等，香港中文大学 + 清华大学 + 浙江大学。本篇所有数字按论文正文与附录逐条核对。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的压缩-覆盖权衡；[WM 04（RELIC）](../WM_04_relic/) 的「压缩换覆盖」；[WM 06（HyDRA）](../WM_06_hydra/) 的混合记忆；[WM 23（MemoryVLA）](../WM_23_memoryvla/) 的感知-认知双流；[Sparse Forcing](../../forcing_19/) 的 sink token。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的压缩-覆盖权衡；[WM 04（RELIC）](../wm_04_relic/) 的「压缩换覆盖」；[WM 06（HyDRA）](../wm_06_hydra/) 的混合记忆；[WM 23（MemoryVLA）](../wm_23_memoryvla/) 的感知-认知双流；[Sparse Forcing](../../forcing_19/) 的 sink token。
 >
 > 📂 阅读方式同系列惯例：正文只留主线，推导与数字标本收折叠块。
 
@@ -48,12 +48,12 @@ description: "世界模型记忆系列第二辑 VLA 组第三篇：世界动作�
 
 ## 2. 所需背景最小集
 
-- **[WM 01](../WM_01_why_memory/)**：记忆 = 部分可观测下对世界状态的信念；窗口式记忆把信念截断在最近 N 帧——本篇把「窗口该多长」升级成「预算怎么分段花」；
-- **[WM 04（RELIC）](../WM_04_relic/)**：压缩换覆盖的正和交易（视频世界模型版：压缩 token 换 4× 上下文覆盖）——本篇是操纵版，但压缩发生在** token 维**（每帧 120→8），帧一个不丢；
-- **[WM 06（HyDRA）](../WM_06_hydra/)**：混合记忆（静态档案员 + 动态追踪者）——按**内容动态性**分层；本篇按**时间角色**分层（近期/边界/远期），分层标准不同，混合哲学相同；
-- **[WM 23（MemoryVLA）](../WM_23_memoryvla/)**：同引 Brainerd & Reyna 的 verbatim/gist 二分——感知记忆流 ≈ verbatim，认知流 ≈ gist；MemoryWAM 把这个二分从「两条检索流」改成「cache 里的三种 token 待遇」，对照读最能看清设计空间；
+- **[WM 01](../wm_01_why_memory/)**：记忆 = 部分可观测下对世界状态的信念；窗口式记忆把信念截断在最近 N 帧——本篇把「窗口该多长」升级成「预算怎么分段花」；
+- **[WM 04（RELIC）](../wm_04_relic/)**：压缩换覆盖的正和交易（视频世界模型版：压缩 token 换 4× 上下文覆盖）——本篇是操纵版，但压缩发生在** token 维**（每帧 120→8），帧一个不丢；
+- **[WM 06（HyDRA）](../wm_06_hydra/)**：混合记忆（静态档案员 + 动态追踪者）——按**内容动态性**分层；本篇按**时间角色**分层（近期/边界/远期），分层标准不同，混合哲学相同；
+- **[WM 23（MemoryVLA）](../wm_23_memoryvla/)**：同引 Brainerd & Reyna 的 verbatim/gist 二分——感知记忆流 ≈ verbatim，认知流 ≈ gist；MemoryWAM 把这个二分从「两条检索流」改成「cache 里的三种 token 待遇」，对照读最能看清设计空间；
 - **[Sparse Forcing](../../forcing_19/)**：KV cache 压缩与 sink token（开头几帧吸收大量注意力质量、稳定训练）——锚帧就是 sink 思想在操纵记忆里的功能化；
-- **[VG 01（扩散模型基础）](../../video_generation/VG_01_diffusion_basics/)**：连续 flow matching 与去噪采样——训练目标与推理协议的公式基础。
+- **[VG 01（扩散模型基础）](../../video_generation/vg_01_diffusion_basics/)**：连续 flow matching 与去噪采样——训练目标与推理协议的公式基础。
 
 ---
 
@@ -62,7 +62,7 @@ description: "世界模型记忆系列第二辑 VLA 组第三篇：世界动作�
 **文字版流水线**（输入到输出）：
 
 1. **观测拼接**：头部 + 左右腕三个相机的 RGB 拼成 384×320 的 mosaic（头 256×320 在下，双腕各 128×160 沿宽拼成 128×320 在上），经 Wan2.2 因果视频 VAE 编码、patchify（1×2×2 over 48 通道 latent）后**每帧 120 个 latent token**；
-2. **视频 DiT 写缓存**：当前帧的干净 latent 只前向一次，更新视频侧 KV cache——这一路就是 [WM 04（RELIC）](../WM_04_relic/)式「latent token 进 cache」的操纵版；训练时视频分支还要去噪未来帧（给动力学密集监督），**推理时视频生成整个关闭**（FastWAM 式）；
+2. **视频 DiT 写缓存**：当前帧的干净 latent 只前向一次，更新视频侧 KV cache——这一路就是 [WM 04（RELIC）](../wm_04_relic/)式「latent token 进 cache」的操纵版；训练时视频分支还要去噪未来帧（给动力学密集监督），**推理时视频生成整个关闭**（FastWAM 式）；
 3. **三级记忆维护**：锚帧（开局 2 帧，全 token，永不逐出）∪ 滑窗（最近 4 帧干净帧，全 token，旧帧逐出）∪ gist（每帧 8 个 token，永不逐出，帧的全 token 逐出）；
 4. **动作 DiT 读缓存**：约 1B 的动作专家（30 层、24 头 ×128，与视频 DiT 同深度同注意力形状，hidden 压到 1024）去噪出 16 步动作块（双臂 14 维关节向量）；本体感觉经线性投影挂进文本上下文；
 5. **执行与采样**：16 步动作执行后，从子步 {3, 7, 11, 15} 抽 4 个新 mosaic 重新编码，追加进观测缓冲；
@@ -73,6 +73,12 @@ description: "世界模型记忆系列第二辑 VLA 组第三篇：世界动作�
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_25_memorywam · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：看事件边界检测与压缩摘要怎样帮助跨长时间维持动作条件。 原论文图注摘录：「Figure 2: MemoryWAM adopts an MoT architecture with a video DiT and an action DiT. Video prediction provides dense supervision of dynamics modeling during training and is not required during inference. For persistent…」。来源：[原论文](https://arxiv.org/abs/2606.20562)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 从有界窗口到缓存式记忆
 
@@ -138,7 +144,7 @@ gist token 是**可学习参数**：每帧前向时，这 8 个 token 作为额�
 <details>
 <summary><b>展开：为什么 gist 钉在「真时间、假空间」的 RoPE 坐标上</b></summary>
 
-3D RoPE 让注意力打分天然带时空距离惩罚（[WM 05（WorldPlay）](../WM_05_worldplay/)讨论过它的长程副作用）。MemoryWAM 的摆法等于声明：**gist 的身份由「何时」定义，不由「何处」定义**。
+3D RoPE 让注意力打分天然带时空距离惩罚（[WM 05（WorldPlay）](../wm_05_worldplay/)讨论过它的长程副作用）。MemoryWAM 的摆法等于声明：**gist 的身份由「何时」定义，不由「何处」定义**。
 
 - 时间坐标真实：查询「第 40 帧发生了什么」时，第 40 帧的 gist 与查询 token 的时间距离正常参与打分——历史事件的时序可检索；
 - 空间坐标钉常量标记：gist 是全帧摘要，没有资格冒充某个具体位置的 token。若给它真 $(h,w)$，注意力会误以为「这里有东西」，与该位置真正的（若在窗口内）全 token 冲突。
@@ -153,7 +159,7 @@ gist token 是**可学习参数**：每帧前向时，这 8 个 token 作为额�
 
 训练用与推理完全一致的连续 flow matching（1000 步，MSE 损失，视频/动作两分支权重各 1.0）。两个关键机制：
 
-- **掩码复现**：每个 episode 构造成逐帧自回归的序列（干净/加噪视频 token 交错 + 对应动作块），训练注意力直接施加 §4.2 的混合记忆掩码——**训练时每个位置的可见集合就是推理时 KV cache 的内容**。没有这一步，模型训练时看全历史、推理时看逐出后的历史，检索行为会系统性错配（[WM 03（Memory Forcing）](../WM_03_memory_forcing/)训练-推理错配家族的 cache 版）；
+- **掩码复现**：每个 episode 构造成逐帧自回归的序列（干净/加噪视频 token 交错 + 对应动作块），训练注意力直接施加 §4.2 的混合记忆掩码——**训练时每个位置的可见集合就是推理时 KV cache 的内容**。没有这一步，模型训练时看全历史、推理时看逐出后的历史，检索行为会系统性错配（[WM 03（Memory Forcing）](../wm_03_memory_forcing/)训练-推理错配家族的 cache 版）；
 - **条件噪声增强**：每个干净条件 latent 以 $[0,1]$ 均匀比例混入高斯噪声（概率 p=1.0，仅视频侧）——Self Forcing 式的防过拟合，避免训练时把条件帧当完美干净帧依赖、推理时被误差累积的链式条件打垮。
 
 ---
@@ -184,9 +190,15 @@ gist token 是**可学习参数**：每帧前向时，这 8 个 token 作为额�
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_25_memorywam · 原论文Fig. 1 · 实验现象与对比](images/wmfig_result_01.png)
+
+*图｜**实验现象与对比（原论文 Fig. 1）。** 读图重点：关注去掉 gist token 或事件帧后的退化幅度。 原论文图注摘录：「Figure 1: Overview. Prior WAMs typically face a memory-efficiency trade-off: sliding-window memory is efficient but forgets long-range context, while full-history KV caching preserves context but scales linearly with…」。来源：[原论文](https://arxiv.org/abs/2606.20562)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 记忆机制的系统对比（Fig. 4）
 
-在单层内对比四种记忆机制（TTT/RNN 的接入方式沿用 Zhang 等：滑窗自注意力 + 记忆模块，输出逐元素相加）：TTT 与 RNN 对序列长度是常数复杂度，但**额外的参数与更新操作让它们在短轨迹上就付高基础延迟**；全注意力保完整历史、延迟与显存线性涨；混合记忆两头都占——**1600 帧时仍比 RNN/TTT 更高效**。性能侧（Press Button 任务）：全注意力 87%，混合记忆同样 87%，RNN/TTT 更低——过压缩或更新式的状态装不下记忆依赖任务所需的细节。「参数即记忆」（[WM 22（World-T3）](../WM_22_world_t3/)的 TTT 路线）在操纵场景的实测位置：容量够但检索精度与效率都不占优。
+在单层内对比四种记忆机制（TTT/RNN 的接入方式沿用 Zhang 等：滑窗自注意力 + 记忆模块，输出逐元素相加）：TTT 与 RNN 对序列长度是常数复杂度，但**额外的参数与更新操作让它们在短轨迹上就付高基础延迟**；全注意力保完整历史、延迟与显存线性涨；混合记忆两头都占——**1600 帧时仍比 RNN/TTT 更高效**。性能侧（Press Button 任务）：全注意力 87%，混合记忆同样 87%，RNN/TTT 更低——过压缩或更新式的状态装不下记忆依赖任务所需的细节。「参数即记忆」（[WM 22（World-T3）](../wm_22_world_t3/)的 TTT 路线）在操纵场景的实测位置：容量够但检索精度与效率都不占优。
 
 ### 6.2 主对比：RMBench 与真机
 
@@ -265,14 +277,14 @@ FIFO-eq 是**悬崖**（窗口边缘 58 帧处 MAE 从 3.4 跳到 24.9，退回�
 
 | 论文 | 连接点 |
 |------|--------|
-| [WM 01](../WM_01_why_memory/) | 压缩-覆盖权衡的操纵版：窗口式记忆把信念截断在最近 N 帧；本篇把「窗口多长」重构成「预算在时间轴上怎么分段」——toy 的 FIFO-eq 曲线证明这不是同一个问题的换皮（预算相同的两种分法差 56 个点） |
-| [WM 04（RELIC）](../WM_04_relic/) | 压缩换覆盖的正和交易：RELIC 压 token 换覆盖（帧维不动），MemoryWAM 压 token 但只在**中程段**（近期与开局保全 token）——压缩从全局策略变成分段策略 |
-| [WM 06（HyDRA）](../WM_06_hydra/) | 混合记忆的两种切法：HyDRA 按**内容动态性**分（静态档案员/动态追踪者），MemoryWAM 按**时间角色**分（近期/边界/远期）；两者共享「单一记忆类型装不下所有查询」的判断 |
-| [WM 23（MemoryVLA）](../WM_23_memoryvla/) | 同一认知科学谱系（Baddeley & Hitch / Brainerd & Reyna 的 verbatim-gist）的两种实现：MemoryVLA 做成两条**检索流**（感知 verbatim + 认知 gist，显式检索与合并），MemoryWAM 做成 cache 里的三种 **token 待遇**（隐式全注意力）；误差形态也不同——检索式的 √A 斜坡 vs gist 的常数税（toy ③ 对照） |
-| [WM 22（World-T3）](../WM_22_world_t3/) | 「存哪」轴的直接对决：参数即记忆（TTT）在论文 Fig. 4 实测——常数复杂度但基础延迟高、Press Button 成功率低于混合记忆；混合 cache 赢在「不丢可检索性」 |
+| [WM 01](../wm_01_why_memory/) | 压缩-覆盖权衡的操纵版：窗口式记忆把信念截断在最近 N 帧；本篇把「窗口多长」重构成「预算在时间轴上怎么分段」——toy 的 FIFO-eq 曲线证明这不是同一个问题的换皮（预算相同的两种分法差 56 个点） |
+| [WM 04（RELIC）](../wm_04_relic/) | 压缩换覆盖的正和交易：RELIC 压 token 换覆盖（帧维不动），MemoryWAM 压 token 但只在**中程段**（近期与开局保全 token）——压缩从全局策略变成分段策略 |
+| [WM 06（HyDRA）](../wm_06_hydra/) | 混合记忆的两种切法：HyDRA 按**内容动态性**分（静态档案员/动态追踪者），MemoryWAM 按**时间角色**分（近期/边界/远期）；两者共享「单一记忆类型装不下所有查询」的判断 |
+| [WM 23（MemoryVLA）](../wm_23_memoryvla/) | 同一认知科学谱系（Baddeley & Hitch / Brainerd & Reyna 的 verbatim-gist）的两种实现：MemoryVLA 做成两条**检索流**（感知 verbatim + 认知 gist，显式检索与合并），MemoryWAM 做成 cache 里的三种 **token 待遇**（隐式全注意力）；误差形态也不同——检索式的 √A 斜坡 vs gist 的常数税（toy ③ 对照） |
+| [WM 22（World-T3）](../wm_22_world_t3/) | 「存哪」轴的直接对决：参数即记忆（TTT）在论文 Fig. 4 实测——常数复杂度但基础延迟高、Press Button 成功率低于混合记忆；混合 cache 赢在「不丢可检索性」 |
 | [Sparse Forcing](../../forcing_19/) | 锚帧 = sink token 的功能化：开头几帧吸收注意力质量、稳定长序列注意力；MemoryWAM 给了它一个认知科学的名字（事件边界记忆）和明确职责（开局场景的 verbatim 保存） |
-| [WM 26（AtlasVLA）](../WM_26_atlasvla/) / [WM 27（EvoMem-VLA）](../WM_27_evomem_vla/) | 后继两篇分别走向显式 4D 世界状态记忆与状态演化记忆——本篇的 gist 平台（常数税）正是它们要替换的部件：与其存「发生过什么」的摘要，不如存「世界现在是什么」并让它演化 |
-| [WM 24（Mem-World）](../WM_24_mem_world/) | 邻篇：同样攻遮挡持久化，Mem-World 走显式世界建模，本篇走 cache 压缩——同一失效（滑出窗口即遗忘）的两种性价比方案 |
+| [WM 26（AtlasVLA）](../wm_26_atlasvla/) / [WM 27（EvoMem-VLA）](../wm_27_evomem_vla/) | 后继两篇分别走向显式 4D 世界状态记忆与状态演化记忆——本篇的 gist 平台（常数税）正是它们要替换的部件：与其存「发生过什么」的摘要，不如存「世界现在是什么」并让它演化 |
+| [WM 24（Mem-World）](../wm_24_mem_world/) | 邻篇：同样攻遮挡持久化，Mem-World 走显式世界建模，本篇走 cache 压缩——同一失效（滑出窗口即遗忘）的两种性价比方案 |
 
 ---
 
@@ -281,10 +293,10 @@ FIFO-eq 是**悬崖**（窗口边缘 58 帧处 MAE 从 3.4 跳到 24.9，退回�
 1. **gist 是常数税，不是斜坡**（toy ③）：中程历史只有 σ=6 的摘要精度，任何需要**远期精确空间信息**的查询（不止开局）都无解——三级结构里「远期 verbatim」没有位置。论文的锚帧只锚开局（见下一条），如果任务在中途揭示关键信息（中途掀开壳看一眼再盖上），信息滑出窗口后只剩 gist。RMBench 恰好全是开局揭示型任务，基准与设计互相适配。
 2. **「事件边界」名不副实**：Zacks 等的事件边界理论说的是**每个**事件边界都该被优先编码；实现只有 $N_{init}=2$ 的开局帧。开局是事件边界的一个特例（任务初始化），论文借了整个理论的名字却只实现了第一格。中程事件边界的自适应锚定（什么时候值得为一个新事件花 120 个 token）是显然的下一步，论文未做。
 3. **「冗余妨碍检索」是定性论断**：Table 3 的 Full 91.5 vs Ours 92.5 只有 1 个点，100 次 rollout 下接近噪声；toy 的 σ_int·N 干扰项是为展示这条机制而设的**假设**（置 0 则 Full 是精度上限）——本篇如实标注，读者请勿把它当论文的测量结果。
-4. **论文自述局限**：继承视频扩散模型较弱的语义理解与推理能力，未来工作方向是双系统架构或统一模型——这与 [WM 23](../WM_23_memoryvla/) 的认知流（语义摘要）恰好互补，两篇的作者群各自引了对方的想法（参考文献 [66, 67]）。
+4. **论文自述局限**：继承视频扩散模型较弱的语义理解与推理能力，未来工作方向是双系统架构或统一模型——这与 [WM 23](../wm_23_memoryvla/) 的认知流（语义摘要）恰好互补，两篇的作者群各自引了对方的想法（参考文献 [66, 67]）。
 5. **公平性是有条件的**：Swap T 加动作历史、Observe and Pick Up 用 RoboTwin 预训练（对齐 LingBot-VA 的设置），其余任务裸训。Observe and Pick Up 上 27% vs 13% 的领先部分来自预训练；无预训练对照是 5% vs 3%——这个任务上两者其实都接近失败。
 6. **面试可能被问的点**：为什么锚帧永不逐出？（sink 现象 + 开局场景定义指令中的关键信息且之后必然滑出窗口。）为什么 gist 钉在真时间、假空间的 RoPE 坐标？（时间可检索、空间不冒充——见 §4.3 折叠块。）训练怎么保证推理时的记忆行为？（注意力掩码逐帧复现推理 KV cache 的逐出规则，训练-推理可见集合同一。）以及：压缩比 d=15 怎么来的？（L=120 由 VAE 分辨率决定，M=8 是设计选择——论文没给 M 的敏感性消融，这是隐含的遗憾。）
 
 ---
 
-*下一篇 [WM 26（AtlasVLA）](../WM_26_atlasvla/)：记忆不再存「发生过什么」的 token，而是存一张显式的 4D 世界状态地图 + 一份自我工作记忆——世界与自我两个状态银行。*
+*下一篇 [WM 26（AtlasVLA）](../wm_26_atlasvla/)：记忆不再存「发生过什么」的 token，而是存一张显式的 4D 世界状态地图 + 一份自我工作记忆——世界与自我两个状态银行。*

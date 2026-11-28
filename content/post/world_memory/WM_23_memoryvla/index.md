@@ -15,9 +15,9 @@ description: "世界模型记忆系列第二辑 VLA/机器人组开篇：主流 
 
 # WM 23：MemoryVLA——感知-认知双记忆银行的机器人操纵
 
-> 📖 系列总起见 [WM 01](../WM_01_why_memory/)。本篇是第二辑 **VLA/机器人操纵记忆组（WM 23–27）的开篇**：前 22 篇都在视频世界模型里讨论记忆，从这里开始，同一个 POMDP 问题换到操纵场景——相机看得见的信息不够，动作还依赖看不见的历史。
+> 📖 系列总起见 [WM 01](../wm_01_why_memory/)。本篇是第二辑 **VLA/机器人操纵记忆组（WM 23–27）的开篇**：前 22 篇都在视频世界模型里讨论记忆，从这里开始，同一个 POMDP 问题换到操纵场景——相机看得见的信息不够，动作还依赖看不见的历史。
 > 论文：*MemoryVLA: Perceptual-Cognitive Memory in Vision-Language-Action Models for Robotic Manipulation*（arXiv:2508.19236v2，ICLR 2026）。Hao Shi 等，清华大学自动化系 + Dexmal + 旷视 + 天津大学 + 哈工大 + 阶跃星辰，通讯 Gao Huang。本篇所有数字按论文正文与附录逐条核对。
-> 阅读前提：[WM 01](../WM_01_why_memory/) 的两条方程与「看不见的演化没有梯度」；[WM 09（MemoBench）](../WM_09_memobench/) 的消失-重现范式；[WM 11（WorldDirector）](../WM_11_world_director/) 的认知侧记忆。
+> 阅读前提：[WM 01](../wm_01_why_memory/) 的两条方程与「看不见的演化没有梯度」；[WM 09（MemoBench）](../wm_09_memobench/) 的消失-重现范式；[WM 11（WorldDirector）](../wm_11_world_director/) 的认知侧记忆。
 >
 > 📂 阅读方式同系列惯例：正文只留主线，推导与数字标本收折叠块。
 
@@ -39,21 +39,27 @@ MemoryVLA 的答案是直接搬人类的记忆结构（论文 Fig. 1b，引 Badd
 
 一句话主线：**Cognition-Memory-Action 三段式——VLM 出感知/认知双 token 组成工作记忆，海马体式的感知-认知记忆银行（PCMB）负责长期保存，检索-融合-整合三个操作把历史接回当前决策，扩散动作专家输出动作块。**
 
-值得先亮出定位：本篇与 [WM 09（MemoBench）](../WM_09_memobench/)是同一枚硬币的两面——MemoBench 在**视频世界模型**里系统诊断「消失-重现」失败，MemoryVLA 在**机器人策略**里给出工程解；两者共享同一个病根（[WM 01](../WM_01_why_memory/) §1.3：看不见的演化在训练目标里没有梯度），只是解的方向不同。
+值得先亮出定位：本篇与 [WM 09（MemoBench）](../wm_09_memobench/)是同一枚硬币的两面——MemoBench 在**视频世界模型**里系统诊断「消失-重现」失败，MemoryVLA 在**机器人策略**里给出工程解；两者共享同一个病根（[WM 01](../wm_01_why_memory/) §1.3：看不见的演化在训练目标里没有梯度），只是解的方向不同。
 
 ---
 
 ## 2. 所需背景最小集
 
-- **[WM 01](../WM_01_why_memory/)**：状态/观测两条方程；「记忆 = 部分可观测下对世界状态的信念」。本篇的感知记忆近似「物体在哪」（信念的一阶量），认知记忆近似「任务推进到哪」（信念的摘要量）——正是 [WM 01](../WM_01_why_memory/) 双系统讨论的操纵版；
-- **[WM 09（MemoBench）](../WM_09_memobench/)**：消失-重现 + 状态变化四支柱——感知记忆要解决的正是「重现时还认得、还记得上次状态」；
-- **[WM 11（WorldDirector）](../WM_11_world_director/)**：认知侧记忆（LLM 编排世界事件）——本篇的认知 token 是它的低配版：不编排未来，只总结过去；
-- **[WM 06（HyDRA）](../WM_06_hydra/)**：档案员 + 追踪者的混合记忆——本篇的双流是同一思想在 token 空间的重演（感知流 = 档案员，认知流 = 追踪者的语义摘要）；
-- 扩散策略（Diffusion Policy / DiT 动作头）：动作专家用 DDIM 采样连续动作块，公式与直觉见 [VG 01（扩散模型基础）](../../video_generation/VG_01_diffusion_basics/)。
+- **[WM 01](../wm_01_why_memory/)**：状态/观测两条方程；「记忆 = 部分可观测下对世界状态的信念」。本篇的感知记忆近似「物体在哪」（信念的一阶量），认知记忆近似「任务推进到哪」（信念的摘要量）——正是 [WM 01](../wm_01_why_memory/) 双系统讨论的操纵版；
+- **[WM 09（MemoBench）](../wm_09_memobench/)**：消失-重现 + 状态变化四支柱——感知记忆要解决的正是「重现时还认得、还记得上次状态」；
+- **[WM 11（WorldDirector）](../wm_11_world_director/)**：认知侧记忆（LLM 编排世界事件）——本篇的认知 token 是它的低配版：不编排未来，只总结过去；
+- **[WM 06（HyDRA）](../wm_06_hydra/)**：档案员 + 追踪者的混合记忆——本篇的双流是同一思想在 token 空间的重演（感知流 = 档案员，认知流 = 追踪者的语义摘要）；
+- 扩散策略（Diffusion Policy / DiT 动作头）：动作专家用 DDIM 采样连续动作块，公式与直觉见 [VG 01（扩散模型基础）](../../video_generation/vg_01_diffusion_basics/)。
 
 ---
 
 ## 3. 方法总览：从单帧观测到记忆动作的五步
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_23_memoryvla · 原论文Fig. 1 · 论文方法总览](images/wmfig_overview_01.png)
+
+*图｜**论文方法总览（原论文 Fig. 1）。** 读图重点：认清感知记忆、认知记忆、动作策略三条信息流。 原论文图注摘录：「Figure 1: (a) In Push Buttons tasks, pre- and post-push states look nearly identical, calling for temporal modeling. (b) Humans handle manipulation tasks via a dual-memory system: working memory (neural activity) sup…」。来源：[原论文](https://arxiv.org/abs/2508.19236)。*
+<!-- WMFIGS:END overview -->
 
 **文字版流水线**（输入到输出）：
 
@@ -68,6 +74,12 @@ MemoryVLA 的答案是直接搬人类的记忆结构（论文 Fig. 1b，引 Badd
 ---
 
 ## 4. 核心原理完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_23_memoryvla · 原论文Fig. 3 · 关键技术机制](images/wmfig_mechanism_03.png)
+
+*图｜**关键技术机制（原论文 Fig. 3）。** 读图重点：观察两种 memory bank 怎样编码、检索、门控融合与整合。 原论文图注摘录：「Figure 3: Details of memory module. (a) Retrieval: current perceptual and cognitive tokens query the PCMB via cross-attention with timestep positional encoding to fetch relevant historical features. (b) Gate fusion:…」。来源：[原论文](https://arxiv.org/abs/2508.19236)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 问题形式化与工作记忆
 
@@ -115,7 +127,7 @@ $$
 
 - **时间步 PE 加在 key 不加在 value**：查询「上次看到这个物体是什么时候」时，时间戳参与打分；但取回的内容本身不被时间戳污染。消融（Table 7）：去掉时间步 PE，71.9 → 69.8；
 - **两条流各自独立检索**：感知 query 查感知流、认知 query 查认知流——没有跨流注意力。检索是**按查询类型分流的内容搜索**，不是把历史摊平了让注意力自己找；
-- **无 top-K、全量注意力**：容量 $L$ 本身就是预算（Bridge/LIBERO 上 16，真机长时程 256），靠整合机制控制有效条目数——和 [WM 06（HyDRA）](../WM_06_hydra/)的 top-K 检索是两种预算哲学（条目数 vs 注意力带宽）。
+- **无 top-K、全量注意力**：容量 $L$ 本身就是预算（Bridge/LIBERO 上 16，真机长时程 256），靠整合机制控制有效条目数——和 [WM 06（HyDRA）](../wm_06_hydra/)的 top-K 检索是两种预算哲学（条目数 vs 注意力带宽）。
 
 ### 4.4 门控融合
 
@@ -186,6 +198,12 @@ $$
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_23_memoryvla · 原论文Fig. 13 · 实验现象与对比](images/wmfig_result_13.png)
+
+*图｜**实验现象与对比（原论文 Fig. 13）。** 读图重点：特别关注长时程任务和双流/单流消融。 原论文图注摘录：「Figure 13: Qualitative results of MemoryVLA on real-world long-horizon temporal tasks (I). Representative examples include Seq Push Buttons , Change Food , and Guess Where tasks.」。来源：[原论文](https://arxiv.org/abs/2508.19236)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主对比：四个基准
 
 **SimplerEnv-Bridge**（Table 1，WidowX，24 trials/任务）：
@@ -199,7 +217,7 @@ $$
 
 逐任务 75.0 / 75.0 / 37.5 / 100.0。与最强的时序基线 CronusVLA（滑动窗口聚合多帧特征）差 11.5 分——**窗口式时序建模与银行式持久记忆的差距**，正是 toy（§6.4）第二条曲线的实测版。
 
-**其余三个基准**（Table 2–4）：Fractal 72.7（VM 77.7 / VA 67.7，比 CogACT 分别 +2.9 / +6.4——视觉扰动越大记忆优势越大）；LIBERO 五套件 96.5（Long-90 95.6，且**只用第三人称 RGB**，π0/π0-FAST 带腕相机与本体感知）；Mikasa-Robo 41.2 vs π0 29.4 / OpenVLA-OFT 28.4 / CronusVLA 18.0——ShellGameTouch 单任务 88%（次优 47%），这正是「壳下哪个球」的消失-重现任务（[WM 09](../WM_09_memobench/) 的操纵版）。
+**其余三个基准**（Table 2–4）：Fractal 72.7（VM 77.7 / VA 67.7，比 CogACT 分别 +2.9 / +6.4——视觉扰动越大记忆优势越大）；LIBERO 五套件 96.5（Long-90 95.6，且**只用第三人称 RGB**，π0/π0-FAST 带腕相机与本体感知）；Mikasa-Robo 41.2 vs π0 29.4 / OpenVLA-OFT 28.4 / CronusVLA 18.0——ShellGameTouch 单任务 88%（次优 47%），这正是「壳下哪个球」的消失-重现任务（[WM 09](../wm_09_memobench/) 的操纵版）。
 
 ### 6.2 真机：长时程才是主战场
 
@@ -207,7 +225,7 @@ Table 5（Franka + WidowX，仅第三人称 RGB）：通用 6 任务 85%（CogAC
 
 附录 E 的案例研究值得记：Change Food 里桌上同时有两个食物、单帧无法分辨该拿哪个时，注意力权重集中在「歧义出现前的最后一个决定性帧」；Shell Game 里模型持续关注**开局揭示帧**——唯一可靠的信息源。检索到的是**消歧所需的历史**，不是冗余回放。
 
-鲁棒性（附录 B）：真机 OOD 变体大多保 86–100%；仿真里**未见相机视角是唯一大滑坡**（Pick Coke Can 92.0 → 42.0）——记忆救得了时间维的分布漂移，救不了观测方程本身的漂移（[WM 01](../WM_01_why_memory/) 观测方程里的 $c_t$ 变了，历史条目的坐标系全部失效）。
+鲁棒性（附录 B）：真机 OOD 变体大多保 86–100%；仿真里**未见相机视角是唯一大滑坡**（Pick Coke Can 92.0 → 42.0）——记忆救得了时间维的分布漂移，救不了观测方程本身的漂移（[WM 01](../wm_01_why_memory/) 观测方程里的 $c_t$ 变了，历史条目的坐标系全部失效）。
 
 ### 6.3 消融：每个部件都在挣分
 
@@ -235,7 +253,7 @@ Table 5（Franka + WidowX，仅第三人称 RGB）：通用 6 任务 85%（CogAC
 | 64–128 | 72 | 331 | 26.23 | 26.23 | **2.62** |
 | 当前可见 | — | 9213 | 0.39 | 0.40 | 0.40 |
 
-FIFO 是**悬崖**：A 一旦超过窗口 16，误差跳到 25（先验猜测水平，与单帧无异）；PCMB 是**斜坡**：拟合 MAE ≈ 0.267·√A，与理论主导项 σ_drift·√(2/π) = 0.279 吻合。[WM 01](../WM_01_why_memory/)/[WM 06](../WM_06_hydra/) 的「误差斜率 = 对动力学的无知程度」在 VLA 设置重演：**持久记忆修复了锚点（不再因遮挡丢失），但遮挡期间会动的物体（被换位的壳、被拿走的食物）依然只能靠过期的快照**——MemoryVLA 没有动力学外推部件，这是它和 WM 10–14 状态内核路线的本质分界。
+FIFO 是**悬崖**：A 一旦超过窗口 16，误差跳到 25（先验猜测水平，与单帧无异）；PCMB 是**斜坡**：拟合 MAE ≈ 0.267·√A，与理论主导项 σ_drift·√(2/π) = 0.279 吻合。[WM 01](../wm_01_why_memory/)/[WM 06](../wm_06_hydra/) 的「误差斜率 = 对动力学的无知程度」在 VLA 设置重演：**持久记忆修复了锚点（不再因遮挡丢失），但遮挡期间会动的物体（被换位的壳、被拿走的食物）依然只能靠过期的快照**——MemoryVLA 没有动力学外推部件，这是它和 WM 10–14 状态内核路线的本质分界。
 
 **认知通道——时间混淆的三档**（进度判断准确率 vs 已完成数 k）：
 
@@ -258,20 +276,20 @@ None 在 k≥1 直接归零——单帧策略永远以为任务刚开始（论�
 
 | 论文 | 连接点 |
 |------|--------|
-| [WM 01](../WM_01_why_memory/) | 双系统的操纵版落地：感知记忆 ≈ 对物体状态的信念（一阶量），认知记忆 ≈ 对任务进度的信念（摘要量）；toy 的两条曲线分别复刻「锚点修复」与「演化无知」 |
-| [WM 09（MemoBench）](../WM_09_memobench/) | 同一病根的两侧：MemoBench 诊断视频世界模型的消失-重现失败，MemoryVLA 在策略侧解掉它（ShellGameTouch 88%）；MemoBench 的「重现时状态对不对」对应 toy 的 √A 斜坡——MemoryVLA 只解认得，不解状态演化 |
-| [WM 11（WorldDirector）](../WM_11_world_director/) | 认知侧记忆的两级：WorldDirector 用 LLM 编排**未来**的事件（计划即承诺），MemoryVLA 的认知 token 只压缩**过去**；一个管演化、一个管回放 |
-| [WM 06（HyDRA）](../WM_06_hydra/) | 混合记忆的两种切法：HyDRA 按**内容**分（静态档案员/动态追踪者），MemoryVLA 按**抽象层级**分（感知细节/认知语义）；且 HyDRA 检索用 top-K 控带宽，MemoryVLA 用容量 + 整合控条目数 |
-| [WM 25（MemoryWAM）](../WM_25_memorywam/) | 同月后继：同样混合记忆，MemoryWAM 把「层级」做进 KV cache（全 token / gist / 锚帧三级），效率视角更强——两篇对照读 |
-| [WM 24（Mem-World）](../WM_24_mem_world/) | 遮挡持久化的另一路径：腕部相机遮挡下的世界建模，攻的正是 toy 感知通道的悬崖 |
-| [WM 26（AtlasVLA）](../WM_26_atlasvla/) / [WM 27（EvoMem-VLA）](../WM_27_evomem_vla/) | 记忆载体继续分化：4D 世界状态 + 自我工作记忆 / 状态演化记忆——把本篇「存观察快照」升级为「存状态并演化」 |
-| [WM 22（World-T3）](../WM_22_world_t3/) | 「存哪」轴的邻格：参数即记忆（TTT）vs 银行即记忆——后者可读可解释，前者容量不设限 |
+| [WM 01](../wm_01_why_memory/) | 双系统的操纵版落地：感知记忆 ≈ 对物体状态的信念（一阶量），认知记忆 ≈ 对任务进度的信念（摘要量）；toy 的两条曲线分别复刻「锚点修复」与「演化无知」 |
+| [WM 09（MemoBench）](../wm_09_memobench/) | 同一病根的两侧：MemoBench 诊断视频世界模型的消失-重现失败，MemoryVLA 在策略侧解掉它（ShellGameTouch 88%）；MemoBench 的「重现时状态对不对」对应 toy 的 √A 斜坡——MemoryVLA 只解认得，不解状态演化 |
+| [WM 11（WorldDirector）](../wm_11_world_director/) | 认知侧记忆的两级：WorldDirector 用 LLM 编排**未来**的事件（计划即承诺），MemoryVLA 的认知 token 只压缩**过去**；一个管演化、一个管回放 |
+| [WM 06（HyDRA）](../wm_06_hydra/) | 混合记忆的两种切法：HyDRA 按**内容**分（静态档案员/动态追踪者），MemoryVLA 按**抽象层级**分（感知细节/认知语义）；且 HyDRA 检索用 top-K 控带宽，MemoryVLA 用容量 + 整合控条目数 |
+| [WM 25（MemoryWAM）](../wm_25_memorywam/) | 同月后继：同样混合记忆，MemoryWAM 把「层级」做进 KV cache（全 token / gist / 锚帧三级），效率视角更强——两篇对照读 |
+| [WM 24（Mem-World）](../wm_24_mem_world/) | 遮挡持久化的另一路径：腕部相机遮挡下的世界建模，攻的正是 toy 感知通道的悬崖 |
+| [WM 26（AtlasVLA）](../wm_26_atlasvla/) / [WM 27（EvoMem-VLA）](../wm_27_evomem_vla/) | 记忆载体继续分化：4D 世界状态 + 自我工作记忆 / 状态演化记忆——把本篇「存观察快照」升级为「存状态并演化」 |
+| [WM 22（World-T3）](../wm_22_world_t3/) | 「存哪」轴的邻格：参数即记忆（TTT）vs 银行即记忆——后者可读可解释，前者容量不设限 |
 
 ---
 
 ## 8. 局限与个人评价
 
-1. **没有动力学，只有回放**。toy 的 √A 斜坡说清了边界：PCMB 修复锚点（遮挡不丢），但遮挡期间**会动**的物体只能给过期快照。壳被换位、食物被拿走这类「遮挡即变化」的场景，正是 [WM 09](../WM_09_memobench/) 状态变化支柱的考题——MemoryVLA 的架构里没有为「看不见时的演化」留任何部件。系列叙事里，这是检索式记忆在 VLA 里的极限位置，往下要靠 [WM 27（EvoMem-VLA）](../WM_27_evomem_vla/)的演化式记忆。
+1. **没有动力学，只有回放**。toy 的 √A 斜坡说清了边界：PCMB 修复锚点（遮挡不丢），但遮挡期间**会动**的物体只能给过期快照。壳被换位、食物被拿走这类「遮挡即变化」的场景，正是 [WM 09](../wm_09_memobench/) 状态变化支柱的考题——MemoryVLA 的架构里没有为「看不见时的演化」留任何部件。系列叙事里，这是检索式记忆在 VLA 里的极限位置，往下要靠 [WM 27（EvoMem-VLA）](../wm_27_evomem_vla/)的演化式记忆。
 2. **合并保内容、不保顺序**（§4.5 折叠块）：相邻相似合并对时序信息没有保护，而论文最强的长时程任务恰恰是顺序敏感的。论文未做「合并错误率 vs 任务时长」的分析。
 3. **记忆写入源的递归污染**：银行存的是门控融合后的 $\tilde{x}$，检索错误会随写入永久化。论文的消融没有隔离这条路径。
 4. **容量非单调没有机制解释**：4 与 64 打平（67.7）、真机 512 < 256，论文只用数据长度统计带过。合理猜想是长记忆引入更多同质条目 → 合并更频繁 → 顺序信息损失加大，但这与第 2 条是同一个未验证假设。
@@ -280,4 +298,4 @@ None 在 k≥1 直接归零——单帧策略永远以为任务刚开始（论�
 
 ---
 
-*下一篇 [WM 24（Mem-World）](../WM_24_mem_world/)：把记忆的敌人从「出视野」换成「腕部相机被自己的手挡住」——遮挡持久化的世界建模。*
+*下一篇 [WM 24（Mem-World）](../wm_24_mem_world/)：把记忆的敌人从「出视野」换成「腕部相机被自己的手挡住」——遮挡持久化的世界建模。*

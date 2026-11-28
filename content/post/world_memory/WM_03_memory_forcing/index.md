@@ -15,7 +15,7 @@ description: "Memory Forcing（arXiv:2510.03198，CUHK-SZ 等）精读：tempora
 
 # WM 03：Memory Forcing——时空记忆的两难
 
-> 📖 系列第三篇，[WM 02](../WM_02_vmem/) 的直接续篇。VMem 证明了「按几何相关性检索」比「按时间近邻」好；本篇补上被它跳过的一环：**检索到的记忆再好，模型不会用也白搭——「什么时候信哪种记忆」本身要进训练目标**。
+> 📖 系列第三篇，[WM 02](../wm_02_vmem/) 的直接续篇。VMem 证明了「按几何相关性检索」比「按时间近邻」好；本篇补上被它跳过的一环：**检索到的记忆再好，模型不会用也白搭——「什么时候信哪种记忆」本身要进训练目标**。
 > 论文：*Memory Forcing: Spatio-Temporal Memory for Consistent Scene Generation on Minecraft*（arXiv:2510.03198，CUHK-Shenzhen / HKU / 微软亚研 等）。
 >
 > 📂 **阅读方式**：正文只留主线；推导与数字走查收折叠块。
@@ -29,7 +29,7 @@ Minecraft 游玩式世界模型：给定过去帧 + 玩家动作（25 维：移�
 | 范式 | 重访已探索区域 | 新场景探索 | 失败原因 |
 |------|--------------|-----------|---------|
 | **长程 spatial memory**（WorldMem 等） | ✅ 一致 | ❌ 内容劣化、崩回训练集地形 | 模型**过度依赖**检索到的空间记忆——新场景里检索结果是空/不相关的，模型仍硬套 |
-| **temporal-only**（Oasis / NFD 等） | ❌ 几何漂移 | ✅ 生成质量好 | 上下文只有最近帧，重访时相关视图早被挤出窗口（[WM 02](../WM_02_vmem/) §6.2 的机制版） |
+| **temporal-only**（Oasis / NFD 等） | ❌ 几何漂移 | ✅ 生成质量好 | 上下文只有最近帧，重访时相关视图早被挤出窗口（[WM 02](../wm_02_vmem/) §6.2 的机制版） |
 
 这是**记忆的探索-利用两难**：探索要的是生成先验的自由，重访要的是记忆的约束。已有工作把它当架构问题（加什么记忆模块）；本文的诊断是**训练问题**：
 
@@ -42,14 +42,20 @@ Minecraft 游玩式世界模型：给定过去帧 + 玩家动作（25 维：移�
 
 ## 2. 所需背景最小集
 
-- **[WM 02](../WM_02_vmem/)**：几何索引检索的范式（surfel 投票）；本篇的 point-to-frame 检索是它的近亲；
+- **[WM 02](../wm_02_vmem/)**：几何索引检索的范式（surfel 投票）；本篇的 point-to-frame 检索是它的近亲；
 - **Diffusion Forcing**：视频序列的每帧赋**独立噪声级** $k_t \in [0,1]$（而非整段同一级）——干净帧和噪声帧可以混在一个序列里训练。这是 CFT 能「把预测帧当条件」的框架基础；
 - **AR 视频 DiT**：DiT 骨干 + 时空 self-attention + adaLN-zero 注入动作 + 3D 位置编码（沿用 NFD 架构）；
-- **[WM 01](../WM_01_why_memory/) §1.3**：训练时看不见的演化在损失里没有梯度——本篇是「训练目标决定记忆行为」这一论点的第一个正面案例。
+- **[WM 01](../wm_01_why_memory/) §1.3**：训练时看不见的演化在损失里没有梯度——本篇是「训练目标决定记忆行为」这一论点的第一个正面案例。
 
 ---
 
 ## 3. 方法总览：三件套
+
+<!-- WMFIGS:BEGIN overview -->
+![WM_03_memory_forcing · 原论文Fig. 4 · 论文方法总览](images/wmfig_overview_04.png)
+
+*图｜**论文方法总览（原论文 Fig. 4）。** 读图重点：在图中区分 temporal memory 与 spatial memory 的条件入口。 原论文图注摘录：「Figure 4: Generalization performance on unseen terrain types (top) and generation performance in new environments (bottom). Our method demonstrates superior visual quality and responsive movement dynamics, with dista…」。来源：[原论文](https://arxiv.org/abs/2510.03198)。*
+<!-- WMFIGS:END overview -->
 
 **一句话主线**：DiT 生成器带两个记忆入口——temporal（最近帧，窗口内 self-attention）与 spatial（检索到的历史帧，memory cross-attention）；Hybrid Training 用两种数据分布分别模拟探索与重访两种玩法状态，Chained Forward Training 在训练中链入模型自己的预测以放大位姿漂移；底层用流式 3D 重建维护一个 point-to-frame 可检索的几何记忆。
 
@@ -73,6 +79,12 @@ $$
 ---
 
 ## 4. 核心机制完整推导
+
+<!-- WMFIGS:BEGIN mechanism -->
+![WM_03_memory_forcing · 原论文Fig. 2 · 关键技术机制](images/wmfig_mechanism_02.png)
+
+*图｜**关键技术机制（原论文 Fig. 2）。** 读图重点：观察探索/重访训练样本的条件切换，以及生成帧如何被链入下一段。 原论文图注摘录：「Figure 2: Memory Forcing Pipeline. Our framework combines spatial and temporal memory for video generation. 3D geometry is maintained through streaming reconstruction of key frames along the camera trajectory. During…」。来源：[原论文](https://arxiv.org/abs/2510.03198)。*
+<!-- WMFIGS:END mechanism -->
 
 ### 4.1 Hybrid Training：窗口的分配律
 
@@ -142,7 +154,7 @@ $$
 
 CFT 链长 $n$ 时，训练里链入预测帧的误差 $\approx$ 其条件窗口误差 + 新增生成误差，量级 $\sigma\sqrt{nL}$——训练分布的支撑集随链长扩展。这就是 §6.3 toy 要定量验证的对象。
 
-顺带一提：CFT 与 self-forcing / 推理时搜索的关系在 [VG 10](../../video_generation/VG_10_video_t1/) 的 AR rollout 语境里已经出现过——同一族「训练-推理分布错配」问题在记忆场景的实例化。后两篇 [WM 04](../WM_04_relic/)（self-forcing 蒸馏）与 [WM 05](../WM_05_worldplay/)（Context Forcing）把这条线推到实时。
+顺带一提：CFT 与 self-forcing / 推理时搜索的关系在 [VG 10](../../video_generation/vg_10_video_t1/) 的 AR rollout 语境里已经出现过——同一族「训练-推理分布错配」问题在记忆场景的实例化。后两篇 [WM 04](../wm_04_relic/)（self-forcing 蒸馏）与 [WM 05](../wm_05_worldplay/)（Context Forcing）把这条线推到实时。
 
 </details>
 
@@ -155,7 +167,7 @@ H_t = \arg\max_{k=1,\dots,8}\ \mathrm{Count}\big(\mathrm{source}(p_i) : p_i \in 
 \tag{4.3}
 $$
 
-与 [WM 02](../WM_02_vmem/) 的 surfel 投票同族——区别在投票粒度：VMem 投「哪个视图看见过我这块 surfel」（渲染属性图统计），这里投「哪个帧是可见点的来源」（点云投影统计）。**检索复杂度与序列长度无关**：可见点数有界（分辨率 × 体素密度上限），top-8 的候选统计是常数开销。
+与 [WM 02](../wm_02_vmem/) 的 surfel 投票同族——区别在投票粒度：VMem 投「哪个视图看见过我这块 surfel」（渲染属性图统计），这里投「哪个帧是可见点的来源」（点云投影统计）。**检索复杂度与序列长度无关**：可见点数有界（分辨率 × 体素密度上限），top-8 的候选统计是常数开销。
 
 **关键帧判定**（论文 Eq. 6）：一帧成为关键帧，当且仅当它揭示了未观测区域，或历史上下文不足：
 
@@ -192,6 +204,12 @@ $$
 
 ## 6. 实验与消融
 
+<!-- WMFIGS:BEGIN result -->
+![WM_03_memory_forcing · 原论文Fig. 6 · 实验现象与对比](images/wmfig_result_06.png)
+
+*图｜**实验现象与对比（原论文 Fig. 6）。** 读图重点：检查长程重访和新场景探索是否被分别测量。 原论文图注摘录：「Figure 6: Qualitative results. Comparison of different models’ novel scene generation on two terrains: extreme hills (top) and desert (bottom). In extreme hills, our method generates novel views while preserving spat…」。来源：[原论文](https://arxiv.org/abs/2510.03198)。*
+<!-- WMFIGS:END result -->
+
 ### 6.1 主结果：两难的两端同时守住
 
 | 方法 | 长程记忆 FVD ↓ / LPIPS ↓ | 泛化 FVD ↓ / LPIPS ↓ | 生成 FVD ↓ / LPIPS ↓ |
@@ -214,11 +232,11 @@ $$
 | + CFT（= MF 完整训练） | 225.9 | 0.372 | 训练协议完整 |
 | + 3D 检索换 pose 检索 | **165.9** | **0.288** | 检索质量最后一锤定音 |
 
-两个设计缺一不可：训练协议（366.1 → 225.9）与几何检索（225.9 → 165.9）贡献相当——**给模型好字典（检索）和教它查字典（协议）是两件事**，正好对应本篇与 [WM 02](../WM_02_vmem/) 的分工。
+两个设计缺一不可：训练协议（366.1 → 225.9）与几何检索（225.9 → 165.9）贡献相当——**给模型好字典（检索）和教它查字典（协议）是两件事**，正好对应本篇与 [WM 02](../wm_02_vmem/) 的分工。
 
 ### 6.2 记忆机制谱系（论文附录 Table 4 整理）
 
-把本篇放进 Minecraft 世界模型的记忆谱系里（[WM 01](../WM_01_why_memory/) §3 坐标系的实例化）：
+把本篇放进 Minecraft 世界模型的记忆谱系里（[WM 01](../wm_01_why_memory/) §3 坐标系的实例化）：
 
 | 方法 | 记忆类型（复杂度） | 存储 | 记忆范围 | 训练数据 |
 |------|------------------|------|---------|---------|
@@ -228,7 +246,7 @@ $$
 | WorldMem（位姿 RAG） | 位姿检索 $O(n)$ | 全部帧 | 长程 | MineDojo 800+ h |
 | **Memory Forcing** | 3D 检索 $O(1)$ | 随空间覆盖稀疏存储 | 长程 | VPT + MineDojo 3500+ h |
 
-谱系的演化方向清晰：**从「无记忆」到「有记忆」，再到「记忆的复杂度与序列长度解耦」**——本篇用几何锚定把检索复杂度从 $O(n)$ 压到 $O(1)$，付出的代价是要维护一套流式 3D 重建（VGGT + 尺度对齐）。这个「显式几何换复杂度」的交易在 [WM 04](../WM_04_relic/) 会被反向执行一次：RELIC 把记忆压进 KV cache 的 latent token,不要显式几何——实时优先的另一种取舍。
+谱系的演化方向清晰：**从「无记忆」到「有记忆」，再到「记忆的复杂度与序列长度解耦」**——本篇用几何锚定把检索复杂度从 $O(n)$ 压到 $O(1)$，付出的代价是要维护一套流式 3D 重建（VGGT + 尺度对齐）。这个「显式几何换复杂度」的交易在 [WM 04](../wm_04_relic/) 会被反向执行一次：RELIC 把记忆压进 KV cache 的 latent token,不要显式几何——实时优先的另一种取舍。
 
 ### 6.3 toy：drift 分布错配的定量
 
@@ -270,19 +288,19 @@ rollout 开始时两者相当；越往后 temporal 越不可靠而 spatial 不�
 
 | 连接 | 说的是什么 |
 |------|-----------|
-| [WM 02](../WM_02_vmem/) | 几何检索同族（surfel 投票 ↔ point-to-frame）；VMem 只解决了「检索什么」，本篇解决「何时信检索」——消融显示两者贡献相当 |
-| [WM 04](../WM_04_relic/) / [WM 05](../WM_05_worldplay/) | CFT 是 self-forcing 蒸馏与 Context Forcing 的直系前驱：同一族「链入自身预测以对齐训练-推理分布」的技术,后两篇推向 16–24 FPS 实时 |
-| [VG 10](../../video_generation/VG_10_video_t1/) | AR rollout 误差累积的语境；teacher forcing 低估 drift 是其训练侧版本 |
-| [WM 08](../WM_08_wrbench/) | 本篇的「scaling 不如协议对」是 WRBench scaling 反例（Wan 1.3B→14B 重访状态反降）的先声——结构性缺陷不随参数量消失 |
+| [WM 02](../wm_02_vmem/) | 几何检索同族（surfel 投票 ↔ point-to-frame）；VMem 只解决了「检索什么」，本篇解决「何时信检索」——消融显示两者贡献相当 |
+| [WM 04](../wm_04_relic/) / [WM 05](../wm_05_worldplay/) | CFT 是 self-forcing 蒸馏与 Context Forcing 的直系前驱：同一族「链入自身预测以对齐训练-推理分布」的技术,后两篇推向 16–24 FPS 实时 |
+| [VG 10](../../video_generation/vg_10_video_t1/) | AR rollout 误差累积的语境；teacher forcing 低估 drift 是其训练侧版本 |
+| [WM 08](../wm_08_wrbench/) | 本篇的「scaling 不如协议对」是 WRBench scaling 反例（Wan 1.3B→14B 重访状态反降）的先声——结构性缺陷不随参数量消失 |
 | WorldMem | 两难的 spatial 极端；效率对比的直接对象（$O(n)$ 检索 + 全帧存储 vs $O(1)$ + 稀疏关键帧） |
-| [WM 01](../WM_01_why_memory/) §1.3 | 「训练目标决定记忆行为」：Hybrid/CFT 是给「看不见时的行为」补梯度的第一次系统尝试——不过本篇补的是**相机位姿**的 drift,不是**世界状态**的演化（后者要等 WM 10–14） |
+| [WM 01](../wm_01_why_memory/) §1.3 | 「训练目标决定记忆行为」：Hybrid/CFT 是给「看不见时的行为」补梯度的第一次系统尝试——不过本篇补的是**相机位姿**的 drift,不是**世界状态**的演化（后者要等 WM 10–14） |
 
 ---
 
 ## 8. 局限与思考
 
 - **静态画布仍在**：Minecraft 地形不变，本篇的「一致性」仍是 WM 01 三层中的第一层（静态外观）；实体状态演化（第三层） untouched；
-- **两难是调和不是消除**：Hybrid Training 用数据分布教「分场合」，但场合判定是隐式学的——边界情况（半新半旧的区域、检索结果部分相关）没有显式控制；显式的状态分解要等 [WM 10](../WM_10_liveworld/)；
+- **两难是调和不是消除**：Hybrid Training 用数据分布教「分场合」，但场合判定是隐式学的——边界情况（半新半旧的区域、检索结果部分相关）没有显式控制；显式的状态分解要等 [WM 10](../wm_10_liveworld/)；
 - **Minecraft-only + 384×224**：论文自认域适配与分辨率是主要限制；
 - **$O(1)$ 检索的前提**：可见点数有界依赖体素密度上限——极端多房间大场景里「空间覆盖」本身也会膨胀（虽然远慢于时长）；
 - **CFT 链长的预算问题**：toy 显示链 16 才覆盖 74%——更长序列需要更长链，训练成本线性上升；链长与序列长度的最优配比论文未讨论；
@@ -290,4 +308,4 @@ rollout 开始时两者相当；越往后 temporal 越不可靠而 spatial 不�
 
 ---
 
-*下一篇 [WM 04：RELIC](../WM_04_relic/) 把这套记忆 + 蒸馏推向实时：14B 模型、单图起步、16 FPS——KV cache 里的压缩记忆如何同时带住相对动作与绝对位姿。*
+*下一篇 [WM 04：RELIC](../wm_04_relic/) 把这套记忆 + 蒸馏推向实时：14B 模型、单图起步、16 FPS——KV cache 里的压缩记忆如何同时带住相对动作与绝对位姿。*
