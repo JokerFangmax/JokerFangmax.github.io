@@ -16,7 +16,7 @@ description: "系列唯一的'反面教材'篇：GarmentDreamer（3DV 2025）不
 
 # GG 11：无版型对照——3DGS 与 SDS 路线能走多远
 
-> 📖 服装生成系列第十一篇（前篇：[GG 10：单图到仿真就绪](../GG_10_single_view_simulation_ready/)）。GG 05–10 走的全部是**版型路线**：DSL、观测恢复、生成三连、可微物理——版型作为中间表示被反复加码。本篇是系列唯一的**对照篇**：GarmentDreamer（UCLA + Utah + HKU + Style3D + Amazon，3DV 2025）代表另一条路——**不经过版型**，从文本直接生成可穿、可仿真的一体式（one-piece）3D 服装。它不是靶子：它是这条路线当前完成度最高的作品之一，而且它的作者群里同时有 GG 10 Dress-1-to-3 的核心成员——**同一个团队在两条路线上各发一篇**，这本身就是这个领域最诚实的一组对照实验。本篇全部事实对照 arXiv HTML 全文（v1，唯一版本）、3DV 2025 论文页、官方代码仓库逐文件核实（含 10 条常见误记，见 §8.2）。
+> 📖 服装生成系列第十一篇（前篇：[GG 10：单图到仿真就绪](../gg_10_single_view_simulation_ready/)）。GG 05–10 走的全部是**版型路线**：DSL、观测恢复、生成三连、可微物理——版型作为中间表示被反复加码。本篇是系列唯一的**对照篇**：GarmentDreamer（UCLA + Utah + HKU + Style3D + Amazon，3DV 2025）代表另一条路——**不经过版型**，从文本直接生成可穿、可仿真的一体式（one-piece）3D 服装。它不是靶子：它是这条路线当前完成度最高的作品之一，而且它的作者群里同时有 GG 10 Dress-1-to-3 的核心成员——**同一个团队在两条路线上各发一篇**，这本身就是这个领域最诚实的一组对照实验。本篇全部事实对照 arXiv HTML 全文（v1，唯一版本）、3DV 2025 论文页、官方代码仓库逐文件核实（含 10 条常见误记，见 §8.2）。
 
 ---
 
@@ -48,12 +48,12 @@ GarmentDreamer 三阶段，每阶段换一次表示——每次更换都是"上�
 
 ## 2. 所需背景最小集
 
-- **SDS（Score Distillation Sampling）**：[VG 02](../../video_generation/VG_02_video_3d_priors/) 的 DreamFusion 推导——$\nabla_\theta \mathcal{L}_{\text{SDS}} = \mathbb{E}\left[w(t)\left(\hat\varepsilon(x_t; y, t) - \varepsilon\right)\frac{\partial x}{\partial\theta}\right]$，冻结 2D 扩散先验对可微 3D 表示做梯度蒸馏。本篇 §5.4 会把它的梯度结构、guidance 代价、查询预算全部拆开。
+- **SDS（Score Distillation Sampling）**：[VG 02](../../video_generation/vg_02_video_3d_priors/) 的 DreamFusion 推导——$\nabla_\theta \mathcal{L}_{\text{SDS}} = \mathbb{E}\left[w(t)\left(\hat\varepsilon(x_t; y, t) - \varepsilon\right)\frac{\partial x}{\partial\theta}\right]$，冻结 2D 扩散先验对可微 3D 表示做梯度蒸馏。本篇 §5.4 会把它的梯度结构、guidance 代价、查询预算全部拆开。
 - **3DGS（3D Gaussian Splatting）**：VG 02——各向异性高斯的显式辐射场，光栅化可微、训练快，但**不是网格**，不能直接进布料仿真器。
-- **版型与四种编码**：[GG 02](../GG_02_pattern_representations/)——panel/edge/stitch 的定义；本篇实验 1 的"平展"就是版型的数学本质。
-- **UDF 与隐式服装**：[GG 04](../GG_04_self_supervised_draping_isp/)——DrapeNet 的自编码器损失（GarmentDreamer 模板阶段直接复用这类设计）；UDF 允许非水密开口表面。
-- **XPBD 与 rest shape**：[GG 01](../GG_01_smpl_cloth_basics/)——布料仿真的 rest length 概念；实验 2 的全部结论都建立在"rest shape 是仿真的因、drape 是果"上。
-- **布料测地 vs 3D 欧氏**：[GG 10](../GG_10_single_view_simulation_ready/) 实验 1——折叠是等距映射，UV/参数距离 = 布料内蕴距离；本篇实验 1 的手风琴是同一个构造。
+- **版型与四种编码**：[GG 02](../gg_02_pattern_representations/)——panel/edge/stitch 的定义；本篇实验 1 的"平展"就是版型的数学本质。
+- **UDF 与隐式服装**：[GG 04](../gg_04_self_supervised_draping_isp/)——DrapeNet 的自编码器损失（GarmentDreamer 模板阶段直接复用这类设计）；UDF 允许非水密开口表面。
+- **XPBD 与 rest shape**：[GG 01](../gg_01_smpl_cloth_basics/)——布料仿真的 rest length 概念；实验 2 的全部结论都建立在"rest shape 是仿真的因、drape 是果"上。
+- **布料测地 vs 3D 欧氏**：[GG 10](../gg_10_single_view_simulation_ready/) 实验 1——折叠是等距映射，UV/参数距离 = 布料内蕴距离；本篇实验 1 的手风琴是同一个构造。
 
 ## 3. 表示法详解：一个管线，三次换表示
 
@@ -274,4 +274,4 @@ Work 3（视频先验蒸馏 → 缝纫版型服装生成，SewingLDM baseline）
 
 ---
 
-*下一篇：[GG 12：版图总结](../GG_12_series_summary/)——19 篇论文的表示谱系（向量→程序→栅格→隐式→FM）× 任务矩阵（drape/重建/生成/仿真就绪），加上与本系列互链的 VG/RL 视角，收束整个系列。*
+*下一篇：[GG 12：版图总结](../gg_12_series_summary/)——19 篇论文的表示谱系（向量→程序→栅格→隐式→FM）× 任务矩阵（drape/重建/生成/仿真就绪），加上与本系列互链的 VG/RL 视角，收束整个系列。*

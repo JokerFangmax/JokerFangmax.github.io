@@ -17,7 +17,7 @@ paper_id: "2509.22622v2"
 # 长视频训练与实时提示切换
 
 > **Forcing 系列 · 第 09 篇 · 长视频与上下文**
-> 阅读前提：[07 Self Forcing](../forcing_07/)（本篇的底座协议）与 [08 Rolling Forcing](../forcing_08/)（同期平行工作，建议对照读）；蒸馏背景见 [VG 01](../video_generation/VG_01_diffusion_basics/)。
+> 阅读前提：[07 Self Forcing](../forcing_07/)（本篇的底座协议）与 [08 Rolling Forcing](../forcing_08/)（同期平行工作，建议对照读）；蒸馏背景见 [VG 01](../video_generation/vg_01_diffusion_basics/)。
 >
 > 📂 **阅读方式**：正文只留主线；算法走读与超参标本收进折叠块（点击展开）。
 
@@ -45,7 +45,7 @@ LongLive 的主张是这三件事是一个整体问题：**在长序列上训练
 
 **因果帧级 AR + KV 缓存**：帧（chunk）按因果注意力逐个生成，历史只存 KV 状态避免重算——这是实时性的来源。DiT 架构里 cross-attention（注入文本）与 self-attention（帧间交互）交替堆叠，这个结构细节是 §4.1 诊断提示切换难题的钥匙。
 
-**自监督蒸馏**：延续 Self Forcing 的 DMD 管线——预训练教师提供合成监督，学生匹配教师输出分布，不需要真值视频数据（[07 篇](../forcing_07/)、[VG 01](../video_generation/VG_01_diffusion_basics/)）。但教师本身只在 5 秒片段上训练，**它没资格监督整段长视频**——这是 §4.2 要绕开的核心矛盾。
+**自监督蒸馏**：延续 Self Forcing 的 DMD 管线——预训练教师提供合成监督，学生匹配教师输出分布，不需要真值视频数据（[07 篇](../forcing_07/)、[VG 01](../video_generation/vg_01_diffusion_basics/)）。但教师本身只在 5 秒片段上训练，**它没资格监督整段长视频**——这是 §4.2 要绕开的核心矛盾。
 
 **注意力局部性**：邻近帧对下一帧预测贡献更大（FAR、FramePack 等的证据），所以推理可以用局部窗口注意力换速度——但窗口越小，远处关键线索越容易掉出感受野，引出 §4.3 的 frame sink。
 
@@ -116,7 +116,7 @@ frame sink 的操作：**首帧 chunk 的 token 永久驻留 KV 缓存，拼接�
 
 > 先前工作（Self Forcing）报告 attention sink 单独使用**不能**阻止视频模型的长 rollout 崩溃；LongLive 的经验是——**先用 streaming long tuning 把长 rollout 崩溃治住之后，sink 才显出效用**。
 
-也就是说 sink 的收益被「长程崩溃」这个更底层的病掩盖了；治好底层病，全局锚才开始起作用。这个结论对读 [08 Rolling Forcing](../forcing_08/)（同样依赖 sink）与 [WM 05 WorldPlay](../world_memory/WM_05_worldplay/)（attention sink 是三组件之一）时都要带上：**sink 不是长视频的充分条件，它是长视频训练之后的放大器**。
+也就是说 sink 的收益被「长程崩溃」这个更底层的病掩盖了；治好底层病，全局锚才开始起作用。这个结论对读 [08 Rolling Forcing](../forcing_08/)（同样依赖 sink）与 [WM 05 WorldPlay](../world_memory/wm_05_worldplay/)（attention sink 是三组件之一）时都要带上：**sink 不是长视频的充分条件，它是长视频训练之后的放大器**。
 
 **训练中的对应**：局部窗 $W$ 帧（无梯度）+ 当前监督片段 $T$ 帧全量 KV（有梯度）+ $S$ 个永驻 sink token，常驻 KV 为 $O(W+T+S)$、与总视频长度无关。训练与推理用同一套缩短窗口——又一层 train-test 对齐。
 
@@ -183,7 +183,7 @@ LoRA 消融的两个读点：长上下文质量并不需要全量微调（rank 2
 | [08 Rolling Forcing](../forcing_08/) | 长序列训练 + 逐帧去噪 + recache 重算整个 KV | 只训 5s 窗口 + 滚动联合去噪 + 提示切换只丢 cross-attention 缓存 | 同期平行、无继承关系。提示切换的处理深度不同：RF 只刷文本侧缓存（零重算），LongLive 用新提示重算视觉侧 KV——前者便宜，后者能洗掉「写进缓存语义」的残留 |
 | [10 Self-Forcing++](../forcing_10/)（下一篇） | 窗口化 DMD 打在长 rollout 上，但依赖 frame sink | 同样窗口化 DMD，但明确不用 sink | SF++ 论文的讨论节点名：自己的简化设计不靠 attention sink 对抗误差累积，而那是 LongLive 的关键设计——同期两条路线互相做了对方的消融 |
 | [12 Context Forcing](../forcing_12/) | 教师短、学生长，窗口切着监督 | 教师也看长历史 | 「教师该看见什么」是这两篇的分水岭 |
-| [WM 05 WorldPlay](../world_memory/WM_05_worldplay/) | frame sink = 首 chunk 永驻 + KV-recache 换提示 | attention sink = 首 chunk + KV-recache | 同款组合，各自独立出现在视频生成与世界模型两侧——长程记忆问题同构的直接证据 |
+| [WM 05 WorldPlay](../world_memory/wm_05_worldplay/) | frame sink = 首 chunk 永驻 + KV-recache 换提示 | attention sink = 首 chunk + KV-recache | 同款组合，各自独立出现在视频生成与世界模型两侧——长程记忆问题同构的直接证据 |
 
 在系列坐标里，LongLive 把「长视频与上下文」从推理期技巧（08 的窗口组织）拉回训练期（train-long），并第一次把**交互**（提示流式输入）做进训练课程——这条线到 [12 Context Forcing](../forcing_12/) 会演变成「教师也带上下文」。
 

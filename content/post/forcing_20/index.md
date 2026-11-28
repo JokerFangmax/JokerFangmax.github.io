@@ -18,7 +18,7 @@ paper_id: "2607.20368v2"
 
 > **Forcing 系列 · 第 20 篇 · 效率与上下文梯度**
 > 原文：Zhuang et al., *Self Gradient Forcing: Native Long Video Extrapolation*, Joy Future Academy, JD。
-> 阅读前提：[Self Forcing（第 07 篇）](../forcing_07/)的 rollout 训练与 DMD、[扩散模型基础](../video_generation/VG_01_diffusion_basics/)。
+> 阅读前提：[Self Forcing（第 07 篇）](../forcing_07/)的 rollout 训练与 DMD、[扩散模型基础](../video_generation/vg_01_diffusion_basics/)。
 >
 > 📂 **阅读方式**：正文只留主线；显存代价推导、sink 消融与全表收进折叠块（点击展开）。
 
@@ -254,8 +254,8 @@ Table 4 是全文最硬的一张表：
 | [第 19 篇 Sparse Forcing](../forcing_19/)（上一篇） | 记忆的梯度 | 记忆的内容与结构 | 19 的 Top-C 写入是无梯度评分规则，20 问「写入该受谁监督」——两篇正交，SGF 的上下文编码可以换成任何 cache 设计 |
 | [第 21 篇 SGF+](../forcing_21/)（下一篇） | 修复缺口 | 处理修复后的梯度冲突 | 直接续篇：SGF 把两种职责的梯度放进同一组参数，SGF+ 发现它们方向相反 |
 | [第 13 篇 Causal Forcing](../forcing_13/) | 提供因果 ODE 基线 checkpoint | 解决初始化错配 | 「初始化质量」与「记忆写入监督」是两个可叠加的修复，实验里三种初始化的配对都成立 |
-| [WM 03 Memory Forcing](../world_memory/WM_03_memory_forcing/) | 未来损失监督历史表示的写入 | Chained rollout 把模型自己的预测链进后续训练窗口 | 同族思想：都是「训练时让模型面对自己犯的错」——WM 03 的 CFT 链的是**条件帧分布**（让训练覆盖推理期 drift），SGF 补的是**梯度通路**（让写入行为收到下游反馈）；一个改数据分布，一个改梯度流 |
-| [WM 04 RELIC](../world_memory/WM_04_relic/) | 有界重建 | replayed back-propagation 分块重放反传 | 工程结构惊人相似：都是「先无梯度全 roll、记录、再有界地重放反传」；差别在 RELIC 重放的是 DMD 分数差、SGF 重放的是上下文编码 + 因果注意力 |
+| [WM 03 Memory Forcing](../world_memory/wm_03_memory_forcing/) | 未来损失监督历史表示的写入 | Chained rollout 把模型自己的预测链进后续训练窗口 | 同族思想：都是「训练时让模型面对自己犯的错」——WM 03 的 CFT 链的是**条件帧分布**（让训练覆盖推理期 drift），SGF 补的是**梯度通路**（让写入行为收到下游反馈）；一个改数据分布，一个改梯度流 |
+| [WM 04 RELIC](../world_memory/wm_04_relic/) | 有界重建 | replayed back-propagation 分块重放反传 | 工程结构惊人相似：都是「先无梯度全 roll、记录、再有界地重放反传」；差别在 RELIC 重放的是 DMD 分数差、SGF 重放的是上下文编码 + 因果注意力 |
 
 另一个值得记录的学术史细节：附录 F 承认 Solaris（Minecraft 多人世界模型）的 Checkpointed Self Forcing 与 SGF 结构相近（无梯度 rollout 缓存干净估计与噪声状态、再并行重放采样去噪步）——SGF 的独有贡献是把该结构形式化为「上下文梯度重建」并给出缺口论证与系统实验。诚实标注先行工作这点值得肯定。
 
@@ -265,7 +265,7 @@ Table 4 是全文最硬的一张表：
 
 **顺着主线再补三条**：
 
-1. **监督只到「一个窗口内的未来」**。Pass 2 的重建窗口固定（帧式即 5s 训练窗），「未来损失」其实只是「近未来损失」——一个 latent 要在几十秒后才变得关键（长程重访型内容）时，它的写入行为收不到任何信号。这解释了为什么 SGF 修复的是身份/布局/闪烁这类**局部持续量**，而不是真正的长程记忆检索。与 [WM 03](../world_memory/WM_03_memory_forcing/) 的链式 rollout 对读会发现：CFT 用数据分布覆盖长时 drift，SGF 用梯度覆盖短时写入——**两者合起来仍然没有「长时写入监督」**。
+1. **监督只到「一个窗口内的未来」**。Pass 2 的重建窗口固定（帧式即 5s 训练窗），「未来损失」其实只是「近未来损失」——一个 latent 要在几十秒后才变得关键（长程重访型内容）时，它的写入行为收不到任何信号。这解释了为什么 SGF 修复的是身份/布局/闪烁这类**局部持续量**，而不是真正的长程记忆检索。与 [WM 03](../world_memory/wm_03_memory_forcing/) 的链式 rollout 对读会发现：CFT 用数据分布覆盖长时 drift，SGF 用梯度覆盖短时写入——**两者合起来仍然没有「长时写入监督」**。
 2. **梯度的「质」没有被单独验证**。Table 7 验证的是前向重建保真（cosine 0.999886），但 Pass 2 恢复的梯度与「真正穿过串行 rollout 的梯度」的夹角从未被测量——理论上 Pass 2 丢弃了「写入对更早 cache 的递归依赖」这条路径（串行 cache 形成是递归的，并行重建把它摊平了）。重建的前向一致不蕴含梯度一致，这是「有界替代」最需要警惕的暗角。
 3. **「写入漂移导致长时退化」的因果链缺一环**。Eq. 2 证明参数更新会改变写入行为，实验证明修复梯度能改善长时一致性，但「漂移的写入 → 长时崩坏」这个中间环节没有直接观测（例如没有跟踪训练过程中 KV 写入分布的漂移量）。辩护证据是间接的——最弱的初始化（ODE）受益最大这一点强烈暗示写入质量是瓶颈，但机制层面的直接测量仍然缺席。
 

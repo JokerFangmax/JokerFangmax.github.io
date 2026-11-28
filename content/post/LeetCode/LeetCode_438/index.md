@@ -53,7 +53,7 @@ description: "LeetCode 438 找到字符串中所有字母异位词题解（定�
 
 若 $|p| > |s|$ 直接返回空。否则枚举 $n - m + 1$ 个起点（$n = |s|, m = |p|$），每个起点把长度为 $m$ 的子串字符频次数出来、与 `p` 的频次比较，代价 $O(nm)$。最坏 $n = m = 3\times10^4$ 时（同量级，如 $n = 3\times10^4, m = 1.5\times10^4$）约 $4.5 \times 10^8$ 次操作，必然超时。
 
-和 [LeetCode 76](../LeetCode_76/) 一样，问题的本质是：**相邻窗口只差"进来一个字符、出去一个字符"，大量计数信息是重复的，暴力却每次从零重数**。
+和 [LeetCode 76](../leetcode_76/) 一样，问题的本质是：**相邻窗口只差"进来一个字符、出去一个字符"，大量计数信息是重复的，暴力却每次从零重数**。
 
 ### 2.2 关键观察：这是"定长"窗口
 
@@ -195,9 +195,9 @@ for (int i = 0; i < n; i++) {
 
 **同类题目：**
 
-- [LeetCode 76. 最小覆盖子串](https://leetcode.cn/problems/minimum-window-substring/)：不定长窗口 + 欠账计数，是本题的"至少覆盖"版（详见[我的题解](../LeetCode_76/)）
+- [LeetCode 76. 最小覆盖子串](https://leetcode.cn/problems/minimum-window-substring/)：不定长窗口 + 欠账计数，是本题的"至少覆盖"版（详见[我的题解](../leetcode_76/)）
 - [LeetCode 567. 字符串的排列](https://leetcode.cn/problems/permutation-in-string/)：和本题几乎同题，只是问"存在与否"而不是"所有下标"
-- [LeetCode 239. 滑动窗口最大值](https://leetcode.cn/problems/sliding-window-maximum/)：定长窗口问"最值"，需要单调队列而不是计数（详见[我的题解](../LeetCode_239/)）
+- [LeetCode 239. 滑动窗口最大值](https://leetcode.cn/problems/sliding-window-maximum/)：定长窗口问"最值"，需要单调队列而不是计数（详见[我的题解](../leetcode_239/)）
 - [LeetCode 2134. 最少交换次数来组合所有的 1](https://leetcode.cn/problems/minimum-swaps-to-group-all-1s-together-ii/)：定长窗口（环上）计 1 的个数，骨架相同
 
 **一句话总结**：定长滑动窗口 + 差分计数，把"每个窗口重新比对 26 个字母"变成"滑一步改两个位置、整数比较判打平"——窗口滑动省下的是重复计算，差分省下的是比较。

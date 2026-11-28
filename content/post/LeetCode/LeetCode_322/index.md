@@ -141,8 +141,8 @@ public:
 | 解法 | 时间 | 空间 | 备注 |
 |------|------|------|------|
 | 裸递归 | 指数级 | $O(amount)$ 栈 | 必超时 |
-| 记忆化递归 | $O(amount \cdot \|coins\|)$ | $O(amount)$ | 与 DP 同阶 |
-| DP / BFS | $O(amount \cdot \|coins\|)$ | $O(amount)$ | 本文推荐 |
+| 记忆化递归 | $O(amount \cdot \Vert coins\Vert )$ | $O(amount)$ | 与 DP 同阶 |
+| DP / BFS | $O(amount \cdot \Vert coins\Vert )$ | $O(amount)$ | 本文推荐 |
 
 ---
 
@@ -164,7 +164,7 @@ public:
 
 ## 6. 相关题目与模板
 
-**可复用模板**（完全背包「恰好装满、最少件数」，同款骨架见 [LeetCode 279 完全平方数](../LeetCode_279/)）：
+**可复用模板**（完全背包「恰好装满、最少件数」，同款骨架见 [LeetCode 279 完全平方数](../leetcode_279/)）：
 
 ```cpp
 // coins：可无限次使用的面额；amount：目标
@@ -180,9 +180,9 @@ for (int j = 1; j <= amount; j++)
 
 **同类题目：**
 
-- [LeetCode 279. 完全平方数](https://leetcode.cn/problems/perfect-squares/)：面值恰好是平方数的特例，见本系列 [LeetCode 279 题解](../LeetCode_279/)
+- [LeetCode 279. 完全平方数](https://leetcode.cn/problems/perfect-squares/)：面值恰好是平方数的特例，见本系列 [LeetCode 279 题解](../leetcode_279/)
 - [LeetCode 518. 零钱兑换 II](https://leetcode.cn/problems/coin-change-ii/)：求组合数，循环顺序敏感
 - [LeetCode 377. 组合总和 IV](https://leetcode.cn/problems/combination-sum-iv/)：求排列数，金额外层
-- [LeetCode 139. 单词拆分](https://leetcode.cn/problems/word-break/)：从「硬币凑金额」变「单词凑前缀」，见本系列 [LeetCode 139 题解](../LeetCode_139/)
+- [LeetCode 139. 单词拆分](https://leetcode.cn/problems/word-break/)：从「硬币凑金额」变「单词凑前缀」，见本系列 [LeetCode 139 题解](../leetcode_139/)
 
 **一句话总结**：零钱兑换是完全背包的教科书题——$dp[j] = \min_c dp[j-c] + 1$，别贪心，别忘 $dp[0]=0$ 与 $+\infty$ 初始化，最后记得把 $+\infty$ 翻译成 $-1$。

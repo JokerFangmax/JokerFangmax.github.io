@@ -18,7 +18,7 @@ paper_id: "2604.21221v1"
 
 > **Forcing 系列 · 第 19 篇 · 效率与上下文梯度**
 > 原文：Xu et al., *Sparse Forcing: Native Trainable Sparse Attention for Real-time Autoregressive Diffusion Video Generation*, Meta Superintelligence Labs & UCSB。
-> 阅读前提：[Self Forcing（第 07 篇）](../forcing_07/)的自 rollout 训练、[扩散模型基础](../video_generation/VG_01_diffusion_basics/)的 DMD 蒸馏。
+> 阅读前提：[Self Forcing（第 07 篇）](../forcing_07/)的自 rollout 训练、[扩散模型基础](../video_generation/vg_01_diffusion_basics/)的 DMD 蒸馏。
 >
 > 📂 **阅读方式**：正文只留主线；超参标本、消融全表与 kernel 细节收进折叠块（点击展开）。
 
@@ -301,7 +301,7 @@ Figure 5/7 把长时退化拆成阶梯：Self Forcing 滑窗版几何畸变 + �
 | [第 07 篇 Self Forcing](../forcing_07/) | 稀疏记忆 + 原生训练 | 全历史稠密 KV、训练时窗口覆盖全部 | 训练协议继承 SF（DMD + 随机退出步），改的是注意力与记忆的结构 |
 | [第 11 篇 Deep Forcing](../forcing_11/) / [第 09 篇 LongLive](../forcing_09/) | 训练时就把 Top-C/Top-K 练进去；持久集合按内容评分动态进出 | 推理时的事后缓存管理 / 固定帧 sink + 滚动窗 | 「原生可训练稀疏」vs「免训练裁剪」——Fig. 5 的语义改写失败正是事后裁剪错配的画像；sink 只是本文的子集（永不驱逐的 $S_t$），主体 $D_t$ 是需求驱动的 |
 | [第 18 篇 Separable Causal Diffusion](../forcing_18/)（上一篇） | 注意力维度的结构化稀疏 | 架构维度拆分时间推理与逐帧去噪 | 同属第五部分「效率」线：一个拆计算图，一个剪注意力图 |
-| [WM 04 RELIC](../world_memory/WM_04_relic/) / [WM 05 WorldPlay](../world_memory/WM_05_worldplay/) | 有界持久集合（Top-C 保留完整块）/ 稀疏化注意力连接 | schedule 空间下采样压缩全历史 / RoPE 距离惩罚重写位置索引 | 与 WM 系列的 KV 记忆问题同构：RELIC 用有损压缩买全覆盖、本文用评分驱逐买有界容量（同一笔「压缩换覆盖」交易）；WorldPlay 改坐标、本文删连接——对抗长程 token 影响力衰减的两把刀 |
+| [WM 04 RELIC](../world_memory/wm_04_relic/) / [WM 05 WorldPlay](../world_memory/wm_05_worldplay/) | 有界持久集合（Top-C 保留完整块）/ 稀疏化注意力连接 | schedule 空间下采样压缩全历史 / RoPE 距离惩罚重写位置索引 | 与 WM 系列的 KV 记忆问题同构：RELIC 用有损压缩买全覆盖、本文用评分驱逐买有界容量（同一笔「压缩换覆盖」交易）；WorldPlay 改坐标、本文删连接——对抗长程 token 影响力衰减的两把刀 |
 | [第 20 篇 SGF](../forcing_20/)（下一篇） | 记忆的**内容与结构**（存什么、怎么注意） | 记忆的**梯度**（未来损失能否监督写入） | 正交维度：本文的 Top-C 更新是无梯度的评分规则，下一篇问的恰恰是这类写入该不该接受监督 |
 
 在系列五维地图上，本文收束「历史记忆」维度：09（长视频训练）、11（免训练缓存管理）、12（教师侧长上下文）、19（原生可训练稀疏记忆）至此各占一席。

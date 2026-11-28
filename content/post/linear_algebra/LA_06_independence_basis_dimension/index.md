@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §3.4-3.5 精读——线性无关的两种定义
 
 # 线性代数 06：无关、基、维数与四个基本子空间
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §3.4–3.5。前置：[LA 05](../LA_05_vector_spaces_nullspace/)（列空间、零空间、特殊解、$x=x_p+x_n$）。本篇是全系列的中枢：教材封面图（Figure 3.5）在这里诞生。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §3.4–3.5。前置：[LA 05](../la_05_vector_spaces_nullspace/)（列空间、零空间、特殊解、$x=x_p+x_n$）。本篇是全系列的中枢：教材封面图（Figure 3.5）在这里诞生。
 
 ---
+
+{{< concept_flow title="基是没有冗余的生成集合" >}}
+三个候选 | (1, 0)、(0, 1)、(1, 1)。
+识别冗余 | 第三个等于前两个相加，所以三者线性相关。
+保留一组基 | 前两个即可表示平面中所有向量，空间维数为 2。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -355,4 +361,4 @@ Worked Example 3.5 A 的妙问：往 $5\times6$ 零矩阵里放四个 1，四个
 
 ---
 
-*下一篇：[线性代数 07：正交性与投影](../LA_07_orthogonality_projections/)*
+*下一篇：[线性代数 07：正交性与投影](../la_07_orthogonality_projections/)*

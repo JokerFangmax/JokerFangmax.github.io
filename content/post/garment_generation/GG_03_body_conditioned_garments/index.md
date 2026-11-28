@@ -14,7 +14,7 @@ description: "TailorNet 的 pose×shape×style 分解与高低频混合专家、
 
 # GG 03：人体上的布料——从子网格到隐式场
 
-> 📖 服装生成系列第三篇（前篇：[GG 02：缝纫版型表示法专题](../GG_02_pattern_representations/)）。
+> 📖 服装生成系列第三篇（前篇：[GG 02：缝纫版型表示法专题](../gg_02_pattern_representations/)）。
 > 本篇进入第一组论文篇：**drape 预测**——给定身体（pose + shape）与款式，直接预测服装的 3D 形状。这是"服装生成"最早的形态：不生成版型、不生成纹理，只解决"布料穿在身上长什么样"。
 > 两篇论文细节均已对照原文与官方代码核实（作者归属与常见误传的勘误见 §8）。
 
@@ -232,4 +232,4 @@ TailorNet 的 D(β,θ,γ) 分解（以及一切 factorized 设计）隐含一个
 
 ---
 
-*下一篇：[GG 04：自监督 draping 与隐式缝纫版型](../GG_04_self_supervised_draping_isp/)（物理损失自监督的 PBNS→SNUG→DrapeNet 谱系 + 把 GG 02 的版型与 GG 03 的隐式场焊在一起的 ISP）*
+*下一篇：[GG 04：自监督 draping 与隐式缝纫版型](../gg_04_self_supervised_draping_isp/)（物理损失自监督的 PBNS→SNUG→DrapeNet 谱系 + 把 GG 02 的版型与 GG 03 的隐式场焊在一起的 ISP）*

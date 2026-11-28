@@ -14,7 +14,7 @@ description: "平面最近点对的两套解法对照：经典分治（中位切
 
 # AT 16：kd-tree 与平面最近点对——空间分治双武器
 
-> 本篇是 AT 系列第 16 篇。核心思想一句话：**把平面递归切成小块，任何查询只跟"离得近的块"认真计较。** 理论（canonical subsets、Accepted/Rejected/Recursion 三分类、复杂度分析）在 [DSA 7 §5–6](../../DSA/DSA_7/)，本篇给两套可提交的武器和它们的适用边界。
+> 本篇是 AT 系列第 16 篇。核心思想一句话：**把平面递归切成小块，任何查询只跟"离得近的块"认真计较。** 理论（canonical subsets、Accepted/Rejected/Recursion 三分类、复杂度分析）在 [DSA 7 §5–6](../../dsa/dsa_7/)，本篇给两套可提交的武器和它们的适用边界。
 
 ---
 
@@ -119,7 +119,7 @@ void query(int p, int self) {                    // self：查询点自己的节
 }
 ```
 
-这就是 [DSA 7 §6.1](../../DSA/DSA_7/) 三分类的距离版：`distToRect >= best` → **rejected**（整块剪掉）；`p != self` 的当前点 → 直接比较；否则 **recursion**。`distToRect` 是孩子子树内**任何点**到查询点距离的下界——下界都超不过当前最优，整块再见。
+这就是 [DSA 7 §6.1](../../dsa/dsa_7/) 三分类的距离版：`distToRect >= best` → **rejected**（整块剪掉）；`p != self` 的当前点 → 直接比较；否则 **recursion**。`distToRect` 是孩子子树内**任何点**到查询点距离的下界——下界都超不过当前最优，整块再见。
 
 `main` 里建树后对每个点 `query(root, i)`，全程维护全局 `best`（只减不增，天然合法剪枝）。**注意查询点就是树里的节点**——kd-tree 求最近点对不需要额外建索引。
 
@@ -170,7 +170,7 @@ LeetCode 上这类题稀缺（LC 几乎不考计算几何离线分治），主�
 
 ## 7. 与其他篇的联系
 
-- 理论后盾：[DSA 7 §5–6](../../DSA/DSA_7/)——kd-tree 的构建、三分类查询、$O(\sqrt n + r)$ 复杂度分析；
-- [AT 15（线段树）](../AT_15_segment_tree/)：同出 DSA 7 章——线段树是"一维区间"的分治树，kd-tree 是"二维平面"的分治树，剪枝思想（规范节点整块处理）一脉相承；
-- [AT 02（二分查找）](../AT_02_binary_search/)：`nth_element` 与快速选择同族，分治取中位数的思维方式共通；
-- 全系列地图：[AT 00](../AT_00_reading_guide/)。
+- 理论后盾：[DSA 7 §5–6](../../dsa/dsa_7/)——kd-tree 的构建、三分类查询、$O(\sqrt n + r)$ 复杂度分析；
+- [AT 15（线段树）](../at_15_segment_tree/)：同出 DSA 7 章——线段树是"一维区间"的分治树，kd-tree 是"二维平面"的分治树，剪枝思想（规范节点整块处理）一脉相承；
+- [AT 02（二分查找）](../at_02_binary_search/)：`nth_element` 与快速选择同族，分治取中位数的思维方式共通；
+- 全系列地图：[AT 00](../at_00_reading_guide/)。

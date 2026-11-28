@@ -149,7 +149,7 @@ $dp[0]$ 的含义是「空前缀可拆（零个单词）」，它是所有转移
 
 **疑问二：本题和零钱兑换结构这么像，循环顺序有讲究吗？**
 
-求「能否」（布尔 OR）和「最少件数」（min）都对顺序不敏感，内外层可换。但若换成「求拆分方案数」（[LeetCode 140 的计数版变体](https://leetcode.cn/problems/word-break-ii/)），就要区分「单词外层=组合计数」「位置外层=排列计数」了，道理与零钱兑换 518/377 之争完全一致，见本系列 [LeetCode 322 题解](../LeetCode_322/) 第 5 节。
+求「能否」（布尔 OR）和「最少件数」（min）都对顺序不敏感，内外层可换。但若换成「求拆分方案数」（[LeetCode 140 的计数版变体](https://leetcode.cn/problems/word-break-ii/)），就要区分「单词外层=组合计数」「位置外层=排列计数」了，道理与零钱兑换 518/377 之争完全一致，见本系列 [LeetCode 322 题解](../leetcode_322/) 第 5 节。
 
 **疑问三：记忆化递归（从 0 出发切前缀）和本文的填表 DP 等价吗？**
 
@@ -181,6 +181,6 @@ for (int i = 1; i <= n; i++)
 - [LeetCode 140. 单词拆分 II](https://leetcode.cn/problems/word-break-ii/)：从「能否」升级为「列出所有拆分方案」，回溯时复用本题的 dp 做可行性剪枝可避免指数爆炸
 - [LeetCode 131. 分割回文串](https://leetcode.cn/problems/palindrome-partitioning/)：同样按位置 DP，「在字典中」换成「是回文」
 - [LeetCode 139 → 472. 连接词](https://leetcode.cn/problems/concatenated-words/)：判断每个词能否由更短的词拼出，本质是批量单词拆分
-- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：同构的完全背包模型，见本系列 [LeetCode 322 题解](../LeetCode_322/)
+- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：同构的完全背包模型，见本系列 [LeetCode 322 题解](../leetcode_322/)
 
 **一句话总结**：单词拆分 = 完全背包的字符串版——$dp[i] = \mathrm{OR}_j\,(dp[j] \wedge s[j..i) \in dict)$，空串边界置 true，再用最大词长 20 把转移剪到常数级别。

@@ -37,7 +37,7 @@ description: "从网络结构与 latent space 出发，理解现代文生图/文
 
 ---
 
-# 1. 先记住一句总纲：现代生成系统 = 训练目标 + 条件编码 + backbone + latent space
+## 1. 先记住一句总纲：现代生成系统 = 训练目标 + 条件编码 + backbone + latent space
 
 从讲义的组织方式看，这一章其实是在回答一个非常现实的问题：
 
@@ -55,7 +55,7 @@ description: "从网络结构与 latent space 出发，理解现代文生图/文
 
 ---
 
-# 2. 条件变量首先得能“喂进网络”：时间嵌入与 prompt 嵌入
+## 2. 条件变量首先得能“喂进网络”：时间嵌入与 prompt 嵌入
 
 不管你用的是 Flow Matching 还是 DDPM，模型输入都不只是当前样本 $x$。  
 至少还会有两个条件：
@@ -67,13 +67,13 @@ description: "从网络结构与 latent space 出发，理解现代文生图/文
 
 ---
 
-## 2.1 时间嵌入：告诉模型“现在是第几步”
+### 2.1 时间嵌入：告诉模型“现在是第几步”
 
 讲义在 DiT 部分把时间嵌入记成：
 
-$
+$$
 \tilde t = \mathrm{TimeEmb}(t)\in\mathbb R^d
-$
+$$
 
 也就是说，一个标量时间 $t$ 会被映射成一个 $d$ 维向量，再送进主干网络。
 
@@ -92,14 +92,14 @@ $
 
 ---
 
-## 2.2 Prompt 嵌入：把文本变成可计算的条件向量
+### 2.2 Prompt 嵌入：把文本变成可计算的条件向量
 
 类似地，条件变量 $y$ 也要编码。  
 讲义在 DiT 中记作：
 
-$
+$$
 \tilde y=\mathrm{PromptEmb}(y)\in\mathbb R^{S\times d}
-$
+$$
 
 这里 $S$ 是 token 序列长度，$d$ 是隐藏维度。:contentReference[oaicite:3]{index=3}
 
@@ -114,7 +114,7 @@ $
 
 ---
 
-# 3. 两大主干网络：U-Net 与 DiT
+## 3. 两大主干网络：U-Net 与 DiT
 
 讲义把现代生成主干大致分成两类：
 
@@ -123,9 +123,9 @@ $
 
 你可以把它们理解成两种不同的“函数逼近器”，都在实现类似的目标：
 
-$
+$$
 u_t^\theta(x|y)
-$
+$$
 
 或者等价地实现 score / noise predictor。
 
@@ -135,7 +135,7 @@ $
 
 ---
 
-# 4. U-Net：为什么早期扩散模型几乎都用它？
+## 4. U-Net：为什么早期扩散模型几乎都用它？
 
 讲义指出，U-Net 原本是为图像分割设计的一类卷积网络，它的一个关键特点是：
 
@@ -150,34 +150,34 @@ $
 
 ---
 
-## 4.1 U-Net 的基本结构：编码器 + 中间块 + 解码器
+### 4.1 U-Net 的基本结构：编码器 + 中间块 + 解码器
 
 讲义给出了一个典型例子。  
 假设输入是一张
 
-$
+$$
 x_t^{\text{input}}\in\mathbb R^{3\times 256\times 256}
-$
+$$
 
 的图像，那么它在 U-Net 里大致经历：
 
-$
+$$
 x_t^{\text{input}}\in\mathbb R^{3\times256\times256}
 \;\to\;
 x_t^{\text{latent}}=E(x_t^{\text{input}})\in\mathbb R^{512\times32\times32}
-$
+$$
 
 再经过中间处理块：
 
-$
+$$
 x_t^{\text{latent}}=M(x_t^{\text{latent}})\in\mathbb R^{512\times32\times32}
-$
+$$
 
 最后通过解码器恢复回输出图像：
 
-$
+$$
 x_t^{\text{output}}=D(x_t^{\text{latent}})\in\mathbb R^{3\times256\times256}.
-$
+$$
 
 讲义还特别说明：在下采样过程中，通道数会增加、空间分辨率会减小；而解码阶段则反过来恢复空间分辨率。编码器和解码器之间通常还会有 skip / residual connections。:contentReference[oaicite:6]{index=6}
 
@@ -189,7 +189,7 @@ $
 
 ---
 
-## 4.2 为什么 U-Net 很适合早期 diffusion？
+### 4.2 为什么 U-Net 很适合早期 diffusion？
 
 因为图像生成里有两类信息都很重要：
 
@@ -206,7 +206,7 @@ U-Net 正好很擅长同时处理这两类信息：
 
 ---
 
-# 5. DiT：为什么后来 Transformer 也开始主导生成模型？
+## 5. DiT：为什么后来 Transformer 也开始主导生成模型？
 
 随着模型规模越来越大、条件越来越复杂，Transformer 开始进入 diffusion 领域。  
 这类模型在讲义里被称为 **diffusion transformer (DiT)**。
@@ -218,13 +218,13 @@ U-Net 正好很擅长同时处理这两类信息：
 
 ---
 
-## 5.1 Patchify：先把图像切成 patch token
+### 5.1 Patchify：先把图像切成 patch token
 
 讲义把 patchify 写成：
 
-$
+$$
 \mathrm{Patchify}(x)\in\mathbb R^{N\times C'}
-$
+$$
 
 其中：
 
@@ -234,19 +234,19 @@ $
 
 然后再乘一个可学习矩阵，得到 patch embedding：
 
-$
+$$
 \mathrm{PatchEmb}(x)=\mathrm{Patchify}(x)W\in\mathbb R^{N\times d}
-$
+$$
 
 此时，每个 patch 都变成了一个 $d$ 维 token。:contentReference[oaicite:9]{index=9}
 
 所以 DiT 的输入实际上是三类对象：
 
-$
+$$
 \tilde t=\mathrm{TimeEmb}(t)\in\mathbb R^d,\qquad
 \tilde y=\mathrm{PromptEmb}(y)\in\mathbb R^{S\times d},\qquad
 \tilde x_0=\mathrm{PatchEmb}(x)\in\mathbb R^{N\times d}.
-$
+$$
 
 这一步非常关键，因为它把：
 
@@ -258,7 +258,7 @@ $
 
 ---
 
-## 5.2 DiT block 里到底在做什么？
+### 5.2 DiT block 里到底在做什么？
 
 讲义对 DiTBlock 的总结非常清楚：它主要包含三种机制：
 
@@ -283,7 +283,7 @@ AdaLN 用时间嵌入生成 scale/shift 参数，调节当前层在当前时间�
 
 ---
 
-## 5.3 为什么 DiT 越来越重要？
+### 5.3 为什么 DiT 越来越重要？
 
 因为与 U-Net 相比，DiT 有几个很明显的优势：
 
@@ -300,7 +300,7 @@ Transformer 往往更容易随着参数量增大继续提升性能。
 
 ---
 
-# 6. 但有个更现实的问题：为什么不直接在像素空间训练？
+## 6. 但有个更现实的问题：为什么不直接在像素空间训练？
 
 到目前为止，我们一直默认输入是图像 $x$。  
 但现代大模型其实很少直接在原始像素空间做 diffusion / flow。  
@@ -320,7 +320,7 @@ Transformer 往往更容易随着参数量增大继续提升性能。
 
 ---
 
-# 7. VAE / Autoencoder：为什么它是现代生成系统的“前置模块”？
+## 7. VAE / Autoencoder：为什么它是现代生成系统的“前置模块”？
 
 讲义在 latent space 部分强调：
 
@@ -335,16 +335,16 @@ Transformer 往往更容易随着参数量增大继续提升性能。
 
 ---
 
-## 7.1 VAE 的训练目标：重建 + KL 约束
+### 7.1 VAE 的训练目标：重建 + KL 约束
 
 讲义给出的 $\beta$-VAE 训练过程包括两项核心损失：
 
 ### Reconstruction loss
-$
+$$
 L_{\text{recon}}
 \propto
 \|x-\hat x\|^2
-$
+$$
 
 用来保证 decoder 能把 latent 恢复成原图。:contentReference[oaicite:16]{index=16}
 
@@ -361,9 +361,9 @@ $$
 
 总损失是：
 
-$
+$$
 L = L_{\text{recon}}+\beta L_{\text{KL}}.
-$
+$$
 
 这意味着 VAE 同时做两件事：
 
@@ -372,7 +372,7 @@ $
 
 ---
 
-## 7.2 为什么要先训练 autoencoder，再训练 diffusion/flow？
+### 7.2 为什么要先训练 autoencoder，再训练 diffusion/flow？
 
 讲义里有一句非常重要的话：
 
@@ -391,7 +391,7 @@ $
 
 ---
 
-## 7.3 为什么 latent space 往往更适合生成？
+### 7.3 为什么 latent space 往往更适合生成？
 
 讲义给了一个非常好的直觉：
 
@@ -408,7 +408,7 @@ $
 
 ---
 
-# 8. 为什么不能只靠 VAE 自己生成，而还要再接一个 diffusion/flow model？
+## 8. 为什么不能只靠 VAE 自己生成，而还要再接一个 diffusion/flow model？
 
 这个问题讲义也专门讨论了。  
 理论上，VAE 自己当然也能做生成：
@@ -431,7 +431,7 @@ $
 
 ---
 
-# 9. 把这些模块真正拼起来：Stable Diffusion 3
+## 9. 把这些模块真正拼起来：Stable Diffusion 3
 
 现在终于可以看具体案例了。
 
@@ -448,7 +448,7 @@ $
 
 ---
 
-## 9.1 Stable Diffusion 3 用了哪些文本条件？
+### 9.1 Stable Diffusion 3 用了哪些文本条件？
 
 讲义提到，Stable Diffusion 3 使用三类文本嵌入，其中包括：
 
@@ -466,7 +466,7 @@ $
 
 ---
 
-## 9.2 为什么要有 MM-DiT？
+### 9.2 为什么要有 MM-DiT？
 
 原始 DiT 更像是“图像 patch + 类别标签”的结构。  
 但当条件变成一整串文本 token 时，模型需要能直接 attend 到文本序列。  
@@ -480,7 +480,7 @@ $
 
 ---
 
-## 9.3 Stable Diffusion 3 的采样长什么样？
+### 9.3 Stable Diffusion 3 的采样长什么样？
 
 讲义里给出的描述是：
 
@@ -500,31 +500,31 @@ $
 
 ---
 
-# 10. 再往视频扩展：Meta Movie Gen
+## 10. 再往视频扩展：Meta Movie Gen
 
 讲义接着讨论了 Meta 的 Movie Gen Video，并指出它很多设计本质上是把图像方法扩展到多了一个时间维度的视频空间。视频数据位于：
 
-$
+$$
 \mathbb R^{T\times C\times H\times W}
-$
+$$
 
 相比图像，多了时间轴 $T$。
 
 ---
 
-## 10.1 训练目标仍然是 conditional flow matching
+### 10.1 训练目标仍然是 conditional flow matching
 
 讲义明确说，Movie Gen Video 也采用 conditional flow matching，且使用同样的直线调度：
 
-$
+$$
 \alpha_t=t,\qquad \sigma_t=1-t.
-$
+$$
 
 也就是说，从训练目标角度，它和 Stable Diffusion 3 是同一条主线。:contentReference[oaicite:27]{index=27}
 
 ---
 
-## 10.2 视频更离不开 latent space
+### 10.2 视频更离不开 latent space
 
 讲义强调：对视频来说，autoencoder 降低内存的重要性甚至比图像更高，因为视频维度大得多，所以现在大多数视频生成器在时长上仍然受限。Movie Gen 采用一个 **temporal autoencoder (TAE)**，把原始视频压到 latent video 表示。:contentReference[oaicite:28]{index=28}
 
@@ -532,7 +532,7 @@ $
 
 ---
 
-## 10.3 视频版的 DiT：同时 patchify 时间和空间
+### 10.3 视频版的 DiT：同时 patchify 时间和空间
 
 Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是沿空间维度，而是沿**时间和空间维度一起**切块。然后：
 
@@ -543,7 +543,7 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-## 10.4 Movie Gen 的文本条件更丰富
+### 10.4 Movie Gen 的文本条件更丰富
 
 讲义里提到 Movie Gen 使用三类文本嵌入：
 
@@ -557,7 +557,7 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-# 11. 现在可以把整套工程栈压缩成一个统一图景了
+## 11. 现在可以把整套工程栈压缩成一个统一图景了
 
 如果你把前面几篇加上这一篇一起看，其实现代系统已经非常清楚了：
 
@@ -582,7 +582,7 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-# 12. 如果只想抓住 U-Net、DiT、VAE 三者的分工，应该怎么记？
+## 12. 如果只想抓住 U-Net、DiT、VAE 三者的分工，应该怎么记？
 
 这是最值得记的一张“脑内结构图”：
 
@@ -604,7 +604,7 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-# 13. 本章小结
+## 13. 本章小结
 
 这一篇最核心的内容可以总结成下面几条：
 
@@ -628,7 +628,7 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-# 14. 下一篇要讲什么？
+## 14. 下一篇要讲什么？
 
 到这里，连续空间里的生成模型主线已经差不多齐了。  
 接下来最后还剩一个很自然的问题：
@@ -641,4 +641,4 @@ Movie Gen 的 backbone 仍然是 DiT-like 结构，但现在 patchify 不只是�
 
 ---
 
-> **相关系列**：这套 SD3 工程栈搬到视频上长什么样？[视频生成系列 02](../../video_generation/VG_02_video_3d_priors/) 是本篇的视频侧延伸——3D VAE 把压缩搬进时间维、DiT 保持不变、**时间注意力是视频扩散唯一的新部件**（然后 NeRF/3DGS/SDS 把这套栈接到 3D 世界）。
+> **相关系列**：这套 SD3 工程栈搬到视频上长什么样？[视频生成系列 02](../../video_generation/vg_02_video_3d_priors/) 是本篇的视频侧延伸——3D VAE 把压缩搬进时间维、DiT 保持不变、**时间注意力是视频扩散唯一的新部件**（然后 NeRF/3DGS/SDS 把这套栈接到 3D 世界）。

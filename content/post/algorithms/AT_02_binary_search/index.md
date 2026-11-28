@@ -14,7 +14,7 @@ description: "半开区间 [lo, hi) 统一模板：存在性二分、左边界/�
 # AT 02：二分查找与二分答案——半开区间统一模板
 
 > 核心思想一句话：**把二分写成不变量驱动的半开区间 `[lo, hi)`——"区间里还有未判定元素"当循环条件、"判定后缩边界而不是停在中点"，一个骨架覆盖存在性、左右边界、二分答案全部形态。**
-> 理论后盾：[DSA 2 §15–19](../../DSA/DSA_2/)——二分版本 A（三分支）、B/C（改进返回值语义）、Fibonacci 与插值查找（刷题几乎不用，折叠块给速记）。
+> 理论后盾：[DSA 2 §15–19](../../dsa/dsa_2/)——二分版本 A（三分支）、B/C（改进返回值语义）、Fibonacci 与插值查找（刷题几乎不用，折叠块给速记）。
 
 ---
 
@@ -131,7 +131,7 @@ while (lo <= hi) {
 | 有序数组中目标出现次数 | `upper_bound - lower_bound` |
 | 旋转有序数组找目标 | 先判 `a[lo] <= a[mid]` 定哪半有序，再看目标在不在这半（LC 33） |
 | 旋转数组找最小值 | `a[mid]` 与 `a[hi]` 比，`<` 则最小在 `[mid, hi]` 左侧含 mid（LC 153） |
-| 二维有序矩阵找目标 | 每行二分，或从右上角走 $O(m+n)$ 阶梯（[LC 74 题解](../../LeetCode/LeetCode_74/)） |
+| 二维有序矩阵找目标 | 每行二分，或从右上角走 $O(m+n)$ 阶梯（[LC 74 题解](../../leetcode/leetcode_74/)） |
 | 求最小满足 vs 最大满足 | 分支方向互换；记住"最小"用 `hi = mid`（收缩可行域上界） |
 | 答案是小数 | 循环固定 100 次或 `while (hi - lo > 1e-7)`，无死循环问题 |
 
@@ -149,7 +149,7 @@ while (lo <= hi) {
 
 ### 4.1 LC 34 查找元素的第一个和最后一个位置：左右边界合体
 
-[题解](../../LeetCode/LeetCode_34/)（Medium）。有序数组找目标区间 `[first, last]`，$O(\log n)$。就是两次 §2 模板：
+[题解](../../leetcode/leetcode_34/)（Medium）。有序数组找目标区间 `[first, last]`，$O(\log n)$。就是两次 §2 模板：
 
 ```cpp
 class Solution {
@@ -177,7 +177,7 @@ private:
 
 ### 4.2 LC 33 搜索旋转排序数组（Medium）：判定哪半有序
 
-[题解](../../LeetCode/LeetCode_33/)。旋转后整体无序，但**从中点切开必有一半是有序的**：
+[题解](../../leetcode/leetcode_33/)。旋转后整体无序，但**从中点切开必有一半是有序的**：
 
 ```cpp
 class Solution {
@@ -200,7 +200,7 @@ public:
 };
 ```
 
-二分的前提"有序"被局部化成"有一半必有序"——先判断哪半有序（`a[lo] <= a[mid]`），再用有序半的端点判断目标在不在里面。**判有序必须在判目标之前**，顺序反了就错。每步仍能排除一半，$O(\log n)$。变体：无重复时找旋转点可 LC 153（[题解](../../LeetCode/LeetCode_153/)，`a[mid]` 与 `a[hi]` 比较）；有重复（LC 81）最坏退化为 $O(n)$，只能缩边一格。
+二分的前提"有序"被局部化成"有一半必有序"——先判断哪半有序（`a[lo] <= a[mid]`），再用有序半的端点判断目标在不在里面。**判有序必须在判目标之前**，顺序反了就错。每步仍能排除一半，$O(\log n)$。变体：无重复时找旋转点可 LC 153（[题解](../../leetcode/leetcode_153/)，`a[mid]` 与 `a[hi]` 比较）；有重复（LC 81）最坏退化为 $O(n)$，只能缩边一格。
 
 ### 4.3 洛谷 P1873 砍树：二分答案原型
 
@@ -270,12 +270,12 @@ int days(vector<int>& w, long long cap) {
 | 题号 | 题名 | 难度 | 考的变形 | 链接 |
 |------|------|------|---------|------|
 | LC 704 | 二分查找 | Easy | 三分支存在性 | [题](https://leetcode.cn/problems/binary-search/) |
-| LC 35 | 搜索插入位置 | Easy | lowerBound 原型 | [题解](../../LeetCode/LeetCode_35/) |
-| LC 34 | 在排序数组中查找元素的第一个和最后一个位置 | Medium | 左右边界 | [题解](../../LeetCode/LeetCode_34/) |
-| LC 33 | 搜索旋转排序数组 | Medium | 有序半判定 | [题解](../../LeetCode/LeetCode_33/) |
-| LC 153 | 寻找旋转排序数组中的最小值 | Medium | 旋转点 | [题解](../../LeetCode/LeetCode_153/) |
+| LC 35 | 搜索插入位置 | Easy | lowerBound 原型 | [题解](../../leetcode/leetcode_35/) |
+| LC 34 | 在排序数组中查找元素的第一个和最后一个位置 | Medium | 左右边界 | [题解](../../leetcode/leetcode_34/) |
+| LC 33 | 搜索旋转排序数组 | Medium | 有序半判定 | [题解](../../leetcode/leetcode_33/) |
+| LC 153 | 寻找旋转排序数组中的最小值 | Medium | 旋转点 | [题解](../../leetcode/leetcode_153/) |
 | LC 69 | x 的平方根 | Easy | 二分答案（整数域） | [题](https://leetcode.cn/problems/sqrtx/) |
-| LC 74 | 搜索二维矩阵 | Medium | 二维展平/阶梯 | [题解](../../LeetCode/LeetCode_74/) |
+| LC 74 | 搜索二维矩阵 | Medium | 二维展平/阶梯 | [题解](../../leetcode/leetcode_74/) |
 | LC 875 | 爱吃香蕉的珂珂 | Medium | 二分答案（最小速度） | [题](https://leetcode.cn/problems/koko-eating-bananas/) |
 | LC 1011 | 在 D 天内送达包裹的能力 | Medium | 二分答案（最小载重） | [题](https://leetcode.cn/problems/capacity-to-ship-packages-within-d-days/) |
 | LC 410 | 分割数组的最大值 | Hard | 二分答案（最小段和上限） | [题](https://leetcode.cn/problems/split-array-largest-sum/) |
@@ -287,10 +287,10 @@ int days(vector<int>& w, long long cap) {
 
 ## 6. 与其他篇的联系
 
-- 理论：版本 A/B/C 的比较次数分析、查找长度见 [DSA 2 §15–19](../../DSA/DSA_2/)；
-- 本系列：二分答案的 `check` 里常套贪心（[AT 21 排序](../AT_21_sorting/)）或计数；"二分 + 哈希"求重复数见 [AT 17](../AT_17_hash_table/)；区间上的二分思维在线段树（[AT 15](../AT_15_segment_tree/)）里升维；二分求 LCP 见字符串哈希（[AT 18](../AT_18_string_hash/)）；
+- 理论：版本 A/B/C 的比较次数分析、查找长度见 [DSA 2 §15–19](../../dsa/dsa_2/)；
+- 本系列：二分答案的 `check` 里常套贪心（[AT 21 排序](../at_21_sorting/)）或计数；"二分 + 哈希"求重复数见 [AT 17](../at_17_hash_table/)；区间上的二分思维在线段树（[AT 15](../at_15_segment_tree/)）里升维；二分求 LCP 见字符串哈希（[AT 18](../at_18_string_hash/)）；
 - 既有专题文：[滑动窗口](../sliding_window/)处理"连续段"问题，与二分答案的"划分"问题常可互换（LC 410 两解）。
 
 ---
 
-*下一篇：[AT 03：链表](../AT_03_linked_list/)——指针操作全家桶。*
+*下一篇：[AT 03：链表](../at_03_linked_list/)——指针操作全家桶。*

@@ -17,7 +17,7 @@ paper_id: "2603.09488v2"
 # 沿时间与噪声两条轴分配计算
 
 > **Forcing 系列 · 第 14 篇 · 少步蒸馏与初始化**
-> 论文：*Streaming Autoregressive Video Generation via Diagonal Distillation*（arXiv:2603.09488v2，ICLR 2026）。前置：[13 Causal Forcing](../forcing_13/)（师生因果条件对齐）、[06 CausVid](../forcing_06/)（双向→因果蒸馏）、[07 Self Forcing](../forcing_07/)（滚动 KV 缓存）；扩散与少步蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/) 与 [VG 06 VideoScene](../video_generation/VG_06_videoscene/)。本篇所有数字按论文 v2 正文与附录逐条核对。
+> 论文：*Streaming Autoregressive Video Generation via Diagonal Distillation*（arXiv:2603.09488v2，ICLR 2026）。前置：[13 Causal Forcing](../forcing_13/)（师生因果条件对齐）、[06 CausVid](../forcing_06/)（双向→因果蒸馏）、[07 Self Forcing](../forcing_07/)（滚动 KV 缓存）；扩散与少步蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/) 与 [VG 06 VideoScene](../video_generation/vg_06_videoscene/)。本篇所有数字按论文 v2 正文与附录逐条核对。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；长推导、超参标本与消融全表收进折叠块（点击展开）。
 
@@ -54,7 +54,7 @@ paper_id: "2603.09488v2"
 
 ## 2. 最小背景
 
-- **分布匹配蒸馏（Distribution Matching Distillation, DMD）**：教师扩散模型 + 在线训练的 fake score 网络，用两个 score 之差给学生提供分布匹配梯度；外加一条对教师输出的回归损失做正则。推导见 [VG 06](../video_generation/VG_06_videoscene/)（VideoScene 同样是蒸馏压步数，可对照）与本篇 §4.1；
+- **分布匹配蒸馏（Distribution Matching Distillation, DMD）**：教师扩散模型 + 在线训练的 fake score 网络，用两个 score 之差给学生提供分布匹配梯度；外加一条对教师输出的回归损失做正则。推导见 [VG 06](../video_generation/vg_06_videoscene/)（VideoScene 同样是蒸馏压步数，可对照）与本篇 §4.1；
 - **自回归 chunk 生成 + 滚动 KV 缓存**：因果 DiT 逐 chunk 生成，历史以 KV 缓存形式滚动保留（[07 Self Forcing](../forcing_07/)，chunk 大小 3 个 latent 帧）；
 - **Wan2.1-T2V-1.3B 的流匹配参数化**：模型预测速度场 $v_\theta$，前向过程为线性插值加噪（细节收在 §5 折叠块）；
 - **VBench 指标聚合（本文口径）**：Temporal Quality = 5 项时序子分平均；Frame Quality = Aesthetic + Imaging 平均；Text Alignment = 9 项语义子分平均（与 CausVid、Self Forcing 同口径以便公平比较）。
@@ -80,7 +80,7 @@ paper_id: "2603.09488v2"
 
 ### 4.1 起点：DMD 的梯度与它的缺口
 
-DMD 最小化加噪后的真实分布 $p_{\mathrm{real},t}$ 与生成分布 $p_{\mathrm{fake},t}$ 的 KL 散度，其梯度可以用两个分数（score）之差写出——$s_{\mathrm{real}}(x_t,t)=-\big(x_t-\alpha_t\mu_{\mathrm{real}}(x_t,t)\big)/\sigma_t^2$（论文 Eq.1）来自冻结教师（$\mu_{\mathrm{real}}$ 是数据侧去噪估计，$\alpha_t,\sigma_t$ 由噪声日程决定，score 基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)）：
+DMD 最小化加噪后的真实分布 $p_{\mathrm{real},t}$ 与生成分布 $p_{\mathrm{fake},t}$ 的 KL 散度，其梯度可以用两个分数（score）之差写出——$s_{\mathrm{real}}(x_t,t)=-\big(x_t-\alpha_t\mu_{\mathrm{real}}(x_t,t)\big)/\sigma_t^2$（论文 Eq.1）来自冻结教师（$\mu_{\mathrm{real}}$ 是数据侧去噪估计，$\alpha_t,\sigma_t$ 由噪声日程决定，score 基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)）：
 
 $$
 \nabla_\theta \mathcal{L}_{\mathrm{DMD}}
@@ -294,7 +294,7 @@ Total 84.48 **超过**未蒸馏教师（84.26）；吞吐 31 FPS 约为 Self-For
 | [07 Self Forcing](../forcing_07/) | 滚动 KV 缓存机制直接继承自 Self-Forcing，三处改造：缓存建在噪声 latent（省一次前向）、窗口 6→4 chunk、暴露偏差经对角 Forcing 对齐 |
 | [08 Rolling Forcing](../forcing_08/) | 共享「时间 × 噪声」二维日程视角：08 用滚动联合去噪抑制误差传播，本篇在蒸馏设定下问同一张网格上步数怎么摆 |
 | [15 Causal Forcing++](../forcing_15/) | 15 攻初始化的成本与扩展性（帧级 2 步），本篇攻推理日程——少步日程的两种切法，见下篇 |
-| [16 One-Forcing](../forcing_16/) | 16 把单步的清晰度问题交给 GAN 信号；本篇用流分布匹配解决同类的运动衰减，两条互补路线（VideoScene 等[图像/场景侧少步蒸馏](../video_generation/VG_06_videoscene/)可互参 DMD 用法） |
+| [16 One-Forcing](../forcing_16/) | 16 把单步的清晰度问题交给 GAN 信号；本篇用流分布匹配解决同类的运动衰减，两条互补路线（VideoScene 等[图像/场景侧少步蒸馏](../video_generation/vg_06_videoscene/)可互参 DMD 用法） |
 
 **跨篇排榜警告**：本篇（H100 + Tiny VAE）、15（A800、不含 VAE 时间）、16（H100 推理/H200 计时）硬件与计时口径都不同，步数/延迟/质量数字**不能**直接跨论文比较。
 

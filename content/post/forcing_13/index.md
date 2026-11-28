@@ -18,7 +18,7 @@ paper_id: "2602.02214v5"
 
 > **Forcing 系列 · 第 13 篇 · 第四部分「少步蒸馏与初始化」开篇**
 > 上一篇：[Context Forcing（12）](../forcing_12/) ｜ 下一篇：[Diagonal Distillation（14）](../forcing_14/)
-> 阅读前提：扩散与 PF-ODE 见 [VG 01](../video_generation/VG_01_diffusion_basics/)，DMD 蒸馏见 [VG 06](../video_generation/VG_06_videoscene/)；[CausVid（06）](../forcing_06/) 与 [Self Forcing（07）](../forcing_07/) 是本文批判的对象，建议先读。正文只留主线，长证明、超参标本与消融全表收进折叠块（点击展开）。
+> 阅读前提：扩散与 PF-ODE 见 [VG 01](../video_generation/vg_01_diffusion_basics/)，DMD 蒸馏见 [VG 06](../video_generation/vg_06_videoscene/)；[CausVid（06）](../forcing_06/) 与 [Self Forcing（07）](../forcing_07/) 是本文批判的对象，建议先读。正文只留主线，长证明、超参标本与消融全表收进折叠块（点击展开）。
 
 ## 论文信息
 
@@ -59,7 +59,7 @@ $$
 
 **ODE 蒸馏**。一致性蒸馏（CD）的简化版：学生 $G_\theta$ 直接回归教师 PF-ODE 轨迹上的干净端点，$\theta^* = \min_\theta \mathbb{E}_{t, x_t}[\|G_\theta(x_t, t) - x_0\|^2]$，其中 $(x_t, x_0)$ 在教师同一条轨迹上。
 
-**DMD**。分数蒸馏的 KL 视角（[VG 06](../video_generation/VG_06_videoscene/)），梯度由真假分数差驱动：
+**DMD**。分数蒸馏的 KL 视角（[VG 06](../video_generation/vg_06_videoscene/)），梯度由真假分数差驱动：
 
 $$
 \nabla_\theta \mathbb{E}_t\big[D_{\mathrm{KL}}(p_{\theta,t} \| p_{\mathrm{data},t})\big] = -\mathbb{E}_{\tilde{x}, t, \tilde{x}_t}\big[(s_{\mathrm{real}}(\tilde{x}_t, t) - s_{\mathrm{fake}}(\tilde{x}_t, t))\, \partial \tilde{x} / \partial \theta\big]
@@ -288,7 +288,7 @@ $$
 | [Deep Forcing（11）](../forcing_11/) / LongLive / Rolling Forcing | 5 秒注意力内做到最优，长视频外推与之**正交** | 长视频适配（训练型或零训练型） | 论文原文点名可组合：Causal Forcing 的少步 AR 学生 + Deep Forcing 的零训练缓存管理 |
 | [Context Forcing（12，上一篇）](../forcing_12/) | 教师与学生的**因果结构**要一致 | 教师与学生的**上下文长度**要一致 | 「师生信息一致性」的两个正交投影：12 对齐条件的内容，13 对齐条件的方向 |
 | [Diagonal Distillation（14，下一篇）](../forcing_14/) | 给出单射性判据与因果 ODE 初始化 | 第四部分后续工作在此地基上继续 | 本节的推导（Eq. 4–8）是 14–17 的理论公共底座 |
-| [VG 06](../video_generation/VG_06_videoscene/) | 「蒸馏错配」主题的深化 | DMD 家族总览 | 本篇补上 VG 06 留下的「非对称蒸馏为什么难」的机制答案 |
+| [VG 06](../video_generation/vg_06_videoscene/) | 「蒸馏错配」主题的深化 | DMD 家族总览 | 本篇补上 VG 06 留下的「非对称蒸馏为什么难」的机制答案 |
 
 系列视角：第四部分「少步蒸馏与初始化」由此开篇。前三部分反复出现「师生看的世界不一样」的母题（历史的分布、历史的长度），本篇把它推到最底层——**因果结构本身**——并第一次给出可证明的必要条件（帧级单射性）而不只是经验观察。
 

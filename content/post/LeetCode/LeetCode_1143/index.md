@@ -183,6 +183,6 @@ for (int i = 1; i <= m; i++)
 - [LeetCode 1035. 不相交的线](https://leetcode.cn/problems/uncrossed-lines/)：换皮 LCS——不相交连线恰好就是公共子序列
 - [LeetCode 718. 最长重复子数组](https://leetcode.cn/problems/maximum-length-of-repeated-subarray/)：子串（连续）版，失配归 0
 - [LeetCode 516. 最长回文子序列](https://leetcode.cn/problems/longest-palindromic-subsequence/)：$s$ 与自己的逆序串求 LCS（也可区间 DP 直接做）
-- [LeetCode 72. 编辑距离](https://leetcode.cn/problems/edit-distance/)：双串 DP 的完全体，见本系列 [../LeetCode_72/](../LeetCode_72/)
+- [LeetCode 72. 编辑距离](https://leetcode.cn/problems/edit-distance/)：双串 DP 的完全体，见本系列 [../LeetCode_72/](../leetcode_72/)
 
 **一句话总结**：LCS 是双串 DP 的原点——"末尾相同就配对、不同就各跳各的取 max"，$2^m$ 级的子序列枚举被压缩成一张 $(m+1) \times (n+1)$ 的表；后续的编辑距离、删除操作、不相交的线，全是这张表的变体。

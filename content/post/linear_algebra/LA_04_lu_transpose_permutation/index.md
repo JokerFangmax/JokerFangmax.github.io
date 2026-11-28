@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §2.6-2.7 精读——消元的整体等于分解
 
 # 线性代数 04：A=LU 分解、转置与置换
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.6–2.7，是 Chapter 2 的收官篇。前置：[LA 03](../LA_03_matrix_operations_inverse/)（逆序法则、消元矩阵的逆）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.6–2.7，是 Chapter 2 的收官篇。前置：[LA 03](../la_03_matrix_operations_inverse/)（逆序法则、消元矩阵的逆）。
 
 ---
+
+{{< concept_flow title="LU 分解复用的是消元过程" >}}
+分解一次 | A=LU，把消元步骤保存为 L、上三角结果保存为 U。
+前代 | 新右端 b 到来时，先解 Ly=b。
+回代 | 再解 Ux=y；多个 b 可以复用同一分解，有换行时使用 PA=LU。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -354,4 +360,4 @@ Chapter 2 的完整图景，四篇连起来读：
 
 ---
 
-*下一篇：[线性代数 05：向量空间、零空间与完全解](../LA_05_vector_spaces_nullspace/)*
+*下一篇：[线性代数 05：向量空间、零空间与完全解](../la_05_vector_spaces_nullspace/)*

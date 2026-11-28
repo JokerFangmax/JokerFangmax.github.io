@@ -15,8 +15,8 @@ description: "最小生成树双模板：Kruskal（排序 + 并查集，稀疏�
 
 # AT 13：最小生成树——Kruskal、Prim 与 PFS 统一视角
 
-> 本篇是 DSA 刷题模板系列（[AT 00 导读](../AT_00_reading_guide/)）的第 13 篇。核心思想一句话：**稀疏图 Kruskal（排序 + 并查集），稠密图/完全图 Prim 朴素版 $O(n^2)$，堆优化 Prim 几乎永远不写**。
-> 理论后盾：[DSA 10 §5](../../DSA/DSA_10/)（支撑树与 MST 概念）、[DSA 11 §15–18](../../DSA/DSA_11/)（割性质、Prim、Kruskal、并查集）。存图来自 [AT 11](../AT_11_graph_bfs_dfs/)。
+> 本篇是 DSA 刷题模板系列（[AT 00 导读](../at_00_reading_guide/)）的第 13 篇。核心思想一句话：**稀疏图 Kruskal（排序 + 并查集），稠密图/完全图 Prim 朴素版 $O(n^2)$，堆优化 Prim 几乎永远不写**。
+> 理论后盾：[DSA 10 §5](../../dsa/dsa_10/)（支撑树与 MST 概念）、[DSA 11 §15–18](../../dsa/dsa_11/)（割性质、Prim、Kruskal、并查集）。存图来自 [AT 11](../at_11_graph_bfs_dfs/)。
 
 ---
 
@@ -75,7 +75,7 @@ long long kruskal(int n, vector<Edge>& edges) {   // 返回 MST 总权；不连�
 }
 ```
 
-框架就是 DSA 11 §17 的四句口诀：**边按权排序 → 能加就加 → 加了就并 → 凑满 $n-1$ 条收工**。`unite` 返回 `false`（两端已连通）意味着这条边会成环，跳过它。并查集细节见 [AT 10（并查集）](../AT_10_union_find/)。
+框架就是 DSA 11 §17 的四句口诀：**边按权排序 → 能加就加 → 加了就并 → 凑满 $n-1$ 条收工**。`unite` 返回 `false`（两端已连通）意味着这条边会成环，跳过它。并查集细节见 [AT 10（并查集）](../at_10_union_find/)。
 
 ### 2.2 Prim 朴素版（稠密图 / 完全图首选）
 
@@ -132,7 +132,7 @@ DSA 11 §8 的核心观点，值得在刷题层面兑现一遍：**BFS、Dijkstr
 1. **忘了图可能不连通**：Kruskal 数边数（$n-1$ 才成功），Prim 检查 `low[u] == INF`——洛谷 P3366 对不连通输出 `orphan`，不判直接 WA；
 2. **边权可以为负**：MST 的贪心不依赖"非负"假设（DSA 11 §15.1），负权照跑——别把 Dijkstra 的限制搬过来；
 3. **重边与自环**：Kruskal 自然处理（自环 `unite` 必返 `false`）；邻接矩阵存重边记得取 `min`；
-4. **MST ≠ 最短路树**：从同一点出发，MST 上两点的路径**不是**最短路（DSA 11 §11.1 有反例）——求"各点到源最短路"请回 [AT 12](../AT_12_shortest_path/)；
+4. **MST ≠ 最短路树**：从同一点出发，MST 上两点的路径**不是**最短路（DSA 11 §11.1 有反例）——求"各点到源最短路"请回 [AT 12](../at_12_shortest_path/)；
 5. **无向图 Kruskal 的边只存一条**（它不像遍历要双向走），但并查集合并是双向的；
 6. **多测清空**：`DSU`、边表、`low/in` 每组数据都要重建。
 
@@ -240,11 +240,11 @@ public:
 
 ## 6. 与其他篇的联系
 
-- Kruskal 的并查集完整模板（带权并查集、扩展域）在 [AT 10（并查集）](../AT_10_union_find/)；
-- "Bag 换结构 = 换算法"的 PFS 统一视角出自 [DSA 11 §8](../../DSA/DSA_11/)；Dijkstra 模板见 [AT 12（最短路）](../AT_12_shortest_path/)，两篇的 prioUpdater 对照着背；
-- Prim 朴素版的"线性扫描选最小"与朴素 Dijkstra（[AT 12 §2.2](../AT_12_shortest_path/)）结构完全同构——同一份代码骨架，改一行更新式就能在两个算法间切换；
-- MST 之上的进阶（次小生成树、Kruskal 重构树）以本篇和 [AT 10](../AT_10_union_find/) 为地基。
+- Kruskal 的并查集完整模板（带权并查集、扩展域）在 [AT 10（并查集）](../at_10_union_find/)；
+- "Bag 换结构 = 换算法"的 PFS 统一视角出自 [DSA 11 §8](../../dsa/dsa_11/)；Dijkstra 模板见 [AT 12（最短路）](../at_12_shortest_path/)，两篇的 prioUpdater 对照着背；
+- Prim 朴素版的"线性扫描选最小"与朴素 Dijkstra（[AT 12 §2.2](../at_12_shortest_path/)）结构完全同构——同一份代码骨架，改一行更新式就能在两个算法间切换；
+- MST 之上的进阶（次小生成树、Kruskal 重构树）以本篇和 [AT 10](../at_10_union_find/) 为地基。
 
 ---
 
-*下一篇：[AT 14：关节点与双连通分量](../AT_14_articulation_bcc/)——DFS 时间戳的第一次深水区。*
+*下一篇：[AT 14：关节点与双连通分量](../at_14_articulation_bcc/)——DFS 时间戳的第一次深水区。*

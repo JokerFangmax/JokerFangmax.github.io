@@ -17,7 +17,7 @@ paper_id: "2510.02283v1"
 # 用短片段监督长 rollout
 
 > **Forcing 系列 · 第 10 篇 · 长视频与上下文**
-> 阅读前提：[06 CausVid](../forcing_06/)（重叠帧重算与过曝的来源）、[07 Self Forcing](../forcing_07/)（直接基线，训练视界 = 教师视界 5s）；蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)。
+> 阅读前提：[06 CausVid](../forcing_06/)（重叠帧重算与过曝的来源）、[07 Self Forcing](../forcing_07/)（直接基线，训练视界 = 教师视界 5s）；蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)。
 >
 > 📂 **阅读方式**：正文只留主线；推导与数字标本收进折叠块（点击展开）。
 
@@ -214,8 +214,8 @@ $$
 | [09 LongLive](../forcing_09/) | 不用 attention sink | frame sink 是关键设计 | 论文 §7 点名：与 LongLive 最接近（都在长自 rollout 上做窗口化 DMD），但简化设计不靠 sink 对抗误差累积——同期两条路线互为反例，谁对谁错论文没给裁决 |
 | [08 Rolling Forcing](../forcing_08/) | 干净上下文 + 逐帧去噪 + 滚动 KV 窗 | 窗口内多帧递增噪声联合去噪 + sink | 附录 8.6 的立场：变噪上下文对长视频**不是必需的**（干净上下文同样到分钟级），代价论据是 DF 噪声组合空间的训练不稳定——与 Rolling Forcing 的「单调噪声窗」是两条不同的折中 |
 | [12 Context Forcing](../forcing_12/)（后面的篇目） | 教师短、学生长，靠「世界分布」论证合法性 | 教师也被赋予长历史 | 「教师该看到什么」的谱系下一站：本篇教师只看 5s 窗口还能撑住，Context Forcing 会问——看到长历史的教师是不是更好 |
-| [WM 04 RELIC](../world_memory/WM_04_relic/) | 滚动 KV 窗 21 latent 帧：固定覆盖、放弃更远历史 | 压缩全部历史 KV 换覆盖 | 同一个「窗口 vs 记忆」抉择：本篇用实验说明固定窗 + 长 rollout 监督已够到分钟级，但也自认缺乏长期记忆（遮挡区内容发散）——那正是 RELIC 一系要解决的问题 |
-| [WM 03 Memory Forcing](../world_memory/WM_03_memory_forcing/) | self-rollout 协议在视频生成侧的延长 | self-forcing 协议在世界模型侧的分析 | 同一协议思想在两个任务族上的平行演化 |
+| [WM 04 RELIC](../world_memory/wm_04_relic/) | 滚动 KV 窗 21 latent 帧：固定覆盖、放弃更远历史 | 压缩全部历史 KV 换覆盖 | 同一个「窗口 vs 记忆」抉择：本篇用实验说明固定窗 + 长 rollout 监督已够到分钟级，但也自认缺乏长期记忆（遮挡区内容发散）——那正是 RELIC 一系要解决的问题 |
+| [WM 03 Memory Forcing](../world_memory/wm_03_memory_forcing/) | self-rollout 协议在视频生成侧的延长 | self-forcing 协议在世界模型侧的分析 | 同一协议思想在两个任务族上的平行演化 |
 
 ## 8. 局限与个人评价
 

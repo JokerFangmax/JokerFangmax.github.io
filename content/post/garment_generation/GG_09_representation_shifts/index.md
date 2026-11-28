@@ -16,7 +16,7 @@ description: "SewingLDM 之后版型表示的三条新路线：GarmentImage 把�
 
 # GG 09：版型生成的表示革新
 
-> 📖 服装生成系列第九篇（前篇：[GG 08：SewingLDM 深度精读](../GG_08_sewingldm_deep_dive/)）。GG 07/08 走完了"向量序列 → 连续 token 并行扩散 → 压缩潜空间"的主干——那条路把延迟打进了 1 秒量级、把 FLOPs 预算换成了模型能力，但**表示本身没变**：版型仍然是"panel 槽 × 边向量"的定长矩阵。本篇讲三条**换表示**的路线：栅格（GarmentImage）、隐式场 + flow matching（Latent Flow Matching）、LLM 程序合成（GarmentoPIA）——分别对着向量表示剩下的三个瓶颈。三篇论文全部对照 arXiv HTML 全文 / 会议正式 PDF / 官方仓库核实（含 8 处流行误传的勘误，见 §8.2）。
+> 📖 服装生成系列第九篇（前篇：[GG 08：SewingLDM 深度精读](../gg_08_sewingldm_deep_dive/)）。GG 07/08 走完了"向量序列 → 连续 token 并行扩散 → 压缩潜空间"的主干——那条路把延迟打进了 1 秒量级、把 FLOPs 预算换成了模型能力，但**表示本身没变**：版型仍然是"panel 槽 × 边向量"的定长矩阵。本篇讲三条**换表示**的路线：栅格（GarmentImage）、隐式场 + flow matching（Latent Flow Matching）、LLM 程序合成（GarmentoPIA）——分别对着向量表示剩下的三个瓶颈。三篇论文全部对照 arXiv HTML 全文 / 会议正式 PDF / 官方仓库核实（含 8 处流行误传的勘误，见 §8.2）。
 
 ---
 
@@ -54,12 +54,12 @@ GG 08 结尾留下的状态：SewingLDM 用 29 维边向量 + 256×6 FSQ 潜空�
 
 | 需要 | 出处 |
 |---|---|
-| 四种版型编码总览（向量/程序/栅格/隐式）、GarmentImage 张量形状、unseen IoU 表 | [GG 02](../GG_02_pattern_representations/) §5.3–5.4, §6 |
-| ISP 的隐式版型（SDF panel + UV 映射 + 物理损失）——LFM 的直接前作 | [GG 04](../GG_04_self_supervised_draping_isp/) |
-| GarmentCode DSL 的 OOP 设计与 GarmentCodeData | [GG 05](../GG_05_garmentcode_data/) |
-| 向量 token 化的两代方案（离散 AR / 连续扩散）与各自的结构约束损失 | [GG 07](../GG_07_text_to_pattern_ar_diffusion/) §5.2 |
-| FSQ 潜空间、CFG 模式压制、条件注入方式 | [GG 08](../GG_08_sewingldm_deep_dive/) |
-| Flow matching 的速度场 / 直线路径 ODE | [VG 01](../../video_generation/VG_01_diffusion_basics/) §4 |
+| 四种版型编码总览（向量/程序/栅格/隐式）、GarmentImage 张量形状、unseen IoU 表 | [GG 02](../gg_02_pattern_representations/) §5.3–5.4, §6 |
+| ISP 的隐式版型（SDF panel + UV 映射 + 物理损失）——LFM 的直接前作 | [GG 04](../gg_04_self_supervised_draping_isp/) |
+| GarmentCode DSL 的 OOP 设计与 GarmentCodeData | [GG 05](../gg_05_garmentcode_data/) |
+| 向量 token 化的两代方案（离散 AR / 连续扩散）与各自的结构约束损失 | [GG 07](../gg_07_text_to_pattern_ar_diffusion/) §5.2 |
+| FSQ 潜空间、CFG 模式压制、条件注入方式 | [GG 08](../gg_08_sewingldm_deep_dive/) |
+| Flow matching 的速度场 / 直线路径 ODE | [VG 01](../../video_generation/vg_01_diffusion_basics/) §4 |
 
 ---
 
@@ -368,4 +368,4 @@ Work 3（视频先验蒸馏 → 缝纫版型生成，SewingLDM P0 baseline）从
 
 ---
 
-*下一篇：[GG 10：单图到仿真就绪——版型 + 扩散先验 + 可微物理（Dress-1-to-3 + DMap）](../GG_10_single_view_simulation_ready/)。*
+*下一篇：[GG 10：单图到仿真就绪——版型 + 扩散先验 + 可微物理（Dress-1-to-3 + DMap）](../gg_10_single_view_simulation_ready/)。*

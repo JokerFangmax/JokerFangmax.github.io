@@ -16,8 +16,8 @@ description: "最短路三件套的选型表与模板：堆优化 Dijkstra O(m l
 
 # AT 12：最短路——Dijkstra、SPFA 与 Floyd 的选型与模板
 
-> 本篇是 DSA 刷题模板系列（[AT 00 导读](../AT_00_reading_guide/)）的第 12 篇。核心思想一句话：**先背选型表，再背模板——非负单源用堆优化 Dijkstra，有负权或要判负环用 SPFA，多源或 $n \le 500$ 用 Floyd**。
-> 理论后盾：[DSA 11：图的应用](../../DSA/DSA_11/)（问题分类 §9、Dijkstra 贪心与松弛 §10–14、Floyd 的 DP 定义 §19–22）。存图与遍历框架在 [AT 11](../AT_11_graph_bfs_dfs/)。
+> 本篇是 DSA 刷题模板系列（[AT 00 导读](../at_00_reading_guide/)）的第 12 篇。核心思想一句话：**先背选型表，再背模板——非负单源用堆优化 Dijkstra，有负权或要判负环用 SPFA，多源或 $n \le 500$ 用 Floyd**。
+> 理论后盾：[DSA 11：图的应用](../../dsa/dsa_11/)（问题分类 §9、Dijkstra 贪心与松弛 §10–14、Floyd 的 DP 定义 §19–22）。存图与遍历框架在 [AT 11](../at_11_graph_bfs_dfs/)。
 
 ---
 
@@ -32,7 +32,7 @@ description: "最短路三件套的选型表与模板：堆优化 Dijkstra O(m l
 | 有负权边 | SPFA（Bellman–Ford 队列优化） | 平均 $O(km)$，最坏 $O(nm)$ | Dijkstra 的贪心在负权下不成立 |
 | 判负环 | SPFA + 计数法 | 同上 | 松弛次数 $\ge n$ 即有负环 |
 | 多源最短路 / $n \le 500$ | Floyd | $O(n^3)$ | 三重循环写完收工，还能顺带传闭包 |
-| 无权图 | BFS（见 [AT 11](../AT_11_graph_bfs_dfs/)） | $O(n+m)$ | 权全是 1，别杀鸡用牛刀 |
+| 无权图 | BFS（见 [AT 11](../at_11_graph_bfs_dfs/)） | $O(n+m)$ | 权全是 1，别杀鸡用牛刀 |
 
 一个高频误区：**负权 ≠ 必须弃用 Dijkstra**。DSA 11 §10.2 讲清了根源——Dijkstra 依赖"已确定顶点的距离不会再被更新"，负边会破坏这个单调性。
 
@@ -324,10 +324,10 @@ int main() {
 
 ## 6. 与其他篇的联系
 
-- 存图与遍历来自 [AT 11](../AT_11_graph_bfs_dfs/)；堆优化 Dijkstra 的 `priority_queue` 用法（比较器、懒惰删除的思想）详见 [AT 09（堆）](../AT_09_heap/)；
-- Dijkstra、Prim、BFS 在 [DSA 11 §8](../../DSA/DSA_11/) 是同一个 PFS 框架换不同优先级函数——这个视角在 [AT 13（最小生成树）](../AT_13_mst/)会变成"两行代码之差"的对照表；
-- 判负环的 SPFA、差分约束等进阶题从这里出发；网格图上的"多源 BFS"（LC 994）在 [AT 11](../AT_11_graph_bfs_dfs/)，是 $w=1$ 特例下的"多源最短路"。
+- 存图与遍历来自 [AT 11](../at_11_graph_bfs_dfs/)；堆优化 Dijkstra 的 `priority_queue` 用法（比较器、懒惰删除的思想）详见 [AT 09（堆）](../at_09_heap/)；
+- Dijkstra、Prim、BFS 在 [DSA 11 §8](../../dsa/dsa_11/) 是同一个 PFS 框架换不同优先级函数——这个视角在 [AT 13（最小生成树）](../at_13_mst/)会变成"两行代码之差"的对照表；
+- 判负环的 SPFA、差分约束等进阶题从这里出发；网格图上的"多源 BFS"（LC 994）在 [AT 11](../at_11_graph_bfs_dfs/)，是 $w=1$ 特例下的"多源最短路"。
 
 ---
 
-*下一篇：[AT 13：最小生成树](../AT_13_mst/)——Kruskal、Prim 与 PFS 统一视角。*
+*下一篇：[AT 13：最小生成树](../at_13_mst/)——Kruskal、Prim 与 PFS 统一视角。*

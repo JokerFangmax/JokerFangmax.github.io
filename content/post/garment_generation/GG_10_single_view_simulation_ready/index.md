@@ -16,7 +16,7 @@ description: "从一张照片到能直接进仿真器的资产：Dress-1-to-3（
 
 # GG 10：单图到仿真就绪
 
-> 📖 服装生成系列第十篇（前篇：[GG 09：版型生成的表示革新](../GG_09_representation_shifts/)）。GG 05–09 走完了**版型生成**链路：DSL → 观测恢复 → 自回归/扩散/潜空间/换表示——那一路的输入是文本或合成图，输出是"设计图"。本篇换问题：给定**一张真实照片**（或一段单目视频），恢复**能直接进物理仿真器**的资产——分离的人体、多件服装、每件带缝纫版型**和物理参数**。两篇论文代表两条互补路线：Dress-1-to-3（UCLA+Utah，TOG 2025）走**优化式**：显式版型 + 扩散伪 GT + 可微物理联合优化；DMap（EPFL Fua 组 + MBZUAI，SIGGRAPH 2025 会议版 + TPAMI 2026 期刊版）走**学习式**：pattern coordinates + 扩散先验补全 + 拟合精修。两篇全部对照 arXiv HTML 全文、Crossref DOI 记录与官方仓库核实（含 12 条勘误，见 §8.2）。
+> 📖 服装生成系列第十篇（前篇：[GG 09：版型生成的表示革新](../gg_09_representation_shifts/)）。GG 05–09 走完了**版型生成**链路：DSL → 观测恢复 → 自回归/扩散/潜空间/换表示——那一路的输入是文本或合成图，输出是"设计图"。本篇换问题：给定**一张真实照片**（或一段单目视频），恢复**能直接进物理仿真器**的资产——分离的人体、多件服装、每件带缝纫版型**和物理参数**。两篇论文代表两条互补路线：Dress-1-to-3（UCLA+Utah，TOG 2025）走**优化式**：显式版型 + 扩散伪 GT + 可微物理联合优化；DMap（EPFL Fua 组 + MBZUAI，SIGGRAPH 2025 会议版 + TPAMI 2026 期刊版）走**学习式**：pattern coordinates + 扩散先验补全 + 拟合精修。两篇全部对照 arXiv HTML 全文、Crossref DOI 记录与官方仓库核实（含 12 条勘误，见 §8.2）。
 
 ---
 
@@ -112,9 +112,9 @@ DMap 的"版型"不显式存在——它活在**UV 参数空间** $\Omega = [-1,
 
 **可微 CIPC 的数学**。前向是 Codimensional IPC（GG 01）：解 $\nabla E(x) = 0$ 的隐式平衡。把隐式方程当作可微层，对参数 $\varsigma \in \{P, K, \kappa_s, \kappa_b\}$ 求梯度用 **adjoint 方法**：
 
-$$G(x^\*, \varsigma) = \nabla E(x^\*; \varsigma) = 0, \qquad \frac{d\mathcal{L}}{d\varsigma} = \frac{\partial \mathcal{L}}{\partial \varsigma} - \lambda^\top \frac{\partial G}{\partial \varsigma}, \qquad \left(\frac{\partial G}{\partial x^\*}\right)^\top \lambda = \left(\frac{\partial \mathcal{L}}{\partial x^\*}\right)^\top$$
+$$G(x^{*}, \varsigma) = \nabla E(x^{*}; \varsigma) = 0, \qquad \frac{d\mathcal{L}}{d\varsigma} = \frac{\partial \mathcal{L}}{\partial \varsigma} - \lambda^\top \frac{\partial G}{\partial \varsigma}, \qquad \left(\frac{\partial G}{\partial x^{*}}\right)^\top \lambda = \left(\frac{\partial \mathcal{L}}{\partial x^{*}}\right)^\top$$
 
-即：**不需要显式解出 $x^\*(\varsigma)$ 的导数**——解一个以能量 Hessian 为系数矩阵的线性系统得伴随向量 $\lambda$，再把 $\partial G/\partial \varsigma$ 用自动微分算掉。实现上是 **NVIDIA Warp 自动微分 + adjoint 结合**，作者强调这与本构模型无关（对比 Huang et al. 2024 的解析伴随 IPC 需逐本构手推）——换本构不用重推梯度。GG 09 实验 2(b) 验证过同构机制：隐函数定理给出 $dx^\*/d\theta = -(\partial s/\partial\theta)/(\partial s/\partial x)$，数值与有限差分差 1e-13。
+即：**不需要显式解出 $x^{*}(\varsigma)$ 的导数**——解一个以能量 Hessian 为系数矩阵的线性系统得伴随向量 $\lambda$，再把 $\partial G/\partial \varsigma$ 用自动微分算掉。实现上是 **NVIDIA Warp 自动微分 + adjoint 结合**，作者强调这与本构模型无关（对比 Huang et al. 2024 的解析伴随 IPC 需逐本构手推）——换本构不用重推梯度。GG 09 实验 2(b) 验证过同构机制：隐函数定理给出 $dx^{*}/d\theta = -(\partial s/\partial\theta)/(\partial s/\partial x)$，数值与有限差分差 1e-13。
 
 两个工程细节值得记：**静置优化每步直接模拟 1 秒**到近静态平衡（吃 CIPC 的鲁棒性，不靠小步阻尼）；**优化过程不加摩擦**——摩擦力路径相关，会破坏梯度（历史依赖 = 不可微的滞后）。
 
@@ -348,4 +348,4 @@ Work 3 的方案是**视频先验蒸馏 → 缝纫版型生成**（SewingLDM bas
 
 ---
 
-*下一篇：[GG 11：无版型对照——3DGS 与 SDS 路线能走多远](../GG_11_pattern_free_garmentdreamer/)。GarmentDreamer 不经过版型直接生成可穿服装；三个数值实验把"版型到底买了什么"量出来：可展性（版型↔3D 的桥只在 K=0 免费）、rest shape 缺失的仿真代价、SDS 的 guidance 代价与查询预算。*
+*下一篇：[GG 11：无版型对照——3DGS 与 SDS 路线能走多远](../gg_11_pattern_free_garmentdreamer/)。GarmentDreamer 不经过版型直接生成可穿服装；三个数值实验把"版型到底买了什么"量出来：可展性（版型↔3D 的桥只在 K=0 免费）、rest shape 缺失的仿真代价、SDS 的 guidance 代价与查询预算。*

@@ -41,9 +41,9 @@ Causal-rCM 的回答分三层：
 
 ## 2. 最小背景
 
-- **扩散与流匹配**：加噪、速度参数化、PF-ODE 的记号见 [VG 01：扩散基础](../video_generation/VG_01_diffusion_basics/)。本篇一律用整流流（rectified flow, RF）调度 $x_t = (1-t)x_0 + t\epsilon$，速度目标 $v = \epsilon - x_0$。
+- **扩散与流匹配**：加噪、速度参数化、PF-ODE 的记号见 [VG 01：扩散基础](../video_generation/vg_01_diffusion_basics/)。本篇一律用整流流（rectified flow, RF）调度 $x_t = (1-t)x_0 + t\epsilon$，速度目标 $v = \epsilon - x_0$。
 - **一致性模型（consistency model, CM）**：学一个映射 $f_\theta(x_t, t) \mapsto x_0$，把教师 ODE 轨迹上任意点直接送回起点；边界条件 $f_\theta(x, 0) \equiv x$ 由参数化 $f_\theta(x,t) = x - t F_\theta(x,t)$ 自动满足。
-- **分布匹配蒸馏（distribution matching distillation, DMD）**：少步学生与教师分布在加噪边缘分布上做 reverse-KL 匹配，由学生分数与教师分数之差驱动更新；少步蒸馏的整体动机见 [VG 06](../video_generation/VG_06_videoscene/)。
+- **分布匹配蒸馏（distribution matching distillation, DMD）**：少步学生与教师分布在加噪边缘分布上做 reverse-KL 匹配，由学生分数与教师分数之差驱动更新；少步蒸馏的整体动机见 [VG 06](../video_generation/vg_06_videoscene/)。
 - **三种因果训练范式**：TF（干净历史条件）、DF（逐 chunk 独立噪声等级）、SF（自回归 rollout 自生成历史）——系列 [04](../forcing_04/)/[07](../forcing_07/) 已分别展开；本篇关心的是「蒸馏目标 × 因果范式」的联合选择。
 
 ## 3. 方法总览：三阶段 recipe
@@ -300,7 +300,7 @@ $$
 - **[13: Causal Forcing](../forcing_13/)** 的单射性分析解释了为什么 TF 阶段用因果教师（TF 让教师看见干净历史，匹配 TF-CM 蒸馏时的上下文分布）；论文也提到 APT2 用 TF-dCM 初始化 SF-GAN 的做法后来获得 frame-level injectivity 的理论支持。
 - **[07: Self Forcing](../forcing_07/)**：SF-DMD 阶段基本沿用其 rollout + KV cache + DMD 执行方式（含梯度截断），本篇的新增是把它放进了「forward 初始化 → reverse 细化」的解释框架。
 - **[04: Diffusion Forcing](../forcing_04/)**：DF 初始化在 chunk 级分数高但纹理过平滑——为「DF 暴露于合成噪声 ≠ rollout 误差分布」的论点提供了新证据。
-- **蒸馏基础**（[VG 06](../video_generation/VG_06_videoscene/)）：dCM→sCM→DMD 的谱系与少步蒸馏动机。
+- **蒸馏基础**（[VG 06](../video_generation/vg_06_videoscene/)）：dCM→sCM→DMD 的谱系与少步蒸馏动机。
 - 论文 Table 6 给出更远的路线图：CM 路线（dCM → sCM → DMD/GAN）与 CTM 路线（MeanFlow-FD → MeanFlow-JVP → SF-DMD），双向/因果各一支——现有方法（APT、rCM、APT2、CF++、AnyFlow、Transition Matching）都是两条终极 pipeline 的子集。
 
 ## 8. 局限与个人评价

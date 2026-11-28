@@ -97,7 +97,7 @@ $$\underbrace{k}_{\text{第 1 次}} + \underbrace{k+1}_{\text{第 2 次}} + \cdo
 
 $$\underbrace{\text{第 1 轮}}_{O(N)} \to \underbrace{\text{第 2 轮}}_{O(N)} \to \cdots \to O(\log k) \text{ 轮} \implies O(N \log k)$$
 
-这也是 [148. 排序链表](../LeetCode_148/) 的归并思想从"一条链表的两半"推广到"k 条链表"的形态。
+这也是 [148. 排序链表](../leetcode_148/) 的归并思想从"一条链表的两半"推广到"k 条链表"的形态。
 
 | 解法 | 时间 | 空间 | 备注 |
 |------|------|------|------|

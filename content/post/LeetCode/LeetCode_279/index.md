@@ -171,7 +171,7 @@ for (int j = 1; j <= n; j++)
 
 **同类题目：**
 
-- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：同一模型的「面值任意版」，见本系列 [LeetCode 322 题解](../LeetCode_322/)
+- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：同一模型的「面值任意版」，见本系列 [LeetCode 322 题解](../leetcode_322/)
 - [LeetCode 518. 零钱兑换 II](https://leetcode.cn/problems/coin-change-ii/)：从「最少件数」变「方案数」，循环顺序开始讲究
 - [LeetCode 367. 有效的完全平方数](https://leetcode.cn/problems/valid-perfect-square/)：平方数判定的基本功
 - [LeetCode 633. 平方数之和](https://leetcode.cn/problems/sum-of-square-numbers/)：两平方和判定的双指针实现（即本文 2.4 的第二步）

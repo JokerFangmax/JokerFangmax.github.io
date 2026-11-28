@@ -16,6 +16,12 @@ description: "DSA CHAP7"
 
 ---
 
+{{< concept_flow title="区间查询 [4, 8]：在排好序的数据中找边界" >}}
+有序数据 | [1, 3, 4, 6, 8, 10]。
+找到左边界 | 二分定位第一个不小于 4 的元素。
+扫描并停止 | 输出 4、6、8，遇到 10 停止；查询代价为 O(log n + k)，k 是结果数。
+{{< /concept_flow >}}
+
 ## 1. 为什么 BST 会自然走向“搜索树应用”
 
 前一章的二叉搜索树解决的是：
@@ -52,7 +58,7 @@ description: "DSA CHAP7"
 
 ## 2. 一维区间查询（1D Range Query）
 
-## 2.1 问题定义
+### 2.1 问题定义
 
 课件第 2 页给出 1D range query 的基本形式：fileciteturn9file0
 
@@ -85,7 +91,7 @@ I = [x_1, x_2]
 
 ---
 
-## 2.2 暴力解法
+### 2.2 暴力解法
 
 课件第 3 页给出最直接的思路：fileciteturn9file0
 
@@ -113,7 +119,7 @@ O(n)
 
 ## 3. 一维区间查询的改进：排序 + 二分搜索
 
-## 3.1 预处理思路
+### 3.1 预处理思路
 
 课件第 4 页提出：fileciteturn9file0
 
@@ -142,7 +148,7 @@ O(\log n)
 
 ---
 
-## 3.2 为什么从右端点开始反向枚举
+### 3.2 为什么从右端点开始反向枚举
 
 课件给出的 reporting 思路是：fileciteturn9file0
 
@@ -166,7 +172,7 @@ O(\log n + r)
 
 ---
 
-## 3.3 Counting 为什么只需 `O(log n)`
+### 3.3 Counting 为什么只需 `O(log n)`
 
 课件第 5 页进一步指出：fileciteturn9file0
 
@@ -191,7 +197,7 @@ O(\log n)
 
 ---
 
-## 3.4 输出敏感（Output-Sensitive）
+### 3.4 输出敏感（Output-Sensitive）
 
 课件第 5 页把这个结论总结成：
 
@@ -213,7 +219,7 @@ O(\log n)
 
 ## 4. 从 1D 到 2D：为什么普通二分查找失效
 
-## 4.1 平面区间查询（Planar Range Query）
+### 4.1 平面区间查询（Planar Range Query）
 
 课件第 7 页把问题推广到二维：fileciteturn9file0
 
@@ -226,7 +232,7 @@ P = \{p_1, p_2, \dots, p_n\}
 查询一个轴对齐矩形区域：
 
 \[
-R = [x_1, x_2] 	imes [y_1, y_2]
+R = [x_1, x_2] \times [y_1, y_2]
 \]
 
 仍有两类任务：
@@ -236,7 +242,7 @@ R = [x_1, x_2] 	imes [y_1, y_2]
 
 ---
 
-## 4.2 为什么 1D 的有序向量方法不够了
+### 4.2 为什么 1D 的有序向量方法不够了
 
 在 1D 中，所有点只按 x 坐标排一次序即可。  
 但在 2D 中，一个点同时有：
@@ -258,21 +264,21 @@ R = [x_1, x_2] 	imes [y_1, y_2]
 
 ---
 
-## 4.3 Inclusion-Exclusion 的预处理思路
+### 4.3 Inclusion-Exclusion 的预处理思路
 
 课件第 8～10 页给出一种二维 counting 思路：fileciteturn9file0
 
 对每个点 `(x, y)` 预处理：
 
 \[
-n(x,y) = |([0,x] 	imes [0,y]) \cap P|
+n(x,y) = |([0,x] \times [0,y]) \cap P|
 \]
 
 也就是“被 `(x,y)` 支配（dominated）”的点数。  
 这样对任意矩形：
 
 \[
-R = [x_1, x_2] 	imes [y_1, y_2]
+R = [x_1, x_2] \times [y_1, y_2]
 \]
 
 可由容斥公式得到：
@@ -287,7 +293,7 @@ n(x_2,y_2) - n(x_1,y_2) - n(x_2,y_1) + n(x_1,y_1)
 
 ---
 
-## 4.4 为什么这个方法不够好
+### 4.4 为什么这个方法不够好
 
 课件第 11 页指出，它虽然能把每次查询做到 `O(log n)` 级别，但预处理与存储要达到：
 
@@ -310,7 +316,7 @@ n(x_2,y_2) - n(x_1,y_2) - n(x_2,y_1) + n(x_1,y_1)
 
 ## 5. kd-tree：把空间递归切开
 
-## 5.1 1D 情况：Complete BST 视角
+### 5.1 1D 情况：Complete BST 视角
 
 课件第 13～17 页先重新审视 1D range search，把它写成一棵平衡 BST 的形式。fileciteturn9file0
 
@@ -331,7 +337,7 @@ n(x_2,y_2) - n(x_1,y_2) - n(x_2,y_1) + n(x_1,y_1)
 
 ---
 
-## 5.2 2D kd-tree 的核心思想
+### 5.2 2D kd-tree 的核心思想
 
 课件第 19 页给出二维 kd-tree 的出发点：fileciteturn9file0
 
@@ -348,7 +354,7 @@ n(x_2,y_2) - n(x_1,y_2) - n(x_2,y_1) + n(x_1,y_1)
 
 ---
 
-## 5.3 为什么要尽量按中位数切
+### 5.3 为什么要尽量按中位数切
 
 课件第 20 页指出，为了让结构有效：
 
@@ -363,7 +369,7 @@ n(x_2,y_2) - n(x_1,y_2) - n(x_2,y_1) + n(x_1,y_1)
 
 ---
 
-## 5.4 kd-tree 的构建
+### 5.4 kd-tree 的构建
 
 课件第 24 页给出递归伪代码：fileciteturn9file0
 
@@ -387,7 +393,7 @@ buildKdTree(P, d):
 
 ---
 
-## 5.5 Canonical Subsets
+### 5.5 Canonical Subsets
 
 课件第 27 页指出：fileciteturn9file0
 
@@ -409,7 +415,7 @@ buildKdTree(P, d):
 
 ## 6. kd-tree 查询：Accepted / Rejected / Recursion
 
-## 6.1 查询框架
+### 6.1 查询框架
 
 课件第 30 页给出二维 kd-tree 查询伪代码：fileciteturn9file0
 
@@ -440,7 +446,7 @@ kdSearch(v, R):
 
 ---
 
-## 6.2 为什么这叫“热刀切巧克力”
+### 6.2 为什么这叫“热刀切巧克力”
 
 因为 kd-tree 把空间切成很多矩形块，像一层层切开的巧克力蛋糕；  
 而查询矩形就像两把“热刀”从上往下切过去：
@@ -454,11 +460,11 @@ kdSearch(v, R):
 
 ---
 
-## 6.3 kd-tree 的复杂度
+### 6.3 kd-tree 的复杂度
 
 课件第 35～38 页给出分析：fileciteturn9file0
 
-### 6.3.1 预处理
+#### 6.3.1 预处理
 
 若每层都在点集中找中位数并切分，则总预处理满足：
 
@@ -466,7 +472,7 @@ kdSearch(v, R):
 T(n) = 2T(n/2) + O(n) = O(n \log n)
 \]
 
-### 6.3.2 存储
+#### 6.3.2 存储
 
 树高是 `O(log n)`，总节点数是 `O(n)`，因此存储是：
 
@@ -474,7 +480,7 @@ T(n) = 2T(n/2) + O(n) = O(n \log n)
 O(n)
 \]
 
-### 6.3.3 查询
+#### 6.3.3 查询
 
 查询时间可写成：
 
@@ -493,7 +499,7 @@ O(\sqrt{n} + r)
 
 ---
 
-## 6.4 kd-tree 的高维推广
+### 6.4 kd-tree 的高维推广
 
 课件第 38 页指出：
 
@@ -507,14 +513,14 @@ O(\sqrt{n} + r)
 
 ## 7. Multi-Level Search Tree：把二维查询拆成两个一维查询
 
-## 7.1 基本想法
+### 7.1 基本想法
 
 课件第 40 页给出一个极自然的思路：fileciteturn9file0
 
 二维矩形查询：
 
 \[
-[x_1, x_2] 	imes [y_1, y_2]
+[x_1, x_2] \times [y_1, y_2]
 \]
 
 似乎可以拆成：
@@ -528,7 +534,7 @@ O(\sqrt{n} + r)
 
 ---
 
-## 7.2 为什么简单串联会失败
+### 7.2 为什么简单串联会失败
 
 课件第 41 页给出 worst case：fileciteturn9file0
 
@@ -544,7 +550,7 @@ O(\sqrt{n} + r)
 
 ---
 
-## 7.3 Tree of Trees
+### 7.3 Tree of Trees
 
 课件第 42 页提出 multi-level search tree 的核心结构：fileciteturn9file0
 
@@ -560,7 +566,7 @@ O(\sqrt{n} + r)
 
 ---
 
-## 7.4 查询逻辑
+### 7.4 查询逻辑
 
 课件第 45 页给出二维查询算法：fileciteturn9file0
 
@@ -577,11 +583,11 @@ O(\sqrt{n} + r)
 
 ---
 
-## 7.5 复杂度
+### 7.5 复杂度
 
 课件第 46～48 页给出二维 MLST 的复杂度：fileciteturn9file0
 
-### 7.5.1 空间
+#### 7.5.1 空间
 
 因为每个输入点会出现在多个 y-tree 中，二维 2-level search tree 的空间是：
 
@@ -589,7 +595,7 @@ O(\sqrt{n} + r)
 O(n \log n)
 \]
 
-### 7.5.2 预处理
+#### 7.5.2 预处理
 
 构建时间同样是：
 
@@ -597,7 +603,7 @@ O(n \log n)
 O(n \log n)
 \]
 
-### 7.5.3 查询
+#### 7.5.3 查询
 
 - x-range query 找到 `O(log n)` 个 canonical subsets
 - 每个 canonical subset 做一次 y-range query，需要 `O(log n)` 时间
@@ -613,7 +619,7 @@ O(\log^2 n + r)
 
 ## 8. Range Tree：用 Fractional Cascading 再降一个 `log`
 
-## 8.1 一个关键观察：y-search 都在查“同一个 y 区间”
+### 8.1 一个关键观察：y-search 都在查“同一个 y 区间”
 
 课件第 50～53 页指出，二维 MLST 还可以继续优化。fileciteturn9file0
 
@@ -630,7 +636,7 @@ O(\log^2 n + r)
 
 ---
 
-## 8.2 从 BBST of BBST 到 BBST of Lists
+### 8.2 从 BBST of BBST 到 BBST of Lists
 
 课件第 50 页指出：
 
@@ -649,7 +655,7 @@ O(\log^2 n + r)
 
 ---
 
-## 8.3 Fractional Cascading 的思想
+### 8.3 Fractional Cascading 的思想
 
 课件第 52～54 页说明：fileciteturn9file0
 
@@ -671,7 +677,7 @@ O(\log^2 n + r)
 
 ---
 
-## 8.4 Range Tree 的复杂度
+### 8.4 Range Tree 的复杂度
 
 课件第 56 页给出结论：fileciteturn9file0
 
@@ -691,7 +697,7 @@ O(\log n + r)
 
 ---
 
-## 8.5 更高维情况
+### 8.5 更高维情况
 
 课件第 57 页指出：
 
@@ -712,7 +718,7 @@ O(\log^{d-1} n + r)
 
 ## 9. Interval Tree：解决 stabbing query
 
-## 9.1 问题定义
+### 9.1 问题定义
 
 课件第 59 页引入另一个经典问题：fileciteturn9file0
 
@@ -734,7 +740,7 @@ I = \{[l_i, r_i]\}
 
 ---
 
-## 9.2 Interval Tree 的划分思想
+### 9.2 Interval Tree 的划分思想
 
 课件第 60～63 页给出 interval tree 的构建思路：fileciteturn9file0
 
@@ -750,7 +756,7 @@ I = \{[l_i, r_i]\}
 
 ---
 
-## 9.3 Associative Lists
+### 9.3 Associative Lists
 
 课件第 63 页指出，对每个节点 `v`，要把 `S_mid(v)` 再排成两张表：fileciteturn9file0
 
@@ -768,7 +774,7 @@ I = \{[l_i, r_i]\}
 
 ---
 
-## 9.4 查询算法
+### 9.4 查询算法
 
 课件第 66 页给出伪代码：fileciteturn9file0
 
@@ -793,7 +799,7 @@ queryIntervalTree(v, qx):
 
 ---
 
-## 9.5 复杂度
+### 9.5 复杂度
 
 课件第 67 页总结：fileciteturn9file0
 
@@ -812,7 +818,7 @@ O(r + \log n)
 
 ## 10. Segment Tree：基于离散化与规范覆盖
 
-## 10.1 从 elementary intervals 出发
+### 10.1 从 elementary intervals 出发
 
 课件第 69～70 页首先把所有区间端点排序：
 
@@ -829,7 +835,7 @@ p_1 < p_2 < \cdots < p_m
 
 ---
 
-## 10.2 为什么不能直接给每个 elementary interval 存答案
+### 10.2 为什么不能直接给每个 elementary interval 存答案
 
 课件第 70～74 页分析了这种朴素方案：fileciteturn9file0
 
@@ -851,7 +857,7 @@ p_1 < p_2 < \cdots < p_m
 
 ---
 
-## 10.3 Canonical Subsets with Greedy Merging
+### 10.3 Canonical Subsets with Greedy Merging
 
 课件第 75～78 页给出关键优化：fileciteturn9file0
 
@@ -870,7 +876,7 @@ R(v) \subseteq s
 
 ---
 
-## 10.4 `InsertSegment(v, s)` 的逻辑
+### 10.4 `InsertSegment(v, s)` 的逻辑
 
 课件第 78 页给出伪代码：fileciteturn9file0
 
@@ -891,7 +897,7 @@ InsertSegment(v, s):
 
 ---
 
-## 10.5 为什么总空间是 `O(n log n)`
+### 10.5 为什么总空间是 `O(n log n)`
 
 每个区间最多被分解到 `O(log n)` 个规范节点上；  
 共有 `n` 个区间，因此总存储空间是：
@@ -904,7 +910,7 @@ O(n \log n)
 
 ---
 
-## 10.6 Segment Tree 的查询
+### 10.6 Segment Tree 的查询
 
 课件第 79～80 页给出查询算法：fileciteturn9file0
 
@@ -926,7 +932,7 @@ Query(v, qx):
 
 ---
 
-## 10.7 查询复杂度
+### 10.7 查询复杂度
 
 课件第 80～81 页总结：fileciteturn9file0
 

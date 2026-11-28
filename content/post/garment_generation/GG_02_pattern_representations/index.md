@@ -14,7 +14,7 @@ description: "panel/edge/stitch 解剖、Korosteleva JSON 数据格式、边的 
 
 # GG 02：缝纫版型表示法专题
 
-> 📖 服装生成系列背景篇之二（前篇：[GG 01：SMPL 与布料仿真基础](../GG_01_smpl_cloth_basics/)）。本篇是**全系列的地基**：后面 10 篇里出现的每一种方法，首先都是一个"版型表示法 + 学习/生成算法"的组合——表示法决定了能表达什么、怎么学习、怎么生成。
+> 📖 服装生成系列背景篇之二（前篇：[GG 01：SMPL 与布料仿真基础](../gg_01_smpl_cloth_basics/)）。本篇是**全系列的地基**：后面 10 篇里出现的每一种方法，首先都是一个"版型表示法 + 学习/生成算法"的组合——表示法决定了能表达什么、怎么学习、怎么生成。
 > 本文所有论文细节均已对照原文与官方代码核实（含三处与坊间流传不符的勘误，见 §9）。
 
 ---
@@ -216,7 +216,7 @@ GarmentCode（SIGGRAPH Asia 2023，Korosteleva & Sorkine-Hornung，ETH）把版�
 - **Panel / Component(BaseComponent)**：Panel 是闭环边序列 + 6D 放置；Component 持有 `subs` 子组件列表——**递归组合**，任意层级（裙 + 上衣 → 连衣裙；compound 裙组件仅 50 行代码）；
 - **Interface**：组件的可连接边的集合，可含**多个 panel 的多条边**（突破 2021 格式的 1-1 限制）；`Interface(panel, edges, ruffle=1., right_wrong=False)`——ruffle 是褶皱系数（缝合边长比），right_wrong 控制正反面。
 
-**made-to-measure**：版型参数分 body 组（26 项测量：围度 6 + 宽度 5 + 纵向 8 + 点间距 2 + 距离 2 + 角度 3）与 style 组（含取值范围，供采样）；派生量用公式定义（如 `waist_level = height − head_l − waist_line`）。**参数重映射**保证换身体后版型仍有效（style 参数归一化后经线性插值映到由身体测量决定的合法区间——参数空间即合法空间，[GG 05](../GG_05_garmentcode_data/) §3.2 详述）——这就是 GarmentCodeData 能量产 11.5 万件**跨 5,000 体型**数据的机制（每件都合身）。
+**made-to-measure**：版型参数分 body 组（26 项测量：围度 6 + 宽度 5 + 纵向 8 + 点间距 2 + 距离 2 + 角度 3）与 style 组（含取值范围，供采样）；派生量用公式定义（如 `waist_level = height − head_l − waist_line`）。**参数重映射**保证换身体后版型仍有效（style 参数归一化后经线性插值映到由身体测量决定的合法区间——参数空间即合法空间，[GG 05](../gg_05_garmentcode_data/) §3.2 详述）——这就是 GarmentCodeData 能量产 11.5 万件**跨 5,000 体型**数据的机制（每件都合身）。
 
 **DSL 的本质**：表示的不是某一个版型，而是**版型的生成规则族**——泛化性来自参数化（新身体测量 → 新版型），而不是来自学习。代价：表达空间被组件库圈定（论文自列局限：panel 内部开洞、口袋/荷叶边等缝在面料上的部件不支持）。
 
@@ -344,4 +344,4 @@ $\Omega = [-1,1]^2$ 是 2D 版型空间，$s$ 是到 panel 边界的符号距离
 
 ---
 
-*下一篇：[GG 03：人体上的布料——从子网格到隐式场](../GG_03_body_conditioned_garments/)（TailorNet 的 pose×shape×style 分解 + SMPLicit 的 UDF 隐式场与拓扑自由）*
+*下一篇：[GG 03：人体上的布料——从子网格到隐式场](../gg_03_body_conditioned_garments/)（TailorNet 的 pose×shape×style 分解 + SMPLicit 的 UDF 隐式场与拓扑自由）*

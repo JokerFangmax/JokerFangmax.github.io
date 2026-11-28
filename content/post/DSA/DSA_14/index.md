@@ -22,6 +22,12 @@ description: "DSA CHAP14"
 
 ---
 
+{{< concept_flow title="快速排序的一次划分（概念示意）" >}}
+输入与轴点 | 对 [4, 1, 3, 2] 选取轴点 3。
+按大小分组 | 小于 3 的为 [1, 2]，轴点为 [3]，大于 3 的为 [4]。
+递归子问题 | 只对子组继续排序；原地划分的交换顺序可能不同。
+{{< /concept_flow >}}
+
 ## 1. 这一章在排序体系中的位置
 
 到这一章时，前面课程里其实已经零散接触过不少排序思想：
@@ -60,7 +66,7 @@ description: "DSA CHAP14"
 
 ## 2. QuickSort 的分而治之思想
 
-## 2.1 轴点（pivot）是什么
+### 2.1 轴点（pivot）是什么
 
 课件第 2 页先从轴点的概念讲起：fileciteturn16file0
 
@@ -103,7 +109,7 @@ sorted(S) = sorted(S_L) + sorted(S_R)
 
 ---
 
-## 2.2 QuickSort 的递归框架
+### 2.2 QuickSort 的递归框架
 
 课件第 3 页给出标准递归框架：fileciteturn16file0
 
@@ -130,7 +136,7 @@ template <typename T> void Vector<T>::quickSort( Rank lo, Rank hi ) {
 
 ---
 
-## 2.3 轴点“未必原本就存在”
+### 2.3 轴点“未必原本就存在”
 
 课件第 4 页特别提醒了一个非常容易误解的点：fileciteturn16file0
 
@@ -159,7 +165,7 @@ template <typename T> void Vector<T>::quickSort( Rank lo, Rank hi ) {
 
 从课件 14-A2 开始，进入最重要的 `partition()` 设计。fileciteturn16file0
 
-## 3.1 LUG 的三段视角
+### 3.1 LUG 的三段视角
 
 课件第 6 页给出一个非常清晰的分区视角：fileciteturn16file0
 
@@ -193,7 +199,7 @@ template <typename T> void Vector<T>::quickSort( Rank lo, Rank hi ) {
 
 ---
 
-## 3.2 LUG 代码
+### 3.2 LUG 代码
 
 课件第 7 页给出 LUG 版实现：fileciteturn16file0
 
@@ -213,7 +219,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 ---
 
-## 3.3 这段代码的逻辑怎么理解
+### 3.3 这段代码的逻辑怎么理解
 
 可以把整个过程想成“挖坑填坑”：
 
@@ -248,7 +254,7 @@ L \le pivot \le G
 
 ---
 
-## 3.4 LUG 版的复杂度与缺点
+### 3.4 LUG 版的复杂度与缺点
 
 课件第 9 页总结了 LUG 版的三个性质：fileciteturn16file0
 
@@ -275,7 +281,7 @@ L \le pivot \le G
 
 课件 14-A3 到 14-A5 专门分析了快速排序的性能。fileciteturn16file0
 
-## 4.1 最好、最坏与平均情况
+### 4.1 最好、最坏与平均情况
 
 课件第 13 页给出经典结论：fileciteturn16file0
 
@@ -302,7 +308,7 @@ T(n)=T(n-1)+T(0)+O(n)=O(n^2)
 
 ---
 
-## 4.2 为什么要随机化选轴点
+### 4.2 为什么要随机化选轴点
 
 LUG 代码一开始做了：
 
@@ -324,7 +330,7 @@ swap( _elem[ lo ], _elem[ lo + rand() % ( hi - lo ) ] );
 
 ---
 
-## 4.3 递归深度与空间复杂度
+### 4.3 递归深度与空间复杂度
 
 课件第 11、15、16 页把空间复杂度与递归深度直接联系起来：fileciteturn16file0
 
@@ -346,7 +352,7 @@ swap( _elem[ lo ], _elem[ lo + rand() % ( hi - lo ) ] );
 
 ---
 
-## 4.4 非递归 + 贪心：如何把辅助栈空间压到 `O(log n)`
+### 4.4 非递归 + 贪心：如何把辅助栈空间压到 `O(log n)`
 
 课件第 12 页给出一个非常实用的技巧：fileciteturn16file0
 
@@ -380,7 +386,7 @@ else {
 
 课件 14-A5 做了两个分析：递推分析与后向分析。fileciteturn16file0
 
-## 5.1 递推分析
+### 5.1 递推分析
 
 课件第 18～19 页令 `T(n)` 为期望比较次数，推出：fileciteturn16file0
 
@@ -398,7 +404,7 @@ T(n)\approx 2n\ln n = (2\ln 2)\, n \log_2 n \approx 1.386 \, n \log_2 n
 
 ---
 
-## 5.2 后向分析（Backward Analysis）
+### 5.2 后向分析（Backward Analysis）
 
 课件第 20～21 页给出了另一种更优雅的解释：fileciteturn16file0
 
@@ -429,7 +435,7 @@ T(n)\approx 2n\ln n
 
 ---
 
-## 5.3 为什么 QuickSort 实际上常比 MergeSort 更快
+### 5.3 为什么 QuickSort 实际上常比 MergeSort 更快
 
 课件第 22 页给出了一个非常有意思的对比表：fileciteturn16file0
 
@@ -462,7 +468,7 @@ T(n)\approx 2n\ln n
 
 课件 14-A6 专门讨论重复元素问题。fileciteturn16file0
 
-## 6.1 重复元素为什么会害惨 QuickSort
+### 6.1 重复元素为什么会害惨 QuickSort
 
 课件第 24 页指出：fileciteturn16file0
 
@@ -481,7 +487,7 @@ T(n)\approx 2n\ln n
 
 ---
 
-## 6.2 LUG'、DUP' 与 DUP
+### 6.2 LUG'、DUP' 与 DUP
 
 课件第 25～27 页依次给出三个版本：fileciteturn16file0
 
@@ -523,7 +529,7 @@ T(n)\approx 2n\ln n
 
 课件 14-A7 给出另一类 partition：LGU 版。fileciteturn16file0
 
-## 7.1 核心不变性
+### 7.1 核心不变性
 
 课件第 30～31 页用区间表示其不变性，大意是：fileciteturn16file0
 
@@ -541,7 +547,7 @@ T(n)\approx 2n\ln n
 
 ---
 
-## 7.2 代码实现
+### 7.2 代码实现
 
 课件第 32 页给出：fileciteturn16file0
 
@@ -565,7 +571,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 ---
 
-## 7.3 LGU 的优缺点
+### 7.3 LGU 的优缺点
 
 ### 优点
 
@@ -596,7 +602,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 课件 14-B1 开始进入 Selection。fileciteturn16file0
 
-## 8.1 k-selection 的定义
+### 8.1 k-selection 的定义
 
 课件第 35 页定义：fileciteturn16file0
 
@@ -618,7 +624,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 ---
 
-## 8.2 为什么不能总是“先排序再取”
+### 8.2 为什么不能总是“先排序再取”
 
 最直接方法当然是：
 
@@ -643,7 +649,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 课件第 36～39 页先讲了一个看似旁支、其实很有启发的问题：**众数**。fileciteturn16file0
 
-## 9.1 众数的定义
+### 9.1 众数的定义
 
 若在向量 `A` 中，某元素出现次数超过一半，则称其为：
 
@@ -662,7 +668,7 @@ template <typename T> Rank Vector<T>::partition( Rank lo, Rank hi ) { //[lo, hi)
 
 ---
 
-## 9.2 Boyer–Moore Majority Vote 思想
+### 9.2 Boyer–Moore Majority Vote 思想
 
 在“高效中位数算法尚未知”之前，课件第 37～39 页给出更巧妙的思路：fileciteturn16file0
 
@@ -686,7 +692,7 @@ template <typename T> T majCandidate( Vector<T> A ) {
 
 ---
 
-## 9.3 为什么“配对抵消”是对的
+### 9.3 为什么“配对抵消”是对的
 
 课件第 38 页给出它的减而治之解释：fileciteturn16file0
 
@@ -711,7 +717,7 @@ template <typename T> T majCandidate( Vector<T> A ) {
 
 课件 14-B2 接着讨论另一类中位数问题：**归并向量的中位数**。fileciteturn16file0
 
-## 10.1 为什么不直接归并
+### 10.1 为什么不直接归并
 
 给定两个已排序向量 `S1` 和 `S2`。  
 最直观做法当然是：
@@ -730,7 +736,7 @@ O(n)
 
 ---
 
-## 10.2 等长情形的减而治之
+### 10.2 等长情形的减而治之
 
 课件第 42～43 页先处理等长情形。fileciteturn16file0
 
@@ -751,7 +757,7 @@ O(\log n)
 
 ---
 
-## 10.3 任意长度情形
+### 10.3 任意长度情形
 
 课件第 44～45 页进一步推广到 `n1 != n2` 的一般情形。fileciteturn16file0
 
@@ -780,7 +786,7 @@ O(\log(\min(n_1,n_2)))
 
 课件 14-B3 进入最经典的第 `k` 小算法：**QuickSelect**。fileciteturn16file0
 
-## 11.1 思路与 QuickSort 的关系
+### 11.1 思路与 QuickSort 的关系
 
 QuickSelect 和 QuickSort 几乎共享同一个 partition 操作。  
 区别在于：
@@ -796,7 +802,7 @@ QuickSelect 和 QuickSort 几乎共享同一个 partition 操作。
 
 ---
 
-## 11.2 代码实现
+### 11.2 代码实现
 
 课件第 52 页给出：fileciteturn16file0
 
@@ -823,7 +829,7 @@ template <typename T> void quickSelect( Vector<T> & A, Rank k ) {
 
 ---
 
-## 11.3 为什么 QuickSelect 的期望是线性的
+### 11.3 为什么 QuickSelect 的期望是线性的
 
 课件第 53 页指出：fileciteturn16file0
 
@@ -850,7 +856,7 @@ O(n)
 
 课件 14-B4 给出最坏 `O(n)` 的选取算法。fileciteturn16file0
 
-## 12.1 算法步骤
+### 12.1 算法步骤
 
 课件第 55 页给出标准框架（以常数 `Q` 分组）：fileciteturn16file0
 
@@ -868,7 +874,7 @@ O(n)
 
 ---
 
-## 12.2 为什么它能保证最坏线性
+### 12.2 为什么它能保证最坏线性
 
 课件第 56 页给出了复杂度分析框架：fileciteturn16file0
 
@@ -898,7 +904,7 @@ T(n)=O(n)
 
 ---
 
-## 12.3 为什么组大小常取 5
+### 12.3 为什么组大小常取 5
 
 虽然课件这里用符号 `Q` 表示一般常数分组大小，但经典 Median of Medians 通常取 5。  
 原因就在于：
@@ -915,7 +921,7 @@ T(n)=O(n)
 
 ## 13. ShellSort 的总体思想：递减增量、逐步求精
 
-## 13.1 为什么插入排序会慢
+### 13.1 为什么插入排序会慢
 
 普通插入排序之所以慢，本质原因是：
 
@@ -943,7 +949,7 @@ ShellSort 的想法正是：
 
 ---
 
-## 13.2 h-sorting 与 h-ordered
+### 13.2 h-sorting 与 h-ordered
 
 课件第 71 页给出定义：fileciteturn16file0
 
@@ -973,7 +979,7 @@ S[i] \le S[i+h]
 
 ---
 
-## 13.3 一维数组如何模拟矩阵按列排序
+### 13.3 一维数组如何模拟矩阵按列排序
 
 课件第 65 页特别解释：fileciteturn16file0
 
@@ -999,7 +1005,7 @@ j,\ h+j,\ 2h+j,\ \dots,\ ih+j,\dots
 
 ---
 
-## 13.4 代码实现
+### 13.4 代码实现
 
 课件第 66 页给出 ShellSort 实现：fileciteturn16file0
 
@@ -1029,7 +1035,7 @@ template <typename T> void Vector<T>::shellSort( Rank lo, Rank hi ) {
 
 课件 14-C2、14-C3、14-C4、14-C5 基本都在研究“步长序列”。fileciteturn16file0
 
-## 14.1 Shell 原始序列为什么不好
+### 14.1 Shell 原始序列为什么不好
 
 课件第 68 页指出 Shell 1959 的原始序列虽然自然，但最坏情况并不好。fileciteturn16file0
 
@@ -1049,7 +1055,7 @@ template <typename T> void Vector<T>::shellSort( Rank lo, Rank hi ) {
 
 ---
 
-## 14.2 Theorem K 与线性组合思想
+### 14.2 Theorem K 与线性组合思想
 
 课件第 72～76 页给出一条非常有名的性质（Knuth, ACP）：fileciteturn16file0
 
@@ -1101,7 +1107,7 @@ template <typename T> void Vector<T>::shellSort( Rank lo, Rank hi ) {
 
 课件 14-C4 进一步介绍 Pratt 序列（1971）。fileciteturn16file0
 
-## 16.1 基本思想
+### 16.1 基本思想
 
 Pratt 序列由所有形如：
 
@@ -1118,7 +1124,7 @@ Pratt 序列由所有形如：
 
 ---
 
-## 16.2 课件中的复杂度结论
+### 16.2 课件中的复杂度结论
 
 课件第 83～85 页给出分析：fileciteturn16file0
 
@@ -1166,7 +1172,7 @@ Pratt 序列由所有形如：
 
 ---
 
-## 18.1 主题一：不要一次性做完所有事
+### 18.1 主题一：不要一次性做完所有事
 
 ### QuickSort
 
@@ -1186,7 +1192,7 @@ Pratt 序列由所有形如：
 
 ---
 
-## 18.2 主题二：划分（partition）是核心
+### 18.2 主题二：划分（partition）是核心
 
 ### QuickSort
 
@@ -1207,7 +1213,7 @@ pivot 划分决定性能。
 
 ---
 
-## 18.3 主题三：局部有序性能被积累和传递
+### 18.3 主题三：局部有序性能被积累和传递
 
 ### K-selection / median
 
@@ -1227,7 +1233,7 @@ pivot 划分决定性能。
 
 ---
 
-## 18.4 主题四：最坏情况、平均情况与工程表现要区分看待
+### 18.4 主题四：最坏情况、平均情况与工程表现要区分看待
 
 课件在 QuickSort 与 ShellSort 两部分都反复体现了这一点：
 

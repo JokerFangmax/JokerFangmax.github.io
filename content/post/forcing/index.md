@@ -17,7 +17,7 @@ description: "从 Teacher Forcing、Scheduled Sampling 到 Diffusion Forcing、S
 
 序列生成有一个贯穿文本、视频与世界模型的问题：**训练时模型看见什么历史，生成时又依赖什么历史？** 从 Teacher Forcing 到 Self Forcing，这个问题逐渐延伸到噪声日程、教师监督范围、缓存记忆和梯度流。
 
-这个系列以收集的 **21 篇论文**为基础，按学习依赖组织，而不只按发表时间排序。包含本篇总览与 21 篇论文精读：每篇提供问题背景、完整推导（训练目标/损失/梯度）、训练与采样流程、核对过的实验数字，以及与系列内其他篇目和 [WM 记忆系列](../world_memory/WM_01_why_memory/)、[VG 视频生成系列](../video_generation/VG_01_diffusion_basics/)的连接。
+这个系列以收集的 **21 篇论文**为基础，按学习依赖组织，而不只按发表时间排序。包含本篇总览与 21 篇论文精读：每篇提供问题背景、完整推导（训练目标/损失/梯度）、训练与采样流程、核对过的实验数字，以及与系列内其他篇目和 [WM 记忆系列](../world_memory/wm_01_why_memory/)、[VG 视频生成系列](../video_generation/vg_01_diffusion_basics/)的连接。
 
 这里的 forcing 指机器学习中的序列生成技术，重点是自回归视频扩散。名称相近的方法可能改变完全不同的环节，阅读时需要分别辨认。
 
@@ -49,7 +49,7 @@ Teacher Forcing 在训练时提供数据中的真实前缀 $x_{1:t-1}$；推理�
 - **扩散与 Flow Matching**：加噪、去噪、score、采样轨迹，以及视频 latent 表示。
 - **蒸馏与优化**：ODE 轨迹蒸馏、DMD、一致性模型、stop-gradient 和梯度截断；可在进入相应章节时再补充。
 
-已有博客中的 [生成模型入门]({{< relref "/post/MITS6184/MITS6184_1" >}}) 可以作为扩散分支的前置阅读。[Latent Diffusion]({{< relref "/post/video_generation/LatentDiffusion" >}})、[CogVideoX]({{< relref "/post/video_generation/CogVideoX" >}}) 和 [WAN-Video]({{< relref "/post/video_generation/WAN-Video" >}}) 可作为相关模型的资料入口。
+已有博客中的 [生成模型入门]({{< relref "/post/MITS6184/MITS6184_1" >}}) 可以作为扩散分支的前置阅读。[Stable Diffusion 系列（含 Latent Diffusion）]({{< relref "/post/video_generation/StableDiffusion" >}})、[CogVideoX]({{< relref "/post/video_generation/CogVideoX" >}}) 和 [WAN-Video]({{< relref "/post/video_generation/WAN-Video" >}}) 可作为相关模型的资料入口。
 
 ## 3. 完整目录：五个部分，21 篇论文
 
@@ -132,7 +132,7 @@ Teacher Forcing 在训练时提供数据中的真实前缀 $x_{1:t-1}$；推理�
 21 篇正文沿用同一结构，便于交叉对照：
 
 1. **解决什么问题**：动机与前人方法的缺陷。
-2. **最小背景**：只补该篇特有前置，扩散/蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)。
+2. **最小背景**：只补该篇特有前置，扩散/蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)。
 3. **方法总览**：pipeline 逐模块描述。
 4. **核心原理完整推导**：目标函数、损失、梯度从零推，论文公式保留原编号。
 5. **训练与推理细节**：数据、条件注入、采样流程、超参（标本收折叠块）。

@@ -176,7 +176,7 @@ for (int i = 1; i < n; i++) {
 
 - [LeetCode 53. 最大子数组和](https://leetcode.cn/problems/maximum-subarray/)：本题的"加法版"，Kadane 单状态即可
 - [LeetCode 1567. 乘积为正数的最长子数组长度](https://leetcode.cn/problems/maximum-length-of-subarray-with-positive-product/)：同样的正负翻转逻辑，把"乘积"改成"长度"
-- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：另一类子数组问题（计数）的标准解法，见[本题题解](../LeetCode_560/)
+- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：另一类子数组问题（计数）的标准解法，见[本题题解](../leetcode_560/)
 - [LeetCode 918. 环形子数组的最大和](https://leetcode.cn/problems/maximum-sum-circular-subarray/)：环形版 53 题，需要"最大和 + 最小和"双视角，思想与本题相通
 
 **一句话总结**：乘法里**最小值是最大值的影子**——负数一来两者互换身份，所以两个都得维护。

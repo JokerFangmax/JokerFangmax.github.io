@@ -15,7 +15,7 @@ description: "我们的 P0 baseline 逐模块拆解：29 维边向量（代码�
 
 # GG 08：SewingLDM 深度精读
 
-> 📖 服装生成系列第八篇（前篇：[GG 07：文本到版型 I](../GG_07_text_to_pattern_ar_diffusion/)），也是全系列写得最深的一篇——**这是我们 Work 3（视频先验蒸馏 → 缝纫版型服装生成）的 P0 复现 baseline**，本篇除了论文精读还带上我们复现的实测经验。论文细节对照 arXiv v1/v2 两个版本全文 + 官方代码逐文件核对（仓库与权重均已放出）；论文本身有 5 处错误，全部列在 §8.2。
+> 📖 服装生成系列第八篇（前篇：[GG 07：文本到版型 I](../gg_07_text_to_pattern_ar_diffusion/)），也是全系列写得最深的一篇——**这是我们 Work 3（视频先验蒸馏 → 缝纫版型服装生成）的 P0 复现 baseline**，本篇除了论文精读还带上我们复现的实测经验。论文细节对照 arXiv v1/v2 两个版本全文 + 官方代码逐文件核对（仓库与权重均已放出）；论文本身有 5 处错误，全部列在 §8.2。
 > 一个坦白：本篇三处纠错（GG 02 的 29 维分解、GG 07 的 DDIM 勘误、我们自己笔记里的"冻结 CLIP"）都是这次逐文件读代码才发现的——**baseline 论文不读到代码级，等于没读**。
 
 ---
@@ -33,7 +33,7 @@ GG 07 的两篇主角各留了一个结构性缺口：
 SewingLDM（**Multimodal Latent Diffusion Model for Complex Sewing Pattern Generation**，Shengqi Liu et al.，上海交大 MoE AI Lab + Xueshen AI + 网易伏羲，ICCV 2025 pp.17640–17650）的答案是一套组合拳：
 
 1. **表示升级**：29 维边向量（GG 02 §3.3）——比 GarmentDiffusion 的 13 维多出三次曲线、圆弧、panel 位姿与附着约束，直接对齐 GarmentCode DSL 的表达力；
-2. **潜空间扩散**：Stable Diffusion 范式（[VG 01](../../video_generation/VG_01_diffusion_basics/) §latent diffusion）移植到版型域——先把 1443 token 压到 256×6 的**有限标量量化潜空间**，再在潜空间跑 DiT；
+2. **潜空间扩散**：Stable Diffusion 范式（[VG 01](../../video_generation/vg_01_diffusion_basics/) §latent diffusion）移植到版型域——先把 1443 token 压到 256×6 的**有限标量量化潜空间**，再在潜空间跑 DiT；
 3. **多模态条件**：文本（T5-XXL）+ **人体体型**（15 维 PCA）+ **服装草图**（前/背二值边缘图）三模态注入——版型生成第一次"知道给谁穿"。
 
 主结果（GarmentCodeData v2）：clothes-to-body distance **2.20cm**（DressCode 3.69 / SewFormer 5.45 / RichDreamer 6.19 / Wonder3D 6.54），用户研究 4.60/5（次名 DressCode 3.56），生成失败率 0。
@@ -61,10 +61,10 @@ SewingLDM（**Multimodal Latent Diffusion Model for Complex Sewing Pattern Gener
 
 | 需要 | 出处 |
 |---|---|
-| 29 维边向量、39×37 padding、四种版型编码谱系 | [GG 02](../GG_02_pattern_representations/) §3.3, §5 |
-| GarmentCodeData（数据基座、v2 split） | [GG 05](../GG_05_garmentcode_data/) §4 |
-| AR vs 并行扩散的计算结构、屋顶线模型 | [GG 07](../GG_07_text_to_pattern_ar_diffusion/) §5.1 |
-| DDPM/IDDPM、latent diffusion 范式、CFG | [VG 01](../../video_generation/VG_01_diffusion_basics/) |
+| 29 维边向量、39×37 padding、四种版型编码谱系 | [GG 02](../gg_02_pattern_representations/) §3.3, §5 |
+| GarmentCodeData（数据基座、v2 split） | [GG 05](../gg_05_garmentcode_data/) §4 |
+| AR vs 并行扩散的计算结构、屋顶线模型 | [GG 07](../gg_07_text_to_pattern_ar_diffusion/) §5.1 |
+| DDPM/IDDPM、latent diffusion 范式、CFG | [VG 01](../../video_generation/vg_01_diffusion_basics/) |
 | FSQ vs VQ-VAE、直接量化坐标不可行 | GG 02 §6 |
 
 ---
@@ -407,4 +407,4 @@ Work 3 的目标：**视频基础模型先验 → 蒸馏 → 缝纫版型服装�
 
 ---
 
-*下一篇：[GG 09：版型生成的表示革新](../GG_09_representation_shifts/)——GarmentImage（栅格化，unseen 组合 IoU 0.81 vs 序列 0.31/0.43 的局部规则机理）、Latent Flow Matching（隐式场 + 可微网格化 + 无 CFG 的标准 FM）、GarmentoPIA（LLM agent 把打版文献翻译成尺规 DSL 程序）：对着 SewingLDM 剩余三个结构性瓶颈的三条路线。*
+*下一篇：[GG 09：版型生成的表示革新](../gg_09_representation_shifts/)——GarmentImage（栅格化，unseen 组合 IoU 0.81 vs 序列 0.31/0.43 的局部规则机理）、Latent Flow Matching（隐式场 + 可微网格化 + 无 CFG 的标准 FM）、GarmentoPIA（LLM agent 把打版文献翻译成尺规 DSL 程序）：对着 SewingLDM 剩余三个结构性瓶颈的三条路线。*

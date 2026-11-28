@@ -12,8 +12,8 @@ description: "DP、Monte Carlo、Temporal Difference：三种解 Bellman 方程�
 
 # RL 02：从动态规划到无需环境模型——DP、MC、TD
 
-> 📖 **直觉先行阅读**：旧文 [Bellman Equation 到底在说什么](../../RL_basic_2/) 已铺过 DP/MC/TD 的直觉层，建议先读。本篇补齐**数学（压缩映射定理、bias-variance 分解）、伪代码与手算例子**。
-> 前篇：[RL 01：RL 到底在解决什么问题](../RL_01_foundations/) —— 本篇直接使用其中的记号（MDP 五元组、$V^\pi$、$Q^\pi$、Bellman 方程）。
+> 📖 **直觉先行阅读**：旧文 [Bellman Equation 到底在说什么](../rl_basic_2/) 已铺过 DP/MC/TD 的直觉层，建议先读。本篇补齐**数学（压缩映射定理、bias-variance 分解）、伪代码与手算例子**。
+> 前篇：[RL 01：RL 到底在解决什么问题](../rl_01_foundations/) —— 本篇直接使用其中的记号（MDP 五元组、$V^\pi$、$Q^\pi$、Bellman 方程）。
 
 ---
 

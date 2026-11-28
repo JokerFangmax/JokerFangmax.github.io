@@ -15,7 +15,7 @@ description: "BST 查找/插入/删除模板（双分支删除的后继化归）
 
 # AT 08：BST 与平衡树——何时手写，何时 STL
 
-> [DSA 6：BST](../../DSA/DSA_6/) 与 [DSA 8：高级搜索树](../../DSA/DSA_8/) 的刷题武器化。核心思想一句话：**BST 的一切刷题用法都来自「中序有序」，而平衡树的一切复杂度保证都来自「树高被压在 $O(\log n)$」——刷题时先用 STL 吃掉 80% 的题，手写 Treap 只为剩下那 20% 需要 rank / kth / 区间切割的题。**
+> [DSA 6：BST](../../dsa/dsa_6/) 与 [DSA 8：高级搜索树](../../dsa/dsa_8/) 的刷题武器化。核心思想一句话：**BST 的一切刷题用法都来自「中序有序」，而平衡树的一切复杂度保证都来自「树高被压在 $O(\log n)$」——刷题时先用 STL 吃掉 80% 的题，手写 Treap 只为剩下那 20% 需要 rank / kth / 区间切割的题。**
 
 ---
 
@@ -23,12 +23,12 @@ description: "BST 查找/插入/删除模板（双分支删除的后继化归）
 
 | 需求 | 选择 | 备注 |
 |------|------|------|
-| 判存在、按值增删 | `unordered_set/map` | $O(1)$，见 [AT 17](../AT_17_hash_table/) |
+| 判存在、按值增删 | `unordered_set/map` | $O(1)$，见 [AT 17](../at_17_hash_table/) |
 | 有序遍历、前驱后继、lower_bound | `set / multiset / map` | $O(\log n)$，覆盖绝大多数题 |
 | 名次（rank）、第 k 小（kth） | `pb_ds` 的 `tree` 或手写 Treap | pb_ds 带 `order_of_key / find_by_order` |
 | 区间切割/翻转（文艺平衡树类） | 手写 FHQ-Treap（或 Splay） | split / merge 天生为区间而生 |
 | 可持久化（历史版本） | 手写 FHQ-Treap | merge/split 不改原树结构路径即可复制 |
-| AVL / 红黑树 / B 树 | **不手写** | 面试口头说清旋转思想即可（[DSA 8](../../DSA/DSA_8/)） |
+| AVL / 红黑树 / B 树 | **不手写** | 面试口头说清旋转思想即可（[DSA 8](../../dsa/dsa_8/)） |
 
 pb_ds 的 `tree` 写法（GCC 专属，洛谷可用；$O(\log n)$ 且不用自己写）：
 
@@ -47,7 +47,7 @@ tree<int, null_type, less<int>, rb_tree_tag,
 
 ## 2. BST 增删查模板
 
-理论（为什么新节点必是叶子、双分支删除为何化归为后继）见 [DSA 6 §5–7](../../DSA/DSA_6/)，此处只给刷题形态。
+理论（为什么新节点必是叶子、双分支删除为何化归为后继）见 [DSA 6 §5–7](../../dsa/dsa_6/)，此处只给刷题形态。
 
 ### 2.1 查找 / 插入
 
@@ -68,7 +68,7 @@ void insert(TreeNode*& root, int v) {            // 插入：失败的查找位�
 
 ### 2.2 删除（双分支用后继化归）
 
-[DSA 6 §7.2](../../DSA/DSA_6/) 的化归：双分支节点**换值不换拓扑**——把中序后继（右子树最左节点，必无左孩子）的值拷上来，问题化归为删除一个至多单分支的节点：
+[DSA 6 §7.2](../../dsa/dsa_6/) 的化归：双分支节点**换值不换拓扑**——把中序后继（右子树最左节点，必无左孩子）的值拷上来，问题化归为删除一个至多单分支的节点：
 
 ```cpp
 TreeNode* remove(TreeNode* x, int v) {           // 返回「顶替者」，父辈用它接上
@@ -218,7 +218,7 @@ struct Treap {
 | 验证 BST（LC 98） | 中序遍历检查严格递增（或递归带 `(lo, hi)` 开区间上下界） |
 | BST 第 k 小（LC 230） | 中序遍历数到第 k 个；若树节点带子树大小则沿树 $O(h)$ 定位 |
 | 有序数组转平衡 BST（LC 108） | 取中点当根、两半递归——分治即平衡 |
-| 迭代器（LC 173） | 把 [AT 07](../AT_07_binary_tree/) 的迭代中序拆成 `next()` 按需吐一个 |
+| 迭代器（LC 173） | 把 [AT 07](../at_07_binary_tree/) 的迭代中序拆成 `next()` 按需吐一个 |
 | 前驱后继查询 | `set::lower_bound/upper_bound`，或 Treap 的 `pre/nxt` |
 | 区间第 k 小（不带修改） | 排序后离线 / 主席树（可持久化线段树，超出本篇） |
 
@@ -236,7 +236,7 @@ struct Treap {
 
 ### 5.1 LC 98. 验证二叉搜索树（BST 性质题代表）
 
-[题目](https://leetcode.cn/problems/validate-binary-search-tree/) ｜ [仓库题解](../../LeetCode/LeetCode_98/)
+[题目](https://leetcode.cn/problems/validate-binary-search-tree/) ｜ [仓库题解](../../leetcode/leetcode_98/)
 
 **思路**：BST 的定义是**对整棵子树的约束**（左子树全部 `< root < 右子树全部），不是只看直接孩子。最稳的写法是递归传开区间 `(lo, hi)`：
 
@@ -256,9 +256,9 @@ public:
 
 ### 5.2 LC 230. 二叉搜索树中第 K 小的元素（中序计数）
 
-[题目](https://leetcode.cn/problems/kth-smallest-element-in-a-bst/) ｜ [仓库题解](../../LeetCode/LeetCode_230/)
+[题目](https://leetcode.cn/problems/kth-smallest-element-in-a-bst/) ｜ [仓库题解](../../leetcode/leetcode_230/)
 
-**思路**：BST 中序有序 → 第 k 小 = 中序第 k 个访问的节点。把迭代中序模板（[AT 07 §2.3](../AT_07_binary_tree/)）的 `out.push_back` 换成计数返回：
+**思路**：BST 中序有序 → 第 k 小 = 中序第 k 个访问的节点。把迭代中序模板（[AT 07 §2.3](../at_07_binary_tree/)）的 `out.push_back` 换成计数返回：
 
 ```cpp
 class Solution {
@@ -343,9 +343,9 @@ int main() {
 
 | 题号 | 题名 | 难度 | 考的变形 | 链接 |
 |------|------|------|---------|------|
-| LC 98 | 验证二叉搜索树 | 中等 | 开区间上下界 / 中序有序 | [仓库题解](../../LeetCode/LeetCode_98/) |
-| LC 108 | 将有序数组转换为二叉搜索树 | 简单 | 中点分治建树 | [仓库题解](../../LeetCode/LeetCode_108/) |
-| LC 230 | 二叉搜索树中第 K 小的元素 | 中等 | 中序计数 | [仓库题解](../../LeetCode/LeetCode_230/) |
+| LC 98 | 验证二叉搜索树 | 中等 | 开区间上下界 / 中序有序 | [仓库题解](../../leetcode/leetcode_98/) |
+| LC 108 | 将有序数组转换为二叉搜索树 | 简单 | 中点分治建树 | [仓库题解](../../leetcode/leetcode_108/) |
+| LC 230 | 二叉搜索树中第 K 小的元素 | 中等 | 中序计数 | [仓库题解](../../leetcode/leetcode_230/) |
 | LC 450 | 删除二叉搜索树中的节点 | 中等 | 双分支删除化归 | [题目](https://leetcode.cn/problems/delete-node-in-a-bst/) |
 | 洛谷 P3369 | 【模板】普通平衡树 | 模板 | Treap 六操作 | [题目](https://www.luogu.com.cn/problem/P3369) |
 | 洛谷 P6136 | 【模板】普通平衡树（数据加强版） | 模板 | 同上，卡暴力 | [题目](https://www.luogu.com.cn/problem/P6136) |
@@ -358,8 +358,8 @@ int main() {
 
 ## 7. 与其他篇的联系
 
-- **理论后盾**：[DSA 6](../../DSA/DSA_6/)（BST 增删查、旋转与等价类）、[DSA 8](../../DSA/DSA_8/)（AVL/Splay/B树/红黑树全景——为什么刷题不手写它们）、[DSA 9 §24–26](../../DSA/DSA_9/)（跳表：概率平衡的另一种答案，`std::set` 的思维近亲）；
-- **[AT 07：二叉树遍历](../AT_07_binary_tree/)**：中序遍历是本篇一切性质的地基；
-- **[AT 09：堆](../AT_09_heap/)**：同为「树形有序结构」，堆只管最值（$O(1)$ 取 max）不管全序——TopK 用堆、名次查询用平衡树；
-- **[AT 15：线段树](../AT_15_segment_tree/)**：文艺平衡树的区间翻转与线段树的区间操作是同一套「懒标记」思想的两种载体；
-- **[AT 17：哈希表](../AT_17_hash_table/)**：决策表的第一行——无序需求别用平衡树。
+- **理论后盾**：[DSA 6](../../dsa/dsa_6/)（BST 增删查、旋转与等价类）、[DSA 8](../../dsa/dsa_8/)（AVL/Splay/B树/红黑树全景——为什么刷题不手写它们）、[DSA 9 §24–26](../../dsa/dsa_9/)（跳表：概率平衡的另一种答案，`std::set` 的思维近亲）；
+- **[AT 07：二叉树遍历](../at_07_binary_tree/)**：中序遍历是本篇一切性质的地基；
+- **[AT 09：堆](../at_09_heap/)**：同为「树形有序结构」，堆只管最值（$O(1)$ 取 max）不管全序——TopK 用堆、名次查询用平衡树；
+- **[AT 15：线段树](../at_15_segment_tree/)**：文艺平衡树的区间翻转与线段树的区间操作是同一套「懒标记」思想的两种载体；
+- **[AT 17：哈希表](../at_17_hash_table/)**：决策表的第一行——无序需求别用平衡树。

@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §11.1-11.3 精读——小主元灾难与部分�
 
 # 线性代数 15：数值线性代数
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §11.1–11.3。前置：[LA 04](../LA_04_lu_transpose_permutation/)（A=LU 与 Factor-Solve）、[LA 12](../LA_12_svd_pca/)（奇异值与 Eckart-Young）。LA 02 的主元敏感性、LA 08 的条件数平方、LA 10 的 QR 算法黑箱、LA 14 的酉矩阵模范公民——四张字据在本篇全部兑付。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §11.1–11.3。前置：[LA 04](../la_04_lu_transpose_permutation/)（A=LU 与 Factor-Solve）、[LA 12](../la_12_svd_pca/)（奇异值与 Eckart-Young）。LA 02 的主元敏感性、LA 08 的条件数平方、LA 10 的 QR 算法黑箱、LA 14 的酉矩阵模范公民——四张字据在本篇全部兑付。
 
 ---
+
+{{< concept_flow title="小残差为什么不保证解准确" >}}
+病态系统 | A=diag(1, 0.001)，真实解 x=(1, 1)，b=(1, 0.001)。
+扰动右端 | 把 b 改成 (1, 0.002)，变化仅为 0.001。
+解明显改变 | 新解为 (1, 2)；小特征尺度把某些方向的误差放大。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -35,7 +41,7 @@ $$
 | LA 08 | $A^TA$ 的条件数是 $A$ 的平方（Ch 11 定量） | §7.3 $c(A^TA)=c(A)^2$ 的证明 |
 | LA 10 | 生产代码走 QR 算法（数值篇开箱） | §10 QR 算法与立方收敛 |
 | LA 11 | CG 只对正定矩阵定义；$\lambda=2-2\cos$ | §8 迭代三兄弟、§9 CG、$K$ 的条件数 |
-| LA 12 | $\sigma_{\min}$ 是条件数 $\sigma_1/\sigma_n$ 的分母 | §6 $\|A\|=\sigma_1$、§7 $c=\sigma_1/\sigma_n$ |
+| LA 12 | $\sigma_{\min}$ 是条件数 $\sigma_1/\sigma_n$ 的分母 | §6 $\Vert A\Vert =\sigma_1$、§7 $c=\sigma_1/\sigma_n$ |
 | LA 14 | 酉矩阵 = 数值模范公民（条件数 1） | §7.3 正交/酉的条件数恰为 1 |
 
 教材开篇还有一句冷知识：**给世界最快计算机测速的基准，就是解一个大稠密系统 $Ax=b$**（LINPACK 基准）——线性代数在替整个计算工业丈量速度。
@@ -200,13 +206,13 @@ $$
 
 ### 6.2 谁的范数好算：谱系表
 
-| 矩阵 | $\|A\|$ | 为什么 |
+| 矩阵 | $\Vert A\Vert $ | 为什么 |
 |---|---|---|
 | $I$ | $1$ | 比值恒为 1 |
-| 正交/酉 $Q$ | $1$ | $\|Qx\|=\|x\|$（LA 08）——**$Q$ 不放大任何东西** |
-| 对角阵 | $\max\|d_i\|$ | 最拉伸的那根坐标轴 |
+| 正交/酉 $Q$ | $1$ | $\Vert Qx\Vert =\Vert x\Vert $（LA 08）——**$Q$ 不放大任何东西** |
+| 对角阵 | $\max\Vert d_i\Vert $ | 最拉伸的那根坐标轴 |
 | 正定对称 $S$ | $\lambda_{\max}$ | LA 11 的 Rayleigh 商 $\max x^TSx/x^Tx$ |
-| 对称（不定） | $\max\|\lambda_i\|$ | 取绝对值——范数只管长度 |
+| 对称（不定） | $\max\Vert \lambda_i\Vert $ | 取绝对值——范数只管长度 |
 | 一般 $A$ | $\sigma_1=\sqrt{\lambda_{\max}(A^TA)}$ | §6.3 |
 
 ### 6.3 非对称警报与 $\|A\|=\sigma_1$
@@ -292,10 +298,10 @@ $$
 
 | 事实 | 一行理由 |
 |---|---|
-| $c\ge 1$ | $1=\|I\|=\|AA^{-1}\|\le\|A\|\,\|A^{-1}\|=c$ |
-| $c(A)=c(A^{-1})=c(A^T)$ | 乘法可交换；$\|A^T\|^2=\lambda_{\max}(AA^T)=\lambda_{\max}(A^TA)$（LA 12 的孪生现象） |
-| 正交/酉：$c=1$ | $\|Q\|=\|Q^{-1}\|=1$——**LA 14 模范公民的正式户口** |
-| $c(A^TA)=c(A)^2$ | $\|A^TA\|=\sigma_1^2$、$\|(A^TA)^{-1}\|=1/\sigma_n^2$ ⟹ $c=(\sigma_1/\sigma_n)^2$ |
+| $c\ge 1$ | $1=\Vert I\Vert =\Vert AA^{-1}\Vert \le\Vert A\Vert \,\Vert A^{-1}\Vert =c$ |
+| $c(A)=c(A^{-1})=c(A^T)$ | 乘法可交换；$\Vert A^T\Vert ^2=\lambda_{\max}(AA^T)=\lambda_{\max}(A^TA)$（LA 12 的孪生现象） |
+| 正交/酉：$c=1$ | $\Vert Q\Vert =\Vert Q^{-1}\Vert =1$——**LA 14 模范公民的正式户口** |
+| $c(A^TA)=c(A)^2$ | $\Vert A^TA\Vert =\sigma_1^2$、$\Vert (A^TA)^{-1}\Vert =1/\sigma_n^2$ ⟹ $c=(\sigma_1/\sigma_n)^2$ |
 | det 不能当条件数 | $\mathrm{diag}(10^{-1},\dots,10^{-1})$（$n=10$）：$\det=10^{-10}$ 但 $c=1$ 完美良态；且 $\det$ 随整体缩放 $\lambda^n$ 漂移 |
 | 正定的 $c=\lambda_{\max}/\lambda_{\min}$ | §7.2 |
 
@@ -313,8 +319,8 @@ $$
 
 | 候选 | 残差 $b-A(\cdot)$ | 离真解的距离 |
 |---|---|---|
-| $y$ | $\approx(10^{-6},\ 0)$——**残差几乎为零** | $\|y-x\|\approx 1.12$——**完全错误** |
-| $z$ | $\approx(7.8\times10^{-4},\ 9.1\times10^{-4})$ | $\|z-x\|\approx 10^{-3}$——**几乎精确** |
+| $y$ | $\approx(10^{-6},\ 0)$——**残差几乎为零** | $\Vert y-x\Vert \approx 1.12$——**完全错误** |
+| $z$ | $\approx(7.8\times10^{-4},\ 9.1\times10^{-4})$ | $\Vert z-x\Vert \approx 10^{-3}$——**几乎精确** |
 
 验算病根：$\det A=.780\times .659-.563\times .913=.514020-.514019=10^{-6}$——离奇异只差一百万分之一（$c>10^6$）。残差被 $\|A\|$（约 1）压着，误差被 $\|A^{-1}\|$（约 $10^6$）放大：**解回去检查残差是便宜的安慰，不是解对的保证**。病态系统里两者可以差任意多倍。
 
@@ -532,18 +538,18 @@ $$
 |------|------|------------|
 | 小主元只是难看，结果照常对 | ❌ | $0.0001$ 例：$u$ 算成 $0$（真值 $1$），误差 $100\%$ |
 | 正定矩阵消元要靠换行保平安 | ❌ | 主元恒正（LA 11），无需换行；不准只怪条件数 |
-| $\|A\|=\max\|\lambda_i(A)\|$ 对一切方阵成立 | ❌ | $\begin{bmatrix}0&2\\0&0\end{bmatrix}$：$\lambda=0,0$，$\|A\|=2$——只对对称矩阵成立 |
-| $\|A\|=\sigma_1$ | ✅ | $\|A\|^2=\lambda_{\max}(A^TA)$（§6.3 加权平均证明） |
+| $\Vert A\Vert =\max\Vert \lambda_i(A)\Vert $ 对一切方阵成立 | ❌ | $\begin{bmatrix}0&2\\0&0\end{bmatrix}$：$\lambda=0,0$，$\Vert A\Vert =2$——只对对称矩阵成立 |
+| $\Vert A\Vert =\sigma_1$ | ✅ | $\Vert A\Vert ^2=\lambda_{\max}(A^TA)$（§6.3 加权平均证明） |
 | 谱半径 $\rho(A)$ 是范数 | ❌ | 幂零标本 $\rho=0$ 但 $A\neq 0$；$\rho(A+B)\le\rho(A)+\rho(B)$ 也有反例 |
-| 正交/酉矩阵条件数为 1 | ✅ | $\|Q\|=\|Q^{-1}\|=1$——乘 $Q$ 不放大任何误差（LA 14 兑付） |
-| $c\ge1$ 恒成立 | ✅ | $1=\|I\|=\|AA^{-1}\|\le\|A\|\|A^{-1}\|=c$ |
+| 正交/酉矩阵条件数为 1 | ✅ | $\Vert Q\Vert =\Vert Q^{-1}\Vert =1$——乘 $Q$ 不放大任何误差（LA 14 兑付） |
+| $c\ge1$ 恒成立 | ✅ | $1=\Vert I\Vert =\Vert AA^{-1}\Vert \le\Vert A\Vert \Vert A^{-1}\Vert =c$ |
 | det 小 ⟹ 病态 | ❌ | $\mathrm{diag}(10^{-1},\dots,10^{-1})$：$\det=10^{-10}$、$c=1$ |
 | 残差小 ⟹ 解准 | ❌ | Moler 例：$y$ 残差 $10^{-6}$、误差 $1.12$；$z$ 残差 $10^{-3}$、误差 $10^{-3}$ |
 | 三对角矩阵的逆近似三对角 | ❌ | $A^{-1}$ 全满——带状系统用 LU（$2wn$），别碰逆 |
-| $\|B\|<1\Rightarrow$ 迭代 $x_{k+1}=Bx_k+\cdots$ 收敛 | ✅ | $\|B^k\|\le\|B\|^k\to0$（充分条件；充要条件是 $\rho(B)<1$） |
-| $\rho(B)<1$ 但 $\|B\|>1$：迭代发散 | ❌ | 收敛！$\|B^k\|$ 的渐近增长率是 $\rho^k$（PS #26） |
+| $\Vert B\Vert <1\Rightarrow$ 迭代 $x_{k+1}=Bx_k+\cdots$ 收敛 | ✅ | $\Vert B^k\Vert \le\Vert B\Vert ^k\to0$（充分条件；充要条件是 $\rho(B)<1$） |
+| $\rho(B)<1$ 但 $\Vert B\Vert >1$：迭代发散 | ❌ | 收敛！$\Vert B^k\Vert $ 的渐近增长率是 $\rho^k$（PS #26） |
 | Gauss-Seidel 恒快于 Jacobi | ❌（通常 ✅） | 正定三对角恒 $\rho_{GS}=\rho_J^2$；一般矩阵无保证 |
-| 幂法对任何 $A$ 都收敛 | ❌ | $\|\lambda_1\|=\|\lambda_2\|$（如旋转矩阵）时原地打转 |
+| 幂法对任何 $A$ 都收敛 | ❌ | $\Vert \lambda_1\Vert =\Vert \lambda_2\Vert $（如旋转矩阵）时原地打转 |
 | $A$ 正交时 QR 算法照常收敛 | ❌ | 分解给 $Q=A$、$R=I\Rightarrow A_1=RQ=A$——原样奉还（PS #17） |
 | 特征值应该解 $\det(A-\lambda I)=0$ | ❌ | $n>4$ 无公式且病态；让 $A$ 自己变三角（QR 算法） |
 
@@ -555,12 +561,12 @@ $$
 |--------|------|
 | **部分 vs 完全主元** | 部分只在当前列往下搜（只换行）；完全搜遍余下所有行列（行列都换）。稳定增益配不上代价——主流代码全用部分主元 |
 | **稳定性 vs 条件数** | **算法**的性质 vs **问题**的性质。稳定算法 + 病态问题 = 精确解救不回来；不稳定算法 + 良态问题 = 好问题被代码坑（$0.0001$ 例）。问题病态别怪代码 |
-| **$\|A\|$ vs $\rho(A)$ vs $\max\|a_{ij}\|$** | 三个大小：最大拉伸比（$=\sigma_1$）、特征值离原点最远距离、单个最大元。对称时前两者相等；幂零标本三者各说各话 |
-| **残差 $r=b-Ax$ vs 误差 $e=x-\hat x$** | 残差拿手头的 $x$ 就能算（便宜、可信）；误差要知道真解才算不出。良态时同阶（$\|e\|\le\|A^{-1}\|\|r\|$），病态时彻底脱钩（Moler 例） |
+| **$\Vert A\Vert $ vs $\rho(A)$ vs $\max\Vert a_{ij}\Vert $** | 三个大小：最大拉伸比（$=\sigma_1$）、特征值离原点最远距离、单个最大元。对称时前两者相等；幂零标本三者各说各话 |
+| **残差 $r=b-Ax$ vs 误差 $e=x-\hat x$** | 残差拿手头的 $x$ 就能算（便宜、可信）；误差要知道真解才算不出。良态时同阶（$\Vert e\Vert \le\Vert A^{-1}\Vert \Vert r\Vert $），病态时彻底脱钩（Moler 例） |
 | **Jacobi vs Gauss-Seidel** | 整步用旧值（各分量独立、**可并行**）vs 新值即刻上岗（串行、存储减半、通常快一倍）。正定三对角：$\rho_{GS}=\rho_J^2$ |
 | **分裂的 $S$ vs 预条件子 $P$** | 同一思想两个岗位：迭代法左边解 $S$ 系统；预条件把方程改写成 $PAx=Pb$。ILU 一人分饰两角 |
-| **收敛判据 $\rho(B)<1$ vs $\|B\|<1$** | 充要 vs 充分。$\|B\|<1$ 一眼可验但粗——$\|B\|>1$ 而 $\rho(B)<1$ 照样收敛 |
-| **幂法 vs 逆幂法** | 乘 $A$（找 $\lambda_{\max}$，速率 $\|\lambda_2/\lambda_1\|$）vs 解 $A$ 方程（找 $\lambda_{\min}$，速率 $\|\lambda_{\min}/\lambda_{\text{next}}\|$）。加移位后逆幂法是精确特征向量生产线 |
+| **收敛判据 $\rho(B)<1$ vs $\Vert B\Vert <1$** | 充要 vs 充分。$\Vert B\Vert <1$ 一眼可验但粗——$\Vert B\Vert >1$ 而 $\rho(B)<1$ 照样收敛 |
+| **幂法 vs 逆幂法** | 乘 $A$（找 $\lambda_{\max}$，速率 $\Vert \lambda_2/\lambda_1\Vert $）vs 解 $A$ 方程（找 $\lambda_{\min}$，速率 $\Vert \lambda_{\min}/\lambda_{\text{next}}\Vert $）。加移位后逆幂法是精确特征向量生产线 |
 | **QR 分解 vs QR 算法** | 前者一次因子分解 $A=QR$（LA 08）；后者是相似变换序列 $A_{k+1}=R_kQ_k$（特征值上对角线）。QR 算法每步内部做一次 QR 分解 |
 | **直接法 vs 迭代法** | 稠密/带状用直接（LU 精确、成本可控）；大稀疏且非零远离对角线用迭代（避开 fill-in）。$K$ 矩阵是分界标本：三对角直接法 $2n$ 完胜 |
 
@@ -651,9 +657,9 @@ $$
 | 出发点 | 买到什么 | 撤掉它失去什么 |
 |--------|---------|---------------|
 | 浮点世界只保留有限位（$10{,}000+1=10{,}000$） | 小主元慎用的军规、部分主元法、整个数值篇的存在理由 | 接受 $0.0001$ 当主元：乘数 $-10{,}000$，$10{,}001$ 舍成 $10{,}000$，$u$ 算成 $0$（真值 $1$）——误差 $100\%$（§2.1） |
-| $\|A\|=\max\|Ax\|/\|x\|$（最大拉伸比） | $\|AB\|\le\|A\|\|B\|$、$c\ge1$、误差方程的整套不等式 | 谱半径顶不上来：幂零标本 $\begin{bmatrix}0&2\\0&0\end{bmatrix}$ 的 $\rho=0$ 但 $\|A\|=2$（§6.3） |
-| $A$ 对称正定 | $c=\lambda_{\max}/\lambda_{\min}$，且最坏方向组合真的会发生（$\mathrm{diag}(6,2)$：比值恰为 $c=3$）；CG 有了定义权 | 非对称时 $\|A\|\ne\max|\lambda_i|$、CG 不能用（只能 GMRES/MINRES）——两份特权同时收回（§6.3、§9.2） |
-| 条件数 $c=\|A\|\|A^{-1}\|$（而非 $\det$） | 丢 $\log_{10}c$ 位数字的经验法则；残差小 $\neq$ 解准的病根（Moler 例 $c>10^6$） | 换成 $\det$ 立刻误诊：$\mathrm{diag}(10^{-1},\dots,10^{-1})$ 的 $\det=10^{-10}$ 却完美良态 $c=1$（§7.3、§7.4） |
+| $\Vert A\Vert =\max\Vert Ax\Vert /\Vert x\Vert $（最大拉伸比） | $\Vert AB\Vert \le\Vert A\Vert \Vert B\Vert $、$c\ge1$、误差方程的整套不等式 | 谱半径顶不上来：幂零标本 $\begin{bmatrix}0&2\\0&0\end{bmatrix}$ 的 $\rho=0$ 但 $\Vert A\Vert =2$（§6.3） |
+| $A$ 对称正定 | $c=\lambda_{\max}/\lambda_{\min}$，且最坏方向组合真的会发生（$\mathrm{diag}(6,2)$：比值恰为 $c=3$）；CG 有了定义权 | 非对称时 $\Vert A\Vert \ne\max\vert \lambda_i\vert $、CG 不能用（只能 GMRES/MINRES）——两份特权同时收回（§6.3、§9.2） |
+| 条件数 $c=\Vert A\Vert \Vert A^{-1}\Vert $（而非 $\det$） | 丢 $\log_{10}c$ 位数字的经验法则；残差小 $\neq$ 解准的病根（Moler 例 $c>10^6$） | 换成 $\det$ 立刻误诊：$\mathrm{diag}(10^{-1},\dots,10^{-1})$ 的 $\det=10^{-10}$ 却完美良态 $c=1$（§7.3、§7.4） |
 | 分裂 $A=S-T$ 且 $A$ 非奇异 | 收敛判据 $\rho(S^{-1}T)<1$，三兄弟与 SOR 的全部谱半径公式 | $A$ 奇异时一切分裂失败：$Sx=Tx$ 给出 $S^{-1}Tx=x$，误差分量原地永生（PS 11.3 #8） |
 
 ---
@@ -666,11 +672,11 @@ Chapter 11 的全部要点压进一张账本：
 |------|--------|---------|
 | 部分主元 LU | 列内选最大，$L$ 自动有界 | $n^3/3$；带状 $w^2n$ |
 | Givens / Householder | 平面旋转 / 整列反射，正交不放大误差 | QR 各 $\approx n^3$ |
-| 范数 $\|A\|=\sigma_1$ | 最大拉伸比；$\|AB\|\le\|A\|\|B\|$ | 对称时 $=\max\|\lambda\|$ |
-| 条件数 $c=\|A\|\|A^{-1}\|$ | 丢 $\log_{10}c$ 位数字；正交 $c=1$ | $c(A^TA)=c(A)^2$、$c(K)\approx\frac{4}{\pi^2}n^2$ |
+| 范数 $\Vert A\Vert =\sigma_1$ | 最大拉伸比；$\Vert AB\Vert \le\Vert A\Vert \Vert B\Vert $ | 对称时 $=\max\Vert \lambda\Vert $ |
+| 条件数 $c=\Vert A\Vert \Vert A^{-1}\Vert $ | 丢 $\log_{10}c$ 位数字；正交 $c=1$ | $c(A^TA)=c(A)^2$、$c(K)\approx\frac{4}{\pi^2}n^2$ |
 | 迭代三兄弟 | 分裂 $A=S-T$，收敛 $\Leftrightarrow\rho(S^{-1}T)<1$ | 正定三对角 $\rho_{GS}=\rho_J^2$；SOR $\omega=\frac{2}{1+\sin\theta}$ |
 | 预条件 + CG | $PAx=Pb$；Krylov 空间 $n$ 步收网 | 速率 $\left(\frac{\sqrt c-1}{\sqrt c+1}\right)^k$；每步一次 $Ad$ |
-| 特征值迭代 | 幂法 / 逆幂法 / 移位 QR | 速率 $\|\lambda_2/\lambda_1\|$；非对角 $\sin\theta\to\sin^3\theta$ |
+| 特征值迭代 | 幂法 / 逆幂法 / 移位 QR | 速率 $\Vert \lambda_2/\lambda_1\Vert $；非对角 $\sin\theta\to\sin^3\theta$ |
 
 贯穿全篇的一条线：**数学等价的算法在浮点下不等价**。同样的 $Ax=b$，部分主元与天真主元差出 $100\%$ 误差；同样的最小二乘，正规方程把条件数平方而 QR 不动；同样的 $K$，消元 $2n$ 拍板定案而迭代法磨到天荒地老。选算法看三件事：**问题的条件数（病态吗）、矩阵的结构（稀疏/带状/对称吗）、每步的成本（$n^3$、$n^2$ 还是 $\mathrm{nnz}$）**——这是数学走向工程的三岔路口。
 
@@ -678,4 +684,4 @@ Chapter 11 的全部要点压进一张账本：
 
 ---
 
-*下一篇：[线性代数 16：应用与概率统计——系列总结](../LA_16_applications_probability_statistics/)*
+*下一篇：[线性代数 16：应用与概率统计——系列总结](../la_16_applications_probability_statistics/)*

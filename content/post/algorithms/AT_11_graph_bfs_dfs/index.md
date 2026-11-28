@@ -16,8 +16,8 @@ description: "图论题的地基模板：vector 邻接表与链式前向星两�
 
 # AT 11：图的存储与遍历——邻接表、BFS/DFS 与拓扑排序
 
-> 本篇是 DSA 刷题模板系列（[AT 00 导读](../AT_00_reading_guide/)）的第 11 篇。核心思想一句话：**图论题先写对存图，把遍历框架背熟，剩下的只是往框架里填"访问时干什么"**。
-> 理论后盾：[DSA 10：图](../../DSA/DSA_10/)（表示方法 §7/§12、BFS §13–16、DFS §17–21、拓扑排序 §22–24）。本篇不重复推导，只给"怎么写"。
+> 本篇是 DSA 刷题模板系列（[AT 00 导读](../at_00_reading_guide/)）的第 11 篇。核心思想一句话：**图论题先写对存图，把遍历框架背熟，剩下的只是往框架里填"访问时干什么"**。
+> 理论后盾：[DSA 10：图](../../dsa/dsa_10/)（表示方法 §7/§12、BFS §13–16、DFS §17–21、拓扑排序 §22–24）。本篇不重复推导，只给"怎么写"。
 
 ---
 
@@ -177,7 +177,7 @@ void dfs(int u) {
 // 调用后 reverse(order.begin(), order.end())
 ```
 
-为什么对：对 DAG 中任意边 $u \to v$，无论 DFS 先访问谁，$v$ 的 `fTime` 一定早于 $u$（要么 $v$ 是 $u$ 的后代先完成，要么 $v$ 整棵子树先完成）。逆序后 $u$ 排在 $v$ 前。刷题里 Kahn 是默认（好写、顺带判环），DFS 版的价值在于它是 Tarjan 系算法（[AT 14](../AT_14_articulation_bcc/)）的思维雏形。
+为什么对：对 DAG 中任意边 $u \to v$，无论 DFS 先访问谁，$v$ 的 `fTime` 一定早于 $u$（要么 $v$ 是 $u$ 的后代先完成，要么 $v$ 整棵子树先完成）。逆序后 $u$ 排在 $v$ 前。刷题里 Kahn 是默认（好写、顺带判环），DFS 版的价值在于它是 Tarjan 系算法（[AT 14](../at_14_articulation_bcc/)）的思维雏形。
 
 </details>
 
@@ -234,7 +234,7 @@ public:
 };
 ```
 
-复杂度 $O(nm)$：每格至多被标记一次。这是"隐式图 + 分量计数"的原型题，完整题解（含并查集做法）见 [LeetCode 200 题解](../../LeetCode/LeetCode_200/)。
+复杂度 $O(nm)$：每格至多被标记一次。这是"隐式图 + 分量计数"的原型题，完整题解（含并查集做法）见 [LeetCode 200 题解](../../leetcode/leetcode_200/)。
 
 ### 4.2 洛谷 P1443. 马的遍历（BFS 求步数）
 
@@ -326,9 +326,9 @@ int main() {
 
 | 题号 | 题名 | 平台/难度 | 考的变形 | 链接 |
 |------|------|----------|---------|------|
-| LC 200 | 岛屿数量 | LeetCode 中等 | 网格分量计数 | [题解](../../LeetCode/LeetCode_200/) |
-| LC 994 | 腐烂的橘子 | LeetCode 中等 | 多源 BFS | [题解](../../LeetCode/LeetCode_994/) |
-| LC 207 | 课程表 | LeetCode 中等 | 拓扑排序判环 | [题解](../../LeetCode/LeetCode_207/) |
+| LC 200 | 岛屿数量 | LeetCode 中等 | 网格分量计数 | [题解](../../leetcode/leetcode_200/) |
+| LC 994 | 腐烂的橘子 | LeetCode 中等 | 多源 BFS | [题解](../../leetcode/leetcode_994/) |
+| LC 207 | 课程表 | LeetCode 中等 | 拓扑排序判环 | [题解](../../leetcode/leetcode_207/) |
 | LC 210 | 课程表 II | LeetCode 中等 | 输出拓扑序 | [题目](https://leetcode.cn/problems/course-schedule-ii/) |
 | LC 133 | 克隆图 | LeetCode 中等 | 遍历 + 哈希建新图 | [题目](https://leetcode.cn/problems/clone-graph/) |
 | P1443 | 马的遍历 | 洛谷 普及- | BFS 步数 + 场宽输出 | [题目](https://www.luogu.com.cn/problem/P1443) |
@@ -340,10 +340,10 @@ int main() {
 
 ## 6. 与其他篇的联系
 
-- 本篇的存图与遍历是 [AT 12（最短路）](../AT_12_shortest_path/)、[AT 13（最小生成树）](../AT_13_mst/)、[AT 14（关节点与 BCC）](../AT_14_articulation_bcc/) 的公共地基，后三篇直接复用 `addEdge`；
-- BFS 的队列、DFS 的栈分别回到 [AT 06（队列）](../AT_06_queue_monotonic_queue/)与 [AT 04（栈）](../AT_04_stack/)；堆优化 Dijkstra 的优先队列见 [AT 09（堆）](../AT_09_heap/)；
-- 理论：图的表示与 BFS/DFS 状态机在 [DSA 10](../../DSA/DSA_10/)；拓扑排序与"PFS 统一框架"在 [DSA 11](../../DSA/DSA_11/)，其中 PFS 视角（BFS/DFS 只是换优先级函数）会在 [AT 13](../AT_13_mst/) 里兑现成一行之差的 Prim 与 Dijkstra。
+- 本篇的存图与遍历是 [AT 12（最短路）](../at_12_shortest_path/)、[AT 13（最小生成树）](../at_13_mst/)、[AT 14（关节点与 BCC）](../at_14_articulation_bcc/) 的公共地基，后三篇直接复用 `addEdge`；
+- BFS 的队列、DFS 的栈分别回到 [AT 06（队列）](../at_06_queue_monotonic_queue/)与 [AT 04（栈）](../at_04_stack/)；堆优化 Dijkstra 的优先队列见 [AT 09（堆）](../at_09_heap/)；
+- 理论：图的表示与 BFS/DFS 状态机在 [DSA 10](../../dsa/dsa_10/)；拓扑排序与"PFS 统一框架"在 [DSA 11](../../dsa/dsa_11/)，其中 PFS 视角（BFS/DFS 只是换优先级函数）会在 [AT 13](../at_13_mst/) 里兑现成一行之差的 Prim 与 Dijkstra。
 
 ---
 
-*下一篇：[AT 12：最短路](../AT_12_shortest_path/)——Dijkstra、SPFA、Floyd 的选型与模板。*
+*下一篇：[AT 12：最短路](../at_12_shortest_path/)——Dijkstra、SPFA、Floyd 的选型与模板。*

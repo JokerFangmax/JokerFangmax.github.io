@@ -12,7 +12,7 @@ description: "从 Bandit 到 MDP、Return、Value、Bellman：强化学习的公
 
 # RL 01：RL 到底在解决什么问题？
 
-> 📖 **直觉先行阅读**：本篇的直觉层在旧文 [强化学习到底在研究什么](../../RL_basic/) 中已有铺垫，建议先读。本篇在其之上补齐**数学定义、代码对应与手算例子**，是整个 RL 系列的公理系统——后面 21 篇的每一个公式都建立在本篇的记号上。
+> 📖 **直觉先行阅读**：本篇的直觉层在旧文 [强化学习到底在研究什么](../rl_basic/) 中已有铺垫，建议先读。本篇在其之上补齐**数学定义、代码对应与手算例子**，是整个 RL 系列的公理系统——后面 21 篇的每一个公式都建立在本篇的记号上。
 >
 > 系列规划见 [RL_SERIES_PLAN](https://github.com/JokerFangmax/JokerFangmax.github.io)（Algorithm Family Tree 与 Master Table 持续更新）。
 
@@ -450,4 +450,4 @@ A：① reward 设计（不动是否恰好没有负 reward？γ 是否太小看�
 
 ---
 
-*下一篇：[RL 02：从动态规划到无需环境模型——DP、MC、TD](../RL_02_dp_mc_td/)*
+*下一篇：[RL 02：从动态规划到无需环境模型——DP、MC、TD](../rl_02_dp_mc_td/)*

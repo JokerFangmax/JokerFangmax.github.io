@@ -12,7 +12,7 @@ description: "sparse-view 3D 重建：两三张图重建整个场景是病态问
 
 # 视频生成 05：ReconX——用视频扩散重建任意稀疏视图场景
 
-> 📺 视频生成系列第 5 篇。前篇：[视频生成 04：Make-Your-3D——主体驱动 3D 生成的分布调和](../VG_04_make_your_3d/)。
+> 📺 视频生成系列第 5 篇。前篇：[视频生成 04：Make-Your-3D——主体驱动 3D 生成的分布调和](../vg_04_make_your_3d/)。
 > 论文：*ReconX: Reconstruct Any Scene from Sparse Views with Video Diffusion Model*（arXiv:2408.16767，CVPR 2025，Fangfu Liu / Wenqiang Sun / Hanyang Wang 等共同一作，清华 & HKUST，Yueqi Duan 通讯）。
 > 本篇开始系列进入"3D 场景生成"阶段：不再生成单个主体，而是整个场景——而且输入只有两三张图。与 VG 04 同一课题组：VG 04 问"怎么生成指定主体"，本篇问"怎么把看到的碎片补成完整世界"。
 
@@ -347,4 +347,4 @@ $\lambda$ 取 0.8/0.2/0.5。整条损失一句话读法：**每帧的重建误�
 
 ---
 
-*下一篇：[视频生成 06：VideoScene——把视频扩散蒸馏成一步 3D 场景生成](../VG_06_videoscene/)（ReconX 的"生成即观测"快而还不够快——32 帧视频扩散采样仍是分钟级。VideoScene 用蒸馏把多视图/视频扩散压到一步前馈，3D 场景生成进入秒级时代）*
+*下一篇：[视频生成 06：VideoScene——把视频扩散蒸馏成一步 3D 场景生成](../vg_06_videoscene/)（ReconX 的"生成即观测"快而还不够快——32 帧视频扩散采样仍是分钟级。VideoScene 用蒸馏把多视图/视频扩散压到一步前馈，3D 场景生成进入秒级时代）*

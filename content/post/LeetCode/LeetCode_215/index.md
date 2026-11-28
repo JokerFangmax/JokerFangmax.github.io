@@ -191,7 +191,7 @@ for (int x : nums) {
 
 **同类题目：**
 
-- [LeetCode 347. 前 K 个高频元素](https://leetcode.cn/problems/top-k-frequent-elements/)：把"第 k 大"从值搬到频次上，见[下一篇](../LeetCode_347/)
+- [LeetCode 347. 前 K 个高频元素](https://leetcode.cn/problems/top-k-frequent-elements/)：把"第 k 大"从值搬到频次上，见[下一篇](../leetcode_347/)
 - [LeetCode 912. 排序数组](https://leetcode.cn/problems/sort-an-array/)：快排完整版，掌握快选前应先掌握它
 - [LeetCode 703. 数据流中的第 K 大元素](https://leetcode.cn/problems/kth-largest-element-in-a-stream/)：本题的在线版，堆的主场
 - [LeetCode 480. 滑动窗口的中位数](https://leetcode.cn/problems/sliding-window-median/)：窗口版"第 k 大"，堆 + 延迟删除

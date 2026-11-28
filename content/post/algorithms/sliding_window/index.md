@@ -32,9 +32,9 @@ description: "滑动窗口的适用判据（条件单调性）、定长/求最�
 
 | 题 | 条件 | 单调性 | 结论 |
 |----|------|--------|------|
-| [LC 76. 最小覆盖子串](../../LeetCode/LeetCode_76/) | 窗口覆盖 `t` 的字符频次 | ✅ 加字符只会更接近覆盖 | 滑窗 $O(n)$ |
+| [LC 76. 最小覆盖子串](../../leetcode/leetcode_76/) | 窗口覆盖 `t` 的字符频次 | ✅ 加字符只会更接近覆盖 | 滑窗 $O(n)$ |
 | [LC 209. 长度最小的子数组](https://leetcode.cn/problems/minimum-size-subarray-sum/) | 窗口和 ≥ target（元素全正） | ✅ 加正数和增、减正数和减 | 滑窗 $O(n)$ |
-| [LC 560. 和为 K 的子数组](../../LeetCode/LeetCode_560/) | 窗口和**恰好**为 `k`（元素含负） | ❌ 加负数和变小，双向都有反例 | 前缀和 + 哈希表 |
+| [LC 560. 和为 K 的子数组](../../leetcode/leetcode_560/) | 窗口和**恰好**为 `k`（元素含负） | ❌ 加负数和变小，双向都有反例 | 前缀和 + 哈希表 |
 
 ### 1.2 常见条件形态速查
 
@@ -68,7 +68,7 @@ for (int i = 0; i < n; i++) {
 
 ## 3. 形态二：求满足条件的**最短**窗口
 
-扩张到条件满足，然后收缩到不能再缩，收缩过程中记录答案（[LC 76](../../LeetCode/LeetCode_76/)、LC 209 原型）：
+扩张到条件满足，然后收缩到不能再缩，收缩过程中记录答案（[LC 76](../../leetcode/leetcode_76/)、LC 209 原型）：
 
 ```cpp
 int l = 0, best = INT_MAX;
@@ -84,9 +84,9 @@ for (int r = 0; r < n; r++) {
 
 **答案记录位置**是这类题的标志：收缩的每一步都可能是最优解，所以必须在内层 `while` 里记录，而不是等收缩结束。
 
-LC 76 的完整实现（欠账计数 `less` 维护覆盖性，$O(1)$ 判断）见[题解](../../LeetCode/LeetCode_76/)第 3 节。
+LC 76 的完整实现（欠账计数 `less` 维护覆盖性，$O(1)$ 判断）见[题解](../../leetcode/leetcode_76/)第 3 节。
 
-代表题：[LC 209](https://leetcode.cn/problems/minimum-size-subarray-sum/)、[LC 76](../../LeetCode/LeetCode_76/)、[LC 1234. 替换子串得到平衡字符串](https://leetcode.cn/problems/replace-the-substring-for-balanced-string/)。
+代表题：[LC 209](https://leetcode.cn/problems/minimum-size-subarray-sum/)、[LC 76](../../leetcode/leetcode_76/)、[LC 1234. 替换子串得到平衡字符串](https://leetcode.cn/problems/replace-the-substring-for-balanced-string/)。
 
 ---
 
@@ -132,7 +132,7 @@ for (int r = 0; r < n; r++) {
 
 ## 6. 题目索引
 
-- [LeetCode 76. 最小覆盖子串](../../LeetCode/LeetCode_76/) — 形态二（最短）的代表，含与 LC 560 的单调性对照
-- [LeetCode 560. 和为 K 的子数组](../../LeetCode/LeetCode_560/) — 反例：恰好型 + 负数，滑窗失效，用前缀和 + 哈希表
-- [LeetCode 239. 滑动窗口最大值](../../LeetCode/LeetCode_239/) — 定长窗口 + 单调队列维护最值
+- [LeetCode 76. 最小覆盖子串](../../leetcode/leetcode_76/) — 形态二（最短）的代表，含与 LC 560 的单调性对照
+- [LeetCode 560. 和为 K 的子数组](../../leetcode/leetcode_560/) — 反例：恰好型 + 负数，滑窗失效，用前缀和 + 哈希表
+- [LeetCode 239. 滑动窗口最大值](../../leetcode/leetcode_239/) — 定长窗口 + 单调队列维护最值
 - 待补充：LC 3、LC 209、LC 424、LC 438 刷到后持续更新

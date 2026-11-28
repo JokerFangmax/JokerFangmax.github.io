@@ -18,6 +18,12 @@ description: "物理仿真第二周课堂笔记"
 
 ---
 
+{{< concept_flow title="一个刚体时间步：先算速度，再处理约束" >}}
+外力推进 | 用重力等外力预测线速度和角速度。
+求解约束 | 关节和接触产生约束冲量，修正会穿透或违反关节的速度。
+更新位姿 | 用修正后的速度推进位置和朝向；具体积分器决定离散化细节。
+{{< /concept_flow >}}
+
 ## 1. 这两讲在讲什么？
 
 这两份课件实际上围绕一个主线展开：
@@ -61,9 +67,9 @@ description: "物理仿真第二周课堂笔记"
 
 因此，刚体上某个粒子在刚体局部坐标系中的固定位置记为 $\mathbf{b}_i$，那么它在世界坐标中的位置是：
 
-$
+$$
 \mathbf{x}_i(t) = \mathbf{x}(t) + \mathbf{R}(t)\mathbf{b}_i
-$
+$$
 
 这个式子非常重要，它表达了一个事实：
 
@@ -76,17 +82,17 @@ $
 
 课件中指出，我们可以调整 body frame，使得
 
-$
+$$
 \sum_i m_i \mathbf{b}_i = \mathbf{0}
-$
+$$
 
 这意味着：body frame 的原点选在质心上。
 
 这样做的好处是：
 
-$
+$$
 \sum_i m_i \mathbf{x}_i(t) = m\mathbf{x}(t)
-$
+$$
 
 也就是说，$\mathbf{x}(t)$ 直接就是整个刚体的质心轨迹。
 
@@ -105,15 +111,15 @@ $
 
 质心的线速度定义最直接：
 
-$
+$$
 \mathbf{v}(t) = \dot{\mathbf{x}}(t)
-$
+$$
 
 线加速度则是：
 
-$
+$$
 \mathbf{a}(t) = \ddot{\mathbf{x}}(t)
-$
+$$
 
 ---
 
@@ -123,82 +129,82 @@ $
 
 因为 $\mathbf{R}(t)\in SO(3)$，它不是任意矩阵，而必须满足：
 
-$
+$$
 \mathbf{R}\mathbf{R}^T = \mathbf{I}
-$
+$$
 
 对时间求导可得：
 
-$
+$$
 \dot{\mathbf{R}}\mathbf{R}^T + \mathbf{R}\dot{\mathbf{R}}^T = 0
-$
+$$
 
 故:
 
-$
+$$
 \dot{\mathbf{R}}\mathbf{R}^T = -(\dot{\mathbf{R}}\mathbf{R}^T)^T
-$
+$$
 
 因此 $\dot{\mathbf{R}}\mathbf{R}^T$ 是一个**反对称矩阵**。这里可以稍微展开一下：
 
 三维反对称矩阵 $\mathbf{A}$ 满足 $\mathbf{A}^T=-\mathbf{A}$，所以它的对角线元素一定为 $0$，而非对角线元素成相反数。也就是说，它一定可以写成
 
-$
+$$
 \mathbf{A}=
 \begin{bmatrix}
 0 & -a_3 & a_2\\
 a_3 & 0 & -a_1\\
 -a_2 & a_1 & 0
 \end{bmatrix}
-$
+$$
 
 这样的形式。这个矩阵实际上只由 $a_1,a_2,a_3$ 三个独立参数决定，所以我们自然可以把它们收集成一个向量
 
-$
+$$
 \mathbf{a}=
 \begin{bmatrix}
 a_1\\
 a_2\\
 a_3
 \end{bmatrix}
-$
+$$
 
 并记
 
-$
+$$
 [\mathbf{a}] =
 \begin{bmatrix}
 0 & -a_3 & a_2\\
 a_3 & 0 & -a_1\\
 -a_2 & a_1 & 0
 \end{bmatrix}
-$
+$$
 
 这个记号叫做向量 $\mathbf{a}$ 的**叉乘矩阵**（也常叫 hat map）。它的意义是：对任意向量 $\mathbf{u}$，矩阵乘法 $[\mathbf{a}]\mathbf{u}$ 的结果，恰好等于向量叉乘 $\mathbf{a}\times\mathbf{u}$。
 
 因此，任意三维反对称矩阵都可以唯一对应某个向量。在这里，我们就把
 
-$
+$$
 \dot{\mathbf{R}}\mathbf{R}^T = [\boldsymbol{\omega}]
-$
+$$
 
 其中 $\boldsymbol{\omega}$ 就是角速度向量，于是有：
 
-$
+$$
 \dot{\mathbf{R}} = [\boldsymbol{\omega}]\mathbf{R}
-$
+$$
 
 其中 $[\boldsymbol{\omega}]$ 是由角速度向量构成的叉乘矩阵，满足：
 
-$
+$$
 [\boldsymbol{\omega}]\mathbf{u} = \boldsymbol{\omega}\times \mathbf{u}
-$
+$$
 
 所以常写成：
 
-$
+$$
 \dot{\mathbf{R}} = \boldsymbol{\omega} \times \mathbf{R}
-$
+$$
 
 这说明：
 
@@ -210,21 +216,21 @@ $
 
 由
 
-$
+$$
 \mathbf{x}_i = \mathbf{x} + \mathbf{R}\mathbf{b}_i
-$
+$$
 
 求导：
 
-$
+$$
 \mathbf{v}_i = \mathbf{v} + \dot{\mathbf{R}}\mathbf{b}_i
-$
+$$
 
 代入 $\dot{\mathbf{R}} = [\boldsymbol{\omega}]\mathbf{R}$：
 
-$
+$$
 \mathbf{v}_i = \mathbf{v} + \boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})
-$
+$$
 
 这条公式特别值得记住：
 
@@ -242,9 +248,9 @@ $
 
 继续对速度求导：
 
-$
+$$
 \mathbf{a}_i = \mathbf{a} + \dot{\boldsymbol{\omega}}\times (\mathbf{x}_i - \mathbf{x}) + \boldsymbol{\omega}\times\big(\boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})\big)
-$
+$$
 
 其中三项分别表示：
 
@@ -269,9 +275,9 @@ $
 
 对整个刚体，所有外力求和得到：
 
-$
+$$
 \sum_i \mathbf{f}_i = m\mathbf{a}
-$
+$$
 
 这和单个质点的牛顿第二定律形式一致，只不过这里的 $m$ 是整体质量，$\mathbf{a}$ 是质心加速度。
 
@@ -281,33 +287,33 @@ $
 
 关于质心取矩：
 
-$
+$$
 \sum_i (\mathbf{x}_i - \mathbf{x}) \times \mathbf{f}_i = \mathbf{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times \mathbf{I}\boldsymbol{\omega}
-$
+$$
 
 左边是**外力矩**，右边是**角动量变化率**。
 
 这个式子也常写成
 
-$
+$$
 \boldsymbol{\tau} = \mathbf{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times (\mathbf{I}\boldsymbol{\omega})
-$
+$$
 
 下面补一下它的推导。
 
 先从最基本的角动量定理出发。在惯性系里，
 
-$
+$$
 \boldsymbol{\tau} = \frac{d\mathbf{L}}{dt}
-$
+$$
 
 其中 $\mathbf{L}$ 是刚体关于质心的角动量。
 
 对于刚体，如果我们在**刚体坐标系**下描述它，那么惯性张量 $\mathbf{I}$ 是常数，因此
 
-$
+$$
 \mathbf{L} = \mathbf{I}\boldsymbol{\omega}
-$
+$$
 
 这一步要注意：这个式子最方便的理解方式是在物体系里，因为物体系跟着刚体一起转，此时各质点坐标不变，所以 $\mathbf{I}$ 不随时间变化。
 
@@ -317,71 +323,71 @@ $
 
 设某个几何向量在世界系和物体系中的坐标分别为 $\mathbf{a}^{world}$ 和 $\mathbf{a}^{body}$，则
 
-$
+$$
 \mathbf{a}^{world} = \mathbf{R}\mathbf{a}^{body}
-$
+$$
 
 这里的 $\mathbf{R}$ 表示刚体姿态从物体系到世界系的变换。它之所以属于 $SO(3)$，不是额外假设，而是因为刚体运动必须保持长度和夹角不变，所以对任意向量 $\mathbf{u},\mathbf{v}$，都有
 
-$
+$$
 (\mathbf{R}\mathbf{u})\cdot(\mathbf{R}\mathbf{v}) = \mathbf{u}\cdot\mathbf{v}
-$
+$$
 
 因此 $\mathbf{R}^T\mathbf{R}=\mathbf{I}$。再加上这里描述的是纯旋转而不是镜像翻转，所以 $\det(\mathbf{R})=1$，于是 $\mathbf{R}\in SO(3)$。这也就是为什么前面 3.2 节可以从 $\mathbf{R}\in SO(3)$ 推出角速度矩阵。
 
 现在对
 
-$
+$$
 \mathbf{a}^{world} = \mathbf{R}\mathbf{a}^{body}
-$
+$$
 
 两边求导：
 
-$
+$$
 \frac{d\mathbf{a}^{world}}{dt}=
 \dot{\mathbf{R}}\mathbf{a}^{body} + \mathbf{R}\frac{d\mathbf{a}^{body}}{dt}
-$
+$$
 
 再利用前面 3.2 节得到的
 
-$
+$$
 \dot{\mathbf{R}} = [\boldsymbol{\omega}]\mathbf{R}
-$
+$$
 
 可得
 
-$
+$$
 \dot{\mathbf{R}}\mathbf{a}^{body}=
 [\boldsymbol{\omega}]\mathbf{R}\mathbf{a}^{body}=
 [\boldsymbol{\omega}]\mathbf{a}^{world}=
 \boldsymbol{\omega}\times \mathbf{a}^{world}
-$
+$$
 
 所以最原始、最不容易混淆的形式其实是
 
-$
+$$
 \frac{d\mathbf{a}^{world}}{dt}=
 \boldsymbol{\omega}\times \mathbf{a}^{world}
 +
 \mathbf{R}\frac{d\mathbf{a}^{body}}{dt}
-$
+$$
 
 这时右边第二项里的 $\mathbf{R}$ **并没有消失**。它的作用是：把“在物体系里算出来的导数坐标”重新变回世界系坐标，好让右边两项都和左边一样，在同一个坐标系里相加。
 
 很多教材会把它简写成
 
-$
+$$
 \left(\frac{d\mathbf{a}}{dt}\right)_{world}=
 \left(\frac{d\mathbf{a}}{dt}\right)_{body}
 +
 \boldsymbol{\omega}\times \mathbf{a}
-$
+$$
 
 这只是记号上的简化。这里
 
-$
+$$
 \left(\frac{d\mathbf{a}}{dt}\right)_{body}
-$
+$$
 
 严格来说指的是“先在物体系里求导，再把结果看成同一个几何向量带回世界系后的表示”。所以这不是单纯的分量导数，而是一个已经做过坐标转换的几何量。也正因如此，初看时会让人误以为右边少了一个 $\mathbf{R}$。
 
@@ -389,74 +395,74 @@ $
 
 顺便看一下它和 3.3 节的关系。3.3 节中，对刚体上固定点有
 
-$
+$$
 \mathbf{x}_i - \mathbf{x} = \mathbf{R}\mathbf{b}_i
-$
+$$
 
 其中 $\mathbf{b}_i$ 是该点在物体系中的固定坐标，所以
 
-$
+$$
 \frac{d\mathbf{b}_i}{dt} = 0
-$
+$$
 
 代入上面的带 $\mathbf{R}$ 版本，就得到
 
-$
+$$
 \frac{d}{dt}(\mathbf{x}_i - \mathbf{x})=
 \boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})
 +
 \mathbf{R}\cdot 0=
 \boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})
-$
+$$
 
 也就是
 
-$
+$$
 \mathbf{v}_i - \mathbf{v}=
 \boldsymbol{\omega}\times (\mathbf{x}_i-\mathbf{x})
-$
+$$
 
 所以 3.3 节并不是额外的新内容，而正是这个求导公式在“该向量在物体系中固定不变”这一特殊情形下的直接应用。
 
 把 $\mathbf{a}$ 换成角动量 $\mathbf{L}$，就有
 
-$
+$$
 \left(\frac{d\mathbf{L}}{dt}\right)_{world}=
 \left(\frac{d\mathbf{L}}{dt}\right)_{body}
 +
 \boldsymbol{\omega}\times \mathbf{L}
-$
+$$
 
 又因为在物体系里 $\mathbf{I}$ 是常数，
 
-$
+$$
 \left(\frac{d\mathbf{L}}{dt}\right)_{body}=
 \left(\frac{d}{dt}(\mathbf{I}\boldsymbol{\omega})\right)_{body}=
 \mathbf{I}\dot{\boldsymbol{\omega}}
-$
+$$
 
 所以
 
-$
+$$
 \boldsymbol{\tau}=
 \left(\frac{d\mathbf{L}}{dt}\right)_{world}=
 \mathbf{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times \mathbf{L}=
 \mathbf{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times (\mathbf{I}\boldsymbol{\omega})
-$
+$$
 
 这就得到了 Euler 方程。
 
 这个公式很关键。和初等力学里常见的
 
-$
+$$
 \boldsymbol{\tau} = I\alpha
-$
+$$
 
 相比，它多出来了一个非线性项：
 
-$
+$$
 \boldsymbol{\omega}\times \mathbf{I}\boldsymbol{\omega}
-$
+$$
 
 原因是：
 
@@ -466,9 +472,9 @@ $
 
 可以把新增项
 
-$
+$$
 \boldsymbol{\omega}\times (\mathbf{I}\boldsymbol{\omega})
-$
+$$
 
 理解成：虽然在物体系里只看到 $\mathbf{I}\dot{\boldsymbol{\omega}}$，但由于整个坐标系本身也在以 $\boldsymbol{\omega}$ 转动，所以角动量向量在惯性系里还会额外“被带着转”，这就是这个叉乘项的来源。
 
@@ -480,9 +486,9 @@ $
 
 课件中给出惯性张量：
 
-$
+$$
 \mathbf{I} \triangleq \sum_i -m_i [\mathbf{x}_i - \mathbf{x}]^2
-$
+$$
 
 这里本质上是惯性矩阵的标准表达，其中`[x_i-x]`是前面定义的矩阵表示。更重要的是理解它的意义：
 
@@ -499,92 +505,92 @@ $
 
 如果刚体局部坐标系中的惯性张量是 $\mathbf{I}_b$，那么世界系下：
 
-$
+$$
 \mathbf{I} = \mathbf{R}\mathbf{I}_b\mathbf{R}^T
-$
+$$
 
 这个式子最好也补一下推导，不然会像是直接背结论。
 
 在物体系里，刚体上第 $i$ 个质点相对质心的位置记为 $\mathbf{b}_i$。变换到世界系后，
 
-$
+$$
 \mathbf{x}_i - \mathbf{x} = \mathbf{R}\mathbf{b}_i
-$
+$$
 
 而惯性张量的定义是
 
-$
+$$
 \mathbf{I} = \sum_i -m_i[\mathbf{x}_i-\mathbf{x}]^2
-$
+$$
 
 所以关键就在于，如何把 $[\mathbf{x}_i-\mathbf{x}]$ 改写成 $\mathbf{b}_i$ 的形式。
 
 这里要用到叉乘矩阵在旋转下的一个性质：
 
-$
+$$
 [\mathbf{R}\mathbf{u}] = \mathbf{R}[\mathbf{u}]\mathbf{R}^T
-$
+$$
 
 为什么这条式子成立？因为对任意向量 $\mathbf{v}$，
 
-$
+$$
 [\mathbf{R}\mathbf{u}]\mathbf{v}=
 (\mathbf{R}\mathbf{u})\times \mathbf{v}
-$
+$$
 
 另一方面，由于旋转矩阵会保持叉乘结构，
 
-$
+$$
 (\mathbf{R}\mathbf{u})\times (\mathbf{R}\mathbf{w})=
 \mathbf{R}(\mathbf{u}\times \mathbf{w})
-$
+$$
 
 令 $\mathbf{w}=\mathbf{R}^T\mathbf{v}$，则 $\mathbf{v}=\mathbf{R}\mathbf{w}$，于是
 
-$
+$$
 (\mathbf{R}\mathbf{u})\times \mathbf{v}=
 (\mathbf{R}\mathbf{u})\times (\mathbf{R}\mathbf{w})=
 \mathbf{R}(\mathbf{u}\times \mathbf{w})=
 \mathbf{R}[\mathbf{u}]\mathbf{w}=
 \mathbf{R}[\mathbf{u}]\mathbf{R}^T\mathbf{v}
-$
+$$
 
 由于这对任意 $\mathbf{v}$ 都成立，所以
 
-$
+$$
 [\mathbf{R}\mathbf{u}] = \mathbf{R}[\mathbf{u}]\mathbf{R}^T
-$
+$$
 
 把 $\mathbf{u}$ 换成 $\mathbf{b}_i$，就得到
 
-$
+$$
 [\mathbf{x}_i-\mathbf{x}]=
 [\mathbf{R}\mathbf{b}_i]=
 \mathbf{R}[\mathbf{b}_i]\mathbf{R}^T
-$
+$$
 
 于是
 
-$
+$$
 [\mathbf{x}_i-\mathbf{x}]^2=
 (\mathbf{R}[\mathbf{b}_i]\mathbf{R}^T)(\mathbf{R}[\mathbf{b}_i]\mathbf{R}^T)=
 \mathbf{R}[\mathbf{b}_i]^2\mathbf{R}^T
-$
+$$
 
 代回惯性张量定义：
 
-$
+$$
 \mathbf{I}=
 \sum_i -m_i[\mathbf{x}_i-\mathbf{x}]^2=
 \sum_i -m_i\mathbf{R}[\mathbf{b}_i]^2\mathbf{R}^T=
 \mathbf{R}\left(\sum_i -m_i[\mathbf{b}_i]^2\right)\mathbf{R}^T
-$
+$$
 
 而括号里的东西正是物体系惯性张量 $\mathbf{I}_b$，因此
 
-$
+$$
 \mathbf{I} = \mathbf{R}\mathbf{I}_b\mathbf{R}^T
-$
+$$
 
 这非常重要，因为实际仿真中通常：
 
@@ -602,15 +608,15 @@ $
 
 课件把刚体动力学抽象成一个 ODE：
 
-$
+$$
 \dot{\mathbf{q}} = \mathbf{F}(\mathbf{q}; t)
-$
+$$
 
 其中状态变量可以写作：
 
-$
+$$
 \mathbf{q} = (\mathbf{x}, \mathbf{R}, \mathbf{v}, \boldsymbol{\omega})
-$
+$$
 
 于是一个刚体仿真器在每个时间步要做的事就是：
 
@@ -642,9 +648,9 @@ $
 
 前面课程已经讲过：一个**单刚体**可以用它的 body frame 来描述，其状态通常写成
 
-$
+$$
 q_i=(x_i, R_i),
-$
+$$
 
 其中：
 
@@ -700,9 +706,9 @@ $
 
 因此，关节约束的数量通常等于：
 
-$
+$$
 \text{约束数} = 6 - \text{允许的相对自由度数}.
-$
+$$
 
 例如：
 
@@ -736,9 +742,9 @@ $
 
 课件用一个 pendulum（摆）说明 joint frame 的思想。摆杆如果被当作一个 2D 刚体，它的状态可写成
 
-$
+$$
 q=(x,y,\theta).
-$
+$$
 
 如果它完全自由，那么 $(x,y,\theta)$ 可以任意取值；但实际上摆杆的一端被铰接在世界中的一个固定点上，因此这些变量不是独立的。
 
@@ -749,15 +755,15 @@ $
 
 则该连接点在世界中的位置为
 
-$
+$$
 x + R(\theta)b.
-$
+$$
 
 由于这个点必须和支点重合，所以必须满足
 
-$
+$$
 \phi(q)=x+R(\theta)b-c=0.
-$
+$$
 
 这就是一个标准的 **holonomic constraint**：它直接把构型变量 $q$ 约束住。
 
@@ -770,12 +776,12 @@ $
 
 如果把它展开到二维，通常会得到两个标量约束：
 
-$
+$$
 \begin{cases}
 x + (R(\theta)b)_x - c_x = 0, \\
 y + (R(\theta)b)_y - c_y = 0.
 \end{cases}
-$
+$$
 
 这样原本二维自由刚体的 3 个自由度就被约束掉 2 个，只剩 1 个自由度，也就是摆角。
 
@@ -796,9 +802,9 @@ Prismatic joint 只允许子刚体相对父刚体：
 
 设子 frame 原点相对父 frame 原点的位置向量为
 
-$
+$$
 r = p_c - p_p.
-$
+$$
 
 如果这是一个 prismatic joint，那么：
 
@@ -810,17 +816,17 @@ $
 
 #### （1）横向位移为 0
 
-$
+$$
 e_2^T (p_c-p_p)=0.
-$
+$$
 
 #### （2）相对角度为 0
 
 二维里设父、子刚体朝向分别为 $\theta_p, \theta_c$，则
 
-$
+$$
 \theta_c-\theta_p=0.
-$
+$$
 
 这两个约束总共去掉了 2 个自由度，而二维两个刚体的相对运动原本有 3 个自由度，因此还剩 1 个自由度，也就是沿滑轨方向的平移。
 
@@ -858,9 +864,9 @@ $
 
 例如 3D 中，一个 link 的状态可以写成
 
-$
+$$
 q_i=(x_i,R_i).
-$
+$$
 
 如果有 $n$ 个 link，就会有 $n$ 套这样的变量。它们在一开始都被当成“自由刚体”，这就是“最大坐标”的含义。
 
@@ -892,15 +898,15 @@ $
 
 标准形式是
 
-$
+$$
 \phi(q,t)=0,
-$
+$$
 
 若不显含时间，则写作
 
-$
+$$
 \phi(q)=0.
-$
+$$
 
 其中 $q$ 是系统的配置变量，如位置、角度、旋转等。
 
@@ -931,9 +937,9 @@ Holonomic constraint 限制的是**位置/构型**；
 
 Nonholonomic constraint 往往限制的是**速度**，典型形式是
 
-$
+$$
 A(q)\dot q = 0,
-$
+$$
 
 它不一定能积分成某个 $\phi(q)=0$ 的位置约束。
 
@@ -954,9 +960,9 @@ Reduced coordinates 的思想是：
 
 例如双摆可以直接用
 
-$
+$$
 q=(\theta_1,\theta_2)
-$
+$$
 
 来描述，而不需要为每根杆都写一个 $(x,R)$。
 
@@ -987,7 +993,7 @@ $
 
 ---
 
-#### 6.10 这一节的最终总结
+### 6.10 这一节的最终总结
 
 这一节内容可以压缩成一句话：
 
@@ -1015,9 +1021,9 @@ $
 
 上一章已经讲过：在 maximal coordinates 里，每个 link 都先被当成自由刚体，然后每个关节都写成一个 holonomic constraint：
 
-$
+$$
 \phi(q_p,q_c)=0.
-$
+$$
 
 这个式子本质上只是一个**几何关系**，它告诉我们：
 
@@ -1043,15 +1049,15 @@ $
 
 也就是说，我们不直接说：
 
-$
+$$
 \phi(q)=0
-$
+$$
 
 而是定义一个势能：
 
-$
+$$
 V(q)=\frac12 k\,\phi(q)\cdot\phi(q),
-$
+$$
 
 其中 $k>0$ 是一个很大的刚度参数。
 
@@ -1094,16 +1100,16 @@ $
 
 在力学、变分法和连续体推导里，经常同时看到 $d$ 和 $\delta$，它们形式相似，但语境不同。
 
-#### 1. $d$：微分，强调变量本身的微小变化
+## 1. $d$：微分，强调变量本身的微小变化
 例如
-$
+$$
 df = \frac{df}{dx}dx
-$
+$$
 这里的 $dx$ 表示自变量发生了一个微小改变量。  
 如果变量随时间演化，还常写成
-$
+$$
 dx = \dot x\,dt
-$
+$$
 因此，$d$ 更常用于：
 
 - 普通微积分
@@ -1112,11 +1118,11 @@ $
 
 ---
 
-#### 2. $\delta$：变分，强调“试探性扰动”
+## 2. $\delta$：变分，强调“试探性扰动”
 例如
-$
+$$
 \delta V = \nabla V \cdot \delta x
-$
+$$
 这里的 $\delta x$ 不一定表示系统真的会这样运动，而是：
 
 > 在当前状态附近，人为施加一个无穷小的允许扰动，研究量的一阶变化。
@@ -1131,27 +1137,27 @@ $
 
 ---
 
-#### 3. 一个直观例子
+## 3. 一个直观例子
 
 若粒子当前真实速度沿 $x$ 方向，则经过小时间 $dt$ 的真实位移是
 
-$
+$$
 dx = \dot x\,dt
-$
+$$
 
 这属于微分语境。
 
 但如果我们为了分析系统，额外取一个 $y$ 方向的小扰动
 
-$
+$$
 \delta x = (0,\varepsilon)
-$
+$$
 
 哪怕系统当前并不会真的往 $y$ 方向运动，这仍然是一个合法的“试探性扰动”，属于变分语境。
 
 ---
 
-#### 4. 一句话总结
+## 4. 一句话总结
 
 可以把它简单记成：
 
@@ -1165,7 +1171,7 @@ $
 
 ---
 
-#### 5. 为什么虚功原理里用 $\delta$
+## 5. 为什么虚功原理里用 $\delta$
 
 虚功原理关心的是：
 
@@ -1183,9 +1189,9 @@ $
 
 设刚体发生一个虚位移 $\delta q$，则势能变化 $\delta V$ 应满足：
 
-$
+$$
 \delta V \equiv - f \cdot \delta q.
-$
+$$
 
 这个式子非常重要，它说的是：
 
@@ -1193,70 +1199,70 @@ $
 
 一维里大家熟悉：
 
-$
+$$
 f=-\frac{dV}{dx}.
-$
+$$
 
 这里则是在刚体位姿空间里的更一般版本。
 
 ---
 
-## 7.4 先推导平动力：线性约束力怎么来
+### 7.4 先推导平动力：线性约束力怎么来
 
 课件第 40 页先只考虑平移虚位移 $\delta x$。
 
 ---
 
-### 7.4.1 势能写法
+#### 7.4.1 势能写法
 
 我们有
 
-$
+$$
 V(q)=\frac12 k\,\phi(q)\cdot\phi(q).
-$
+$$
 
 定义
 
-$
+$$
 \lambda := k\phi(q).
-$
+$$
 
 注意这里的 $\lambda$ 暂时不是拉格朗日乘子，而更像是“弹簧响应量”，只是记号上长得类似。
 
 于是对 $x$ 的虚位移，势能变分可写成：
 
-$
+$$
 \delta V=
 \left(\frac{\partial \phi}{\partial x}\right)^T \lambda \cdot \delta x.
-$
+$$
 
 课件把
 
-$
+$$
 J_v := \frac{\partial \phi}{\partial x}
-$
+$$
 
 看成线性部分的 Jacobian。于是：
 
-$
+$$
 \delta V = J_v^T\lambda \cdot \delta x.
-$
+$$
 
 根据虚功定义
 
-$
+$$
 \delta V = -f\cdot \delta x,
-$
+$$
 
 可知约束产生的线力为
 
-$
+$$
 f_{constraint} = -J_v^T\lambda.
-$
+$$
 
 ---
 
-### 7.4.2 直觉解释
+#### 7.4.2 直觉解释
 
 这个式子和很多优化/机器人学里的 Jacobian transpose force 很像。
 
@@ -1269,15 +1275,15 @@ $
 
 因此
 
-$
+$$
 -J_v^T\lambda
-$
+$$
 
 就是作用在刚体平动上的约束恢复力。
 
 ---
 
-## 7.5 再推导转动力矩：为什么会出现 $J_\omega$
+### 7.5 再推导转动力矩：为什么会出现 $J_\omega$
 
 只考虑平移还不够，因为刚体还有旋转。  
 课件第 41–44 页就是在推导：  
@@ -1285,13 +1291,13 @@ $
 
 ---
 
-### 7.5.1 刚体旋转的虚位移怎么表示
+#### 7.5.1 刚体旋转的虚位移怎么表示
 
 课件采用：
 
-$
+$$
 \delta R = \delta r \times R
-$
+$$
 
 这里：
 
@@ -1300,116 +1306,116 @@ $
 
 这和前面讲刚体运动学时
 
-$
+$$
 \dot R = \omega \times R
-$
+$$
 
 是同一种思想：  
 角速度或小旋转向量都可以通过叉乘矩阵来作用在旋转矩阵上。
 
 ---
 
-### 7.5.2 势能对旋转的变分
+#### 7.5.2 势能对旋转的变分
 
 课件把与旋转有关的那部分整理成。(这里因为 $R$ 是矩阵，所以“标量对矩阵求导”后面要配双点积 `:`)
 
-$
+$$
 \delta V=
 \sum_i \left(\frac{\partial \phi_i}{\partial R}\lambda_i\right) : \delta R= 
 \sum_i \left(\frac{\partial \phi_i}{\partial R}\lambda_i\right) :([\delta r]R)
-$
+$$
 
 这里课件中间其实做了一个重要变形：先把右边的 $R$ 挪到左边，方便后面把式子改写成“某个向量与 $\delta r$ 的内积”。
 
 要用到的恒等式是
 
-$
+$$
 A:(BC) = (AC^T):B
-$
+$$
 
 令
 
-$
+$$
 A=\frac{\partial \phi_i}{\partial R}\lambda_i,\qquad
 B=[\delta r],\qquad
 C=R
-$
+$$
 
 则
 
-$
+$$
 \left(\frac{\partial \phi_i}{\partial R}\lambda_i\right):([\delta r]R)=
 \left(\left(\frac{\partial \phi_i}{\partial R}\lambda_i\right)R^T\right):[\delta r]
-$
+$$
 
 所以旋转部分的势能变分可以先写成
 
-$
+$$
 \delta V_{rot}=
 \sum_i \left(\left(\frac{\partial \phi_i}{\partial R}\lambda_i\right)R^T\right):[\delta r]
-$
+$$
 
 接下来再把“矩阵和叉乘矩阵的双点积”变成普通向量内积。也就是说，后面真正要做的是把每一项都改写成:
 
-$
+$$
 \text{某个 3D 向量}\cdot \delta r
-$
+$$
 
 ---
 
-## 7.6 为什么课件要单独推导那个矩阵恒等式
+### 7.6 为什么课件要单独推导那个矩阵恒等式
 
 课件第 42–43 页中间插入的，其实不是一个可有可无的小技巧，而是把 7.5.2 最后一行公式继续往下推的关键。
 
 前面我们已经得到了
 
-$
+$$
 \delta V_{rot}=
 \sum_i \left(\left(\frac{\partial \phi_i}{\partial R}\lambda_i\right)R^T\right):[\delta r]
-$
+$$
 
 现在的问题是：右边还是“矩阵 : 矩阵”的形式，但我们最终想要的是像
 
-$
+$$
 \delta V_{rot} = (\text{某个力矩向量})\cdot \delta r
-$
+$$
 
 这样的普通向量内积。为此，课件才会单独推一个矩阵恒等式。
 
 对任意矩阵 $A\in\mathbb{R}^{3\times 3}$ 和向量 $b\in\mathbb{R}^3$，有
 
-$
+$$
 A:[b]=
 (A_{32}-A_{23},\,A_{13}-A_{31},\,A_{21}-A_{12})\cdot b
-$
+$$
 
 也就是说，只有 $A$ 的反对称部分会对 $A:[b]$ 有贡献。则上式也可写成
 
-$
+$$
 A:[b] = [A^T-A]\cdot b
-$
+$$
 
 这个恒等式可以直接验证。因为
 
-$
+$$
 [b]=
 \begin{bmatrix}
 0 & -b_3 & b_2\\
 b_3 & 0 & -b_1\\
 -b_2 & b_1 & 0
 \end{bmatrix}
-$
+$$
 
 于是
 
-$
+$$
 \begin{aligned}
 A:[b]
 &= \sum_{m,n} A_{mn}[b]_{mn} \\
 &= A_{12}(-b_3)+A_{13}b_2+A_{21}b_3+A_{23}(-b_1)+A_{31}(-b_2)+A_{32}b_1 \\
 &= (A_{32}-A_{23})b_1+(A_{13}-A_{31})b_2+(A_{21}-A_{12})b_3
 \end{aligned}
-$
+$$
 
 这正是上面的向量内积形式。
 
@@ -1426,38 +1432,38 @@ $
 
 现在把它套回 7.5.2。令
 
-$
+$$
 M_i :=
 \left(\frac{\partial \phi_i}{\partial R}\lambda_i\right)R^T
-$
+$$
 
 则
 
-$
+$$
 M_i:[\delta r]=
 (M_i^T-M_i)\cdot \delta r
-$
+$$
 
 因此
 
-$
+$$
 \delta V_{rot}=
 \sum_i (M_i^T-M_i)\cdot \delta r
-$
+$$
 
 再把 $\lambda_i$ 提出来：
 
-$
+$$
 M_i^T-M_i=
 \lambda_i\left(
 R\left(\frac{\partial \phi_i}{\partial R}\right)^T-
 \left(\frac{\partial \phi_i}{\partial R}\right)R^T
 \right)
-$
+$$
 
 所以
 
-$
+$$
 \delta V_{rot}=
 \sum_i
 \lambda_i\,
@@ -1465,40 +1471,40 @@ $
 R\left(\frac{\partial \phi_i}{\partial R}\right)^T-
 \left(\frac{\partial \phi_i}{\partial R}\right)R^T
 \right)\cdot \delta r
-$
+$$
 
 这说明对于每个标量约束 $\phi_i$，它对应的旋转 Jacobian 行向量可以定义为
 
-$
+$$
 (J_\omega)_i^T:=
 \left(
 R\left(\frac{\partial \phi_i}{\partial R}\right)^T-
 \left(\frac{\partial \phi_i}{\partial R}\right)R^T
 \right)
-$
+$$
 
 于是总的旋转势能变分就写成
 
-$
+$$
 \delta V_{rot}=
 J_\omega^T\lambda \cdot \delta r
-$
+$$
 
 这才是 7.5.2 最后一行更准确的写法。前面写成 $: [\delta r]$ 只是推导过程中的中间形态，还没有真正化成力矩向量。
 
 于是按照虚功定义
 
-$
+$$
 \delta V = -\tau \cdot \delta r,
-$
+$$
 
 就得到约束产生的力矩：
 
-$
+$$
 \tau_{constraint} = -J_\omega^T \lambda.
-$
+$$
 
-### 7.6.1 对比总结
+#### 7.6.1 对比总结
 和线性情况完全平行：
 - $J_v$ 把平移变化映射到约束误差变化；
 - $J_\omega$ 把旋转变化映射到约束误差变化；
@@ -1506,28 +1512,28 @@ $
 
 于是，约束的广义力可以统一写成：
 
-$
+$$
 \text{generalized constraint force}=-
 \begin{bmatrix}
 J_v^T \\
 J_\omega^T
 \end{bmatrix}
 \lambda.
-$
+$$
 
 ---
 
-## 7.7 约束力最终如何进入 Newton–Euler 方程
+### 7.7 约束力最终如何进入 Newton–Euler 方程
 
 课件第 44 页给出本章最重要的结果之一。
 
 原本自由刚体的 Newton–Euler 方程是：
 
-$
+$$
 f = ma,
 \qquad
 \tau = I\dot\omega + \omega \times I\omega.
-$
+$$
 
 加入约束以后，约束会额外施加：
 
@@ -1536,13 +1542,13 @@ $
 
 所以动力学方程变成：
 
-$
+$$
 f - J_v^T\lambda = ma,
-$
+$$
 
-$
+$$
 \tau - J_\omega^T\lambda = I\dot\omega + \omega \times I\omega.
-$
+$$
 
 这两个式子非常关键，因为它告诉你：
 
@@ -1550,24 +1556,24 @@ $
 
 ---
 
-## 7.8 这一段背后的真正结构: ***核心步骤总结***
+### 7.8 这一段背后的真正结构: ***核心步骤总结***
 
 到这里，其实整章已经可以总结成一条清晰链路：
 
 ### 第一步：先有几何约束
-$
+$$
 \phi(q)=0
-$
+$$
 
 ### 第二步：把它变成弹簧能量
-$
+$$
 V(q)=\frac12 k\,\phi(q)\cdot\phi(q)
-$
+$$
 
 ### 第三步：定义响应量
-$
+$$
 \lambda = k\phi(q)
-$
+$$
 
 ### 第四步：对位姿求变分
 得到：
@@ -1575,34 +1581,34 @@ $
 - 旋转对应 $J_\omega$
 
 ### 第五步：通过虚功得到广义力
-$
+$$
 f_c = -J_v^T\lambda,\qquad
 \tau_c = -J_\omega^T\lambda
-$
+$$
 
 ### 第六步：把它们加进 Newton–Euler
-$
+$$
 f + f_c = ma,\qquad
 \tau + \tau_c = I\dot\omega + \omega\times I\omega
-$
+$$
 
 这就是 compliance constraints 的完整逻辑。
 
 ---
 
-## 7.9 3D Pendulum 例子：把抽象公式落地
+### 7.9 3D Pendulum 例子：把抽象公式落地
 
 课件第 45–51 页给了一个 3D pendulum 的具体例子。这里是整章最值得真正吃透的地方，因为前面的所有抽象符号都在这里变成具体几何量。
 
 ---
 
-### 7.9.1 问题设置
+#### 7.9.1 问题设置
 
 课件考虑的约束是：
 
-$
+$$
 \phi(q)=x+Rb-c.
-$
+$$
 
 其中：
 
@@ -1619,13 +1625,13 @@ $
 
 ---
 
-### 7.9.2 为什么这是一个 3 维约束
+#### 7.9.2 为什么这是一个 3 维约束
 
 因为
 
-$
+$$
 \phi(q)\in\mathbb{R}^3.
-$
+$$
 
 也就是说：
 
@@ -1640,27 +1646,27 @@ $
 
 ---
 
-## 7.10 这个例子里的 $J_v$ 是什么
+### 7.10 这个例子里的 $J_v$ 是什么
 
 课件第 45 页直接给出：
 
-$
+$$
 J_v = \frac{\partial \phi}{\partial x} = I.
-$
+$$
 
 为什么这么简单？
 
 因为
 
-$
+$$
 \phi(q)=x+Rb-c
-$
+$$
 
 对 $x$ 求导，就是单位矩阵(向量对向量求导)：
 
-$
+$$
 \frac{\partial \phi}{\partial x}=I.
-$
+$$
 
 直觉上也很好懂：
 
@@ -1671,165 +1677,165 @@ $
 
 ---
 
-## 7.11 这个例子里的 $J_\omega$ 为什么是 $-[Rb]$
+### 7.11 这个例子里的 $J_\omega$ 为什么是 $-[Rb]$
 
 课件第 46–49 页其实是在用更直观的方式推导这一点。
 
 ---
 
-### 7.11.1 先把势能变分写成沿真实运动的一小步
+#### 7.11.1 先把势能变分写成沿真实运动的一小步
 
 前面 7.4 到 7.6 是从一般变分公式出发推导 $J_v,J_\omega$。到了这个具体例子，其实还可以更直观：直接看刚体在一个极小时间 $\delta t$ 内真实走了一小步时，势能如何变化。
 
 仍然从
 
-$
+$$
 V(q)=\frac12 k\,\phi(q)\cdot\phi(q),\qquad
 \lambda = k\phi(q)
-$
+$$
 
 出发。沿着系统当前运动方向前进一个极小时间 $\delta t$，有
 
-$
+$$
 \delta V=
 \dot V\,\delta t=
 k\phi\cdot\dot\phi\,\delta t=
 \lambda\cdot\dot\phi\,\delta t
-$
+$$
 
 所以关键就变成：这个例子里的 $\dot\phi$ 是什么。
 
 注意约束函数
 
-$
+$$
 \phi(q)=x+Rb-c
-$
+$$
 
 对时间求导：
 
-$
+$$
 \dot\phi = \dot x + \dot R b
-$
+$$
 
 又因为
 
-$
+$$
 \dot x = v,\qquad
 \dot R = \omega \times R
-$
+$$
 
 所以
 
-$
+$$
 \dot\phi = v + \omega \times (Rb)
-$
+$$
 
 这其实就是连接点 $x+Rb$ 的世界速度。也就是说: 约束误差的变化率，正好等于“被约束那个点”此刻想要运动的速度。
 
 ---
 
-### 7.11.2 再把它拆成平移项和转动项
+#### 7.11.2 再把它拆成平移项和转动项
 
 把上面的 $\dot\phi$ 代回去：
 
-$
+$$
 \delta V=
 \lambda\cdot\dot\phi\,\delta t=
 \lambda\cdot v\,\delta t+
 \lambda\cdot(\omega\times (Rb))\,\delta t
-$
+$$
 
 先看第一项。因为
 
-$
+$$
 \delta x = v\,\delta t
-$
+$$
 
 所以
 
-$
+$$
 \lambda\cdot v\,\delta t=
 \lambda\cdot \delta x
-$
+$$
 
 这说明
 
-$
+$$
 J_v^T\lambda = \lambda
-$
+$$
 
 也就是
 
-$
+$$
 J_v = I
-$
+$$
 
 这和 7.10 的结果一致。
 
 再看第二项。利用标量三重积恒等式
 
-$
+$$
 \lambda\cdot(\omega\times (Rb))=
 ((Rb)\times \lambda)\cdot \omega
-$
+$$
 
 而根据叉乘矩阵定义，
 
-$
+$$
 (Rb)\times \lambda = [Rb]\lambda
-$
+$$
 
 再记
 
-$
+$$
 \delta r = \omega\,\delta t
-$
+$$
 
 于是
 
-$
+$$
 \lambda\cdot(\omega\times (Rb))\,\delta t=
 ([Rb]\lambda)\cdot \delta r
-$
+$$
 
 综合起来，
 
-$
+$$
 \delta V=
 \lambda\cdot \delta x+
 ([Rb]\lambda)\cdot \delta r
-$
+$$
 
 和虚功写法
 
-$
+$$
 \delta V = J_v^T\lambda\cdot \delta x + J_\omega^T\lambda\cdot \delta r
-$
+$$
 
 逐项比较，就得到
 
-$
+$$
 J_v^T\lambda = \lambda,\qquad
 J_\omega^T\lambda = [Rb]\lambda
-$
+$$
 
 因此
 
-$
+$$
 J_v = I,\qquad
 J_\omega^T = [Rb],\qquad
 J_\omega = -[Rb]
-$
+$$
 
 最后一个等号利用了叉乘矩阵的反对称性：
 
-$
+$$
 [Rb]^T = -[Rb]
-$
+$$
 
 所以这个具体例子里的 Jacobian 可以写成
 
-$
+$$
 J=
 \begin{bmatrix}
 J_v & J_\omega
@@ -1837,23 +1843,23 @@ J_v & J_\omega
 \begin{bmatrix}
 I & -[Rb]
 \end{bmatrix}
-$
+$$
 
 这就是课件第 48–49 页的结论。
 
 ---
 
-## 7.12 为什么 $J^T\lambda$ 恰好等于“力 + 力矩”
+### 7.12 为什么 $J^T\lambda$ 恰好等于“力 + 力矩”
 
 课件第 50 页继续说明：
 
-$
+$$
 J^T\lambda=
 \begin{bmatrix}
 \lambda\\
 Rb\times \lambda
 \end{bmatrix}.
-$
+$$
 
 这说明：
 
@@ -1870,25 +1876,25 @@ $
 
 ---
 
-## 7.13 最终检查：它真的是一个弹簧恢复力吗
+### 7.13 最终检查：它真的是一个弹簧恢复力吗
 
 课件第 51 页做了一个一致性检查。既然
 
-$
+$$
 \lambda = k\phi,
-$
+$$
 
 那约束施加的力就是
 
-$
+$$
 -J_v^T\lambda = -\lambda = -k\phi.
-$
+$$
 
 而约束施加的力矩就是
 
-$
+$$
 -J_\omega^T\lambda = Rb \times (-\lambda) = Rb\times(-k\phi).
-$
+$$
 
 这恰好和一个弹簧施加在连接点上的恢复力完全一致：  
 如果连接点偏离支点，就有一个指向回去的弹簧力，并且该点力对刚体中心产生力矩。
@@ -1897,28 +1903,28 @@ $
 
 ---
 
-## 7.14 这一章真正想让你掌握什么
+### 7.14 这一章真正想让你掌握什么
 
 如果不想陷在公式细节里，我建议你把本章记成下面这四句话。
 
-### 1. 几何约束可以先软化成弹簧能量
-$
+## 1. 几何约束可以先软化成弹簧能量
+$$
 V(q)=\frac12 k\phi(q)\cdot\phi(q)
-$
+$$
 
-### 2. 力来自势能的负梯度
+## 2. 力来自势能的负梯度
 平移给出线力，旋转给出力矩。
 
-### 3. Jacobian 是“约束误差对位姿变化的敏感度”
+## 3. Jacobian 是“约束误差对位姿变化的敏感度”
 - $J_v$：对平移的敏感度
 - $J_\omega$：对旋转的敏感度
 
-### 4. $J^T\lambda$ 就是广义约束力
+## 4. $J^T\lambda$ 就是广义约束力
 它会自然进入 Newton–Euler 方程。
 
 ---
 
-## 7.15 最终总结
+### 7.15 最终总结
 
 本章完成了从**关节几何约束**到**动力学约束力**的转换。
 
@@ -1994,23 +2000,23 @@ $
 
 其连续形式写成：
 
-$
+$$
 m I_{3\times 3}\, a = f - J^T \lambda
-$
+$$
 
-$
+$$
 I \dot\omega + \omega \times I\omega = \tau - J_\omega^T \lambda
-$
+$$
 
 课件把它们合并成一个更紧凑的广义形式时，严格来说更合适的写法应该是：
 
-$
+$$
 M \dot \nu + J^T \lambda = \text{external and inertial terms}
-$
+$$
 
 把质量矩阵和广义加速度明确写开，就是
 
-$
+$$
 \begin{pmatrix}
 mI_{3\times 3} & \\
 & I
@@ -2025,21 +2031,21 @@ J^T\lambda=
 f\\
 \tau-\omega\times I\omega
 \end{pmatrix}
-$
+$$
 
 其中
 
-$
+$$
 \nu \sim \begin{bmatrix} v \\ \omega \end{bmatrix}
-$
+$$
 
 表示把线速度和角速度拼起来得到的**广义速度**。所以左边这一项本质上是“质量矩阵乘以广义加速度”。
 
 如果坚持用传统记号，把广义速度写成 $\dot q$，那么这里就应写成
 
-$
+$$
 M \ddot q + J^T \lambda = \text{external and inertial terms}
-$
+$$
 
 这里：
 
@@ -2070,13 +2076,13 @@ $
 
 于是，离散后方程被整理成
 
-$
+$$
 M \nu' + J^T \mu = b
-$
+$$
 
 把它按平移/转动两部分展开，课件写成
 
-$
+$$
 \begin{pmatrix}
 mI_{3\times 3} & \\
 & I
@@ -2091,13 +2097,13 @@ hJ^T\lambda=
 hf+mv\\
 h(\tau-\omega\times I\omega)+I\omega
 \end{pmatrix}
-$
+$$
 
 其中课件定义了
 
-$
+$$
 \mu = h\lambda.
-$
+$$
 
 这里：
 
@@ -2113,15 +2119,15 @@ $
 
 因为离散方程里，外力通常会以“冲量”形式出现：
 
-$
+$$
 h f,\quad h \tau
-$
+$$
 
 所以约束项也很自然地按同样尺度处理，写成
 
-$
+$$
 \mu = h\lambda
-$
+$$
 
 这样一来，约束项就不再像连续时间里那样是“瞬时力”，而更像：
 
@@ -2138,9 +2144,9 @@ $
 
 因为当前只有
 
-$
+$$
 M \dot q' + J^T \mu = b
-$
+$$
 
 这里未知量有两个：
 
@@ -2155,30 +2161,30 @@ $
 
 如果完全照搬上一讲的 compliance 形式，可以写
 
-$
+$$
 \lambda = k\phi(q)
-$
+$$
 
 但课件指出：  
 **直接显式使用这个式子，数值上不够稳定；更稳定的是把约束也做隐式离散。** 
 
 于是大意上会写成：
 
-$
+$$
 \mu = hk\,\phi(q + h\dot q')
-$
+$$
 
 再对 $\phi$ 做一阶线性化：
 
-$
+$$
 \phi(q+h\dot q') \approx \phi(q) + h J(q)\dot q'
-$
+$$
 
 代入并整理后，课件给出第二个方程：
 
-$
+$$
 kJ(q)\dot q' - \frac{1}{h^2}\mu = -\frac{k}{h}\phi
-$
+$$
 
 这一步非常重要，它说明：
 
@@ -2192,7 +2198,7 @@ $
 
 课件第 6 页把两部分拼起来，得到一个平衡的线性系统：
 
-$
+$$
 \begin{bmatrix}
 M & J^T \\
 kJ & -\frac{1}{h^2}I
@@ -2205,7 +2211,7 @@ kJ & -\frac{1}{h^2}I
 b\\
 -\frac{k}{h}\phi
 \end{bmatrix}
-$
+$$
 
 这是本章最关键的方程之一。
 
@@ -2216,9 +2222,9 @@ $
 这个系统建议你这样记。
 
 #### 第一行：动力学平衡
-$
+$$
 M\dot q' + J^T\mu = b
-$
+$$
 
 表示：
 
@@ -2230,9 +2236,9 @@ $
 > **约束冲量会改变速度。**
 
 #### 第二行：约束一致性
-$
+$$
 kJ\dot q' - \frac{1}{h^2}\mu = -\frac{k}{h}\phi
-$
+$$
 
 表示：
 
@@ -2270,13 +2276,13 @@ $
 课件第 8 页做了一个关键重参数化：  
 把第二行整体除以 $k$，并引入
 
-$
+$$
 c = \frac{1}{k}
-$
+$$
 
 得到更好条件的系统：
 
-$
+$$
 \begin{bmatrix}
 M & J^T\\
 J & -\frac{c}{h^2}I
@@ -2289,7 +2295,7 @@ J & -\frac{c}{h^2}I
 b\\
 -\frac{\phi}{h}
 \end{bmatrix}
-$
+$$
 
 这就是课件说的 **compliance constraints**。
 
@@ -2322,14 +2328,14 @@ $
 
 所以整体质量矩阵 $M$ 是一个块对角矩阵：
 
-$
+$$
 M=
 \begin{bmatrix}
 M_1 & & \\
 & M_2 & \\
 & & M_3
 \end{bmatrix}
-$
+$$
 
 因为在 maximal coordinates 下，每个刚体自己的惯性是独立的。
 
@@ -2374,7 +2380,7 @@ link 1 和 link 3 有约束 $\phi_{13}$，
 
 核心公式是 compliance 形式：
 
-$
+$$
 \begin{bmatrix}
 M & J^T\\
 J & -\frac{c}{h^2}I
@@ -2387,7 +2393,7 @@ J & -\frac{c}{h^2}I
 b\\
 -\frac{\phi}{h}
 \end{bmatrix}
-$
+$$
 
 它奠定了后面处理**碰撞、接触和摩擦**的统一框架。
 
@@ -2579,22 +2585,22 @@ $
 课件第 17 页回顾了：  
 设 $J_p$ 是刚体上点 $p$ 的 Jacobian，那么接触点速度满足：
 
-$
+$$
 v_p = J_p
 \begin{bmatrix}
 v\\
 \omega
 \end{bmatrix}
 = J_p \dot q
-$
+$$
 
 其中 $\dot q$ 是刚体广义速度。
 
 如果你联系上一讲的 3D pendulum，这其实就是同一件事：
 
-$
+$$
 v_p = v + \omega \times (p-x)
-$
+$$
 
 只不过现在我们把它抽象成 Jacobian 形式 $J_p\dot q$。
 
@@ -2611,21 +2617,21 @@ $
 
 于是课件第 17 页把接触点速度转到局部 frame：
 
-$
+$$
 v_p^B = {R_c}^T J_p \dot q
-$
+$$
 
 并定义
 
-$
+$$
 J_c := {R_c}^T J_p
-$
+$$
 
 于是
 
-$
+$$
 v_p^B = J_c \dot q
-$
+$$
 
 这就是 Contact Jacobian。
 
@@ -2635,9 +2641,9 @@ $
 
 这个式子非常值得记住：
 
-$
+$$
 v_p^B = J_c\dot q
-$
+$$
 
 表示：
 
@@ -2658,17 +2664,17 @@ $
 
 设局部接触力为
 
-$
+$$
 \lambda_p^B = {R_c}^T \lambda_p
-$
+$$
 
 那么其诱导的广义力为
 
-$
+$$
 J_p^T \lambda_p=
 J_p^T R_c \lambda_p^B=
 {J_c}^T \lambda_p^B
-$
+$$
 
 这一步特别关键，因为它表明：
 
@@ -2683,14 +2689,14 @@ $
 建议你把这两条背下来：
 
 #### 速度映射
-$
+$$
 v_p^B = J_c\dot q
-$
+$$
 
 #### 力映射
-$
+$$
 Q_{contact} = {J_c}^T \lambda_p^B
-$
+$$
 
 这里 $Q_{contact}$ 是作用在刚体广义坐标上的力/力矩。
 
@@ -2705,7 +2711,7 @@ $
 
 对一个无关节、单刚体的简单情形，块系统写成：
 
-$
+$$
 \begin{bmatrix}
 M & {J_c}^T\\
 J_c & 0
@@ -2718,7 +2724,7 @@ J_c & 0
 b\\
 v_p^B
 \end{bmatrix}
-$
+$$
 
 这个式子表面看像上一章的关节约束系统，但这里还没有真正写完，因为：
 
@@ -2752,9 +2758,9 @@ $
 
 关节约束通常是双边约束：
 
-$
+$$
 \phi(q)=0
-$
+$$
 
 意思是系统必须始终满足，往正负两边偏都不允许。
 
@@ -2773,15 +2779,15 @@ $
 
 课件第 20 页先考虑 frictionless contact。此时局部接触力只保留法向分量：
 
-$
+$$
 \lambda_p^B = (0,0,\lambda_n)
-$
+$$
 
 局部接触速度则写成：
 
-$
+$$
 v_p^B = (?, ?, v_n)
-$
+$$
 
 因为在无摩擦情形下：
 
@@ -2797,9 +2803,9 @@ $
 #### 情况 A：物体保持接触
 此时地面需要提供非负法向力来阻止继续穿透，因此：
 
-$
+$$
 \lambda_n \ge 0,\qquad v_n=0
-$
+$$
 
 解释：
 
@@ -2811,9 +2817,9 @@ $
 #### 情况 B：物体脱离接触
 如果物体本来就有离开地面的趋势，那么地面不该继续施力：
 
-$
+$$
 \lambda_n = 0,\qquad v_n \ge 0
-$
+$$
 
 解释：
 
@@ -2826,7 +2832,7 @@ $
 
 课件这里其实是在说：接触问题不是单独只求一个 $\lambda_n$，而是把**动力学未知量**和**接触未知量**一起放进一个块矩阵系统里。单个法向接触时，可以写成
 
-$
+$$
 \begin{pmatrix}
 M & J_c^T\\
 J_c & 0
@@ -2843,7 +2849,7 @@ b\\
 ?\\
 v_n
 \end{pmatrix}
-$
+$$
 
 这个公式的意思是：
 
@@ -2861,15 +2867,15 @@ $
 
 课件第 23 页把两种情况合并成：
 
-$
+$$
 0 \le \lambda_n \perp v_n \ge 0
-$
+$$
 
 即：
 
-$
+$$
 \lambda_n \ge 0,\qquad v_n \ge 0,\qquad \lambda_n v_n = 0.
-$
+$$
 
 这里的“$\perp$”表示互补（complementary）。
 
@@ -2908,15 +2914,15 @@ $
 #### Case 1：假设无接触
 设
 
-$
+$$
 \lambda_n=0
-$
+$$
 
 先解动力学，看结果是否满足
 
-$
+$$
 v_n\ge 0
-$
+$$
 
 如果是，说明这个假设自洽。
 
@@ -2925,15 +2931,15 @@ $
 #### Case 2：假设有接触
 设
 
-$
+$$
 v_n=0
-$
+$$
 
 再解系统，看算出的接触力是否满足
 
-$
+$$
 \lambda_n\ge 0
-$
+$$
 
 如果是，也自洽。
 
@@ -2978,9 +2984,9 @@ $
 
 于是总组合数就是：
 
-$
+$$
 2^m
-$
+$$
 
 课件第 28 页明确写出其复杂度是指数级。
 
@@ -3006,9 +3012,9 @@ $
 
 核心条件是：
 
-$
+$$
 0\le \lambda_n \perp v_n \ge 0
-$
+$$
 
 这比普通等式约束更复杂，也解释了为什么接触求解通常比关节约束更难。
 
@@ -3041,9 +3047,9 @@ $
 
 例如对于 3 个接触点，初始状态可以写成：
 
-$
+$$
 (N,N,N)
-$
+$$
 
 这里 $N$ 表示 no contact，$Y$ 表示 in contact。
 
@@ -3056,9 +3062,9 @@ $
 
 例如当前状态是
 
-$
+$$
 (N,N,N)
-$
+$$
 
 更新第一个点时：
 
@@ -3067,9 +3073,9 @@ $
 
 选定后可能变成
 
-$
+$$
 (Y,N,N)
-$
+$$
 
 然后再去更新第二个点、第三个点。
 
@@ -3211,13 +3217,13 @@ BGS 的核心思想可以概括为：
 
 课件第 35 页把局部接触力与速度分解成：
 
-$
+$$
 \lambda_p^B = (\lambda_t,\lambda_n)
-$
+$$
 
-$
+$$
 v_p^B = (v_t,v_n)
-$
+$$
 
 其中：
 
@@ -3237,9 +3243,9 @@ $
 
 如果没有接触，那么当然没有摩擦力：
 
-$
+$$
 \lambda_t=0,\qquad \lambda_n=0,\qquad v_n\ge 0
-$
+$$
 
 这和前面无摩擦时完全一致。
 
@@ -3251,13 +3257,13 @@ $
 
 其条件是：
 
-$
+$$
 \|\lambda_t\|\le \mu \lambda_n,\qquad \lambda_n>0
-$
+$$
 
-$
+$$
 v_t=0,\qquad v_n=0
-$
+$$
 
 解释如下：
 
@@ -3277,22 +3283,22 @@ $
 
 此时：
 
-$
+$$
 \|\lambda_t\| = \mu \lambda_n,\qquad \lambda_n>0
-$
+$$
 
 而且摩擦力方向与滑动方向相反：
 
-$
+$$
 \frac{v_t}{\|v_t\|}=
 -\frac{\lambda_t}{\|\lambda_t\|}
-$
+$$
 
 同时仍有
 
-$
+$$
 v_n=0
-$
+$$
 
 这正是经典库仑摩擦：
 
@@ -3325,9 +3331,9 @@ $
 
 从条件
 
-$
+$$
 \|\lambda_t\|\le \mu \lambda_n
-$
+$$
 
 可以看出：  
 对于给定法向力 $\lambda_n$，允许的切向摩擦力形成一个圆盘；在三维力空间里，这些圆盘沿法向叠起来，就是一个圆锥。
@@ -3383,19 +3389,19 @@ $
 对某个切向方向，考虑：
 
 #### Case 1：静摩擦
-$
+$$
 -\mu\lambda_n \le \lambda_x \le \mu\lambda_n,\qquad v_x=0
-$
+$$
 
 #### Case 2.1：向一个方向滑动
-$
+$$
 \lambda_x=-\mu\lambda_n,\qquad v_x\ge 0
-$
+$$
 
 #### Case 2.2：向另一个方向滑动
-$
+$$
 \lambda_x=\mu\lambda_n,\qquad v_x\le 0
-$
+$$
 
 这就把原本二维切向上的圆盘约束，拆成了两个独立坐标轴上的“区间 + 互补”约束。
 
@@ -3415,15 +3421,15 @@ $
 
 真正的库仑摩擦要求的是整个切向向量满足
 
-$
+$$
 \|\lambda_t\|\le \mu\lambda_n
-$
+$$
 
 滑动时还要满足
 
-$
+$$
 \lambda_t = -\mu\lambda_n\frac{v_t}{\|v_t\|}
-$
+$$
 
 也就是：
 
@@ -3438,9 +3444,9 @@ $
 
 因为对于每个切向分量 $\lambda_x$，它被限制在一个区间里：
 
-$
+$$
 [-\mu\lambda_n,\ \mu\lambda_n]
-$
+$$
 
 多个切向分量组合起来，就形成了一个盒子，而不再是圆盘/圆锥。
 
@@ -3627,9 +3633,9 @@ boxed LCP 的本质是：
 
 这就是为什么会有：
 
-$
+$$
 \mathbf{J}^T\lambda
-$
+$$
 
 这样的项直接进入动力学方程。
 
@@ -3639,9 +3645,9 @@ $
 
 这就是互补条件：
 
-$
+$$
 0 \le \lambda_n \perp v_n \ge 0
-$
+$$
 
 这一句几乎可以看作接触动力学的灵魂公式。
 
@@ -3671,63 +3677,63 @@ $
 
 ### 17.1 刚体点的位置、速度、加速度
 
-$
+$$
 \mathbf{x}_i = \mathbf{x} + \mathbf{R}\mathbf{b}_i
-$
+$$
 
-$
+$$
 \mathbf{v}_i = \mathbf{v} + \boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})
-$
+$$
 
-$
+$$
 \mathbf{a}_i = \mathbf{a} + \dot{\boldsymbol{\omega}}\times (\mathbf{x}_i - \mathbf{x}) + \boldsymbol{\omega}\times \big(\boldsymbol{\omega}\times (\mathbf{x}_i - \mathbf{x})\big)
-$
+$$
 
 ### 17.2 旋转矩阵导数
 
-$
+$$
 \dot{\mathbf{R}} = [\boldsymbol{\omega}]\mathbf{R}
-$
+$$
 
 ### 17.3 Newton–Euler 方程
 
-$
+$$
 \sum_i \mathbf{f}_i = m\mathbf{a}
-$
+$$
 
-$
+$$
 \sum_i (\mathbf{x}_i - \mathbf{x})\times \mathbf{f}_i = \mathbf{I}\dot{\boldsymbol{\omega}} + \boldsymbol{\omega}\times \mathbf{I}\boldsymbol{\omega}
-$
+$$
 
 ### 17.4 世界系惯性张量
 
-$
+$$
 \mathbf{I} = \mathbf{R}\mathbf{I}_b\mathbf{R}^T
-$
+$$
 
 ### 17.5 柔顺约束势能
 
-$
+$$
 V = \frac{1}{2}k\,\phi(\mathbf{q})\cdot \phi(\mathbf{q})
-$
+$$
 
-$
+$$
 \lambda = k\phi(\mathbf{q})
-$
+$$
 
 ### 17.6 3D 摆的 Jacobian
 
-$
+$$
 \phi(\mathbf{q}) = \mathbf{x} + \mathbf{R}\mathbf{b} - \mathbf{c}
-$
+$$
 
-$
+$$
 \mathbf{J} = [\mathbf{I}, -[\mathbf{R}\mathbf{b}]]
-$
+$$
 
 ### 17.7 Compliance constraint 的离散线性系统
 
-$
+$$
 \begin{bmatrix}
 \mathbf{M} & \mathbf{J}^T \\
 \mathbf{J} & -\frac{c}{h^2}\mathbf{I}
@@ -3741,29 +3747,29 @@ $
 \mathbf{b} \\
 -\frac{\phi}{h}
 \end{bmatrix}
-$
+$$
 
 ### 17.8 无摩擦接触互补条件
 
-$
+$$
 0 \le \lambda_n \perp v_n \ge 0
-$
+$$
 
 ### 17.9 静摩擦与动摩擦
 
 静摩擦：
 
-$
+$$
 \|\boldsymbol{\lambda}_t\| \le \mu \lambda_n,
 \quad \mathbf{v}_t = 0
-$
+$$
 
 滑动摩擦：
 
-$
+$$
 \|\boldsymbol{\lambda}_t\| = \mu \lambda_n,
 \quad \text{方向与 } \mathbf{v}_t \text{ 相反}
-$
+$$
 
 ---
 

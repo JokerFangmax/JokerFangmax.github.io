@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §6.1-6.3 精读——Ax=λx 与特征方程 det(
 
 # 线性代数 10：特征值与对角化
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §6.1–6.3。前置：[LA 09](../LA_09_determinants/)——行列式篇结尾留下的那座桥 det(A−λI)=0，本篇正式过桥。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §6.1–6.3。前置：[LA 09](../la_09_determinants/)——行列式篇结尾留下的那座桥 det(A−λI)=0，本篇正式过桥。
 
 ---
+
+{{< concept_flow title="特征向量把反复乘矩阵变简单" >}}
+选中特征方向 | Av=λv，作用后只改变尺度和可能的方向。
+重复作用 | A²v=λ²v，进一步得到 Aᵏv=λᵏv。
+组合各方向 | 有足够独立特征向量时，把初值分解后分别计算；否则不能直接套对角化。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -183,7 +189,7 @@ $$
 |----------|------|---------|--------|
 | 对称 | $S^T=S$ | 实数 | $\lambda$ 全**实** |
 | 反对称 | $A^T=-A$ | 纯虚数 | $\lambda$ 全**纯虚** |
-| 正交 | $Q^TQ=I$ | 单位圆 $|\lambda|=1$ | $|\lambda|=1$ |
+| 正交 | $Q^TQ=I$ | 单位圆 $\vert \lambda\vert =1$ | $\vert \lambda\vert =1$ |
 
 这三条不止是类比，是 §6.4（LA_11）要证的定理；这些家族的特征向量还互相垂直。本篇先记账。
 
@@ -787,4 +793,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 11：对称矩阵与正定矩阵](../LA_11_symmetric_positive_definite/)*
+*下一篇：[线性代数 11：对称矩阵与正定矩阵](../la_11_symmetric_positive_definite/)*

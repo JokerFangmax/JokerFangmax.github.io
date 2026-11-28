@@ -76,9 +76,9 @@ Lattice Boltzmann Method（LBM）就是这个回答。
 
 第 4 页直接写出宏观方法里最重的一步：
 
-$
+$$
 \nabla^2 p = \nabla \cdot u
-$
+$$
 
 这就是 projection 过程中要解的全局椭圆方程。
 
@@ -107,23 +107,23 @@ $
 
 LBM 的第一步观念转换，就是不再直接把“速度场”和“压力场”当作基本未知量，而改用 **particle distribution function**：
 
-$
+$$
 f(\mathbf{x}, \mathbf{v}, t).
-$
+$$
 
 课件第 5 页给出了这个量以及三个最重要的宏观矩：
 
-$
+$$
 \rho = \int f\, d\mathbf{v},
-$
+$$
 
-$
+$$
 \rho \mathbf{u} = \int \mathbf{v} f\, d\mathbf{v},
-$
+$$
 
-$
+$$
 p = \frac{1}{3}\int |\mathbf{v}-\mathbf{u}|^2 f\, d\mathbf{v}.
-$
+$$
 fileciteturn9file0
 
 ### 3.1 这个分布函数到底在表示什么？
@@ -162,9 +162,9 @@ $
 
 课件第 6 页给出了 Boltzmann transport equation 的形式：
 
-$
+$$
 \frac{\partial f}{\partial t} + \mathbf{v}\cdot \nabla f = \Omega(f) + \mathbf{F}\cdot \nabla_v f.
-$
+$$
 
 
 这条方程其实可以分成三部分理解：
@@ -242,17 +242,17 @@ $
 
 于是每个网格单元里，不再只存一个速度向量，而是存 9 个分布值：
 
-$
+$$
 f_i(x,t), \quad i=0,\dots,8.
-$
+$$
 
 然后宏观量由这些离散和来近似：
 
-$
+$$
 \rho = \sum_i f_i(x,t),
 \qquad
 \rho u = \sum_i c_i f_i(x,t).
-$
+$$
 
 
 ### 6.2 为什么要这样做？
@@ -308,9 +308,9 @@ $
 
 课件第 12 页给出了最经典的 BGK（单松弛时间）碰撞模型：
 
-$
+$$
 \frac{\partial f}{\partial t} = - \frac{f - f^{eq}}{\tau}.
-$
+$$
 
 它的意思很直观：
 
@@ -320,9 +320,9 @@ $
 
 离散化后，课件写成：
 
-$
+$$
 f(\cdot, t+1) = (1-\omega)f + \omega f^{eq},
-$
+$$
 
 其中 $\omega$ 是和 $\tau$ 相关的松弛参数。
 
@@ -349,9 +349,9 @@ $
 
 课件第 13 页给出一个非常重要的关系：
 
-$
+$$
 \nu = c_s^2(\tau - 0.5).
-$
+$$
 
 这里 $\nu$ 是运动黏度，$c_s$ 是格子声速。
 
@@ -377,9 +377,9 @@ $
 
 课件第 14 页讲 streaming：
 
-$
+$$
 f_i^*(x + c_i, t+1) = f_i(x,t).
-$
+$$
 
 这句公式非常像“把第 $i$ 个方向上的分布，沿着对应速度 $c_i$ 直接搬到邻居格点”。
 

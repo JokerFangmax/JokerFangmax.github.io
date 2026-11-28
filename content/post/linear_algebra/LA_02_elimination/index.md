@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §2.1-2.3 精读——行图景与列图景、主
 
 # 线性代数 02：消元法——解 Ax=b 的核心算法
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.1–2.3。前置：[LA 01](../LA_01_vectors_dot_products/)（线性组合、$Ax$ 的行/列双视角）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.1–2.3。前置：[LA 01](../la_01_vectors_dot_products/)（线性组合、$Ax$ 的行/列双视角）。
 
 ---
+
+{{< concept_flow title="消元不是猜答案：消掉一个未知数" >}}
+两条方程 | x+y=3，2x+3y=8。
+第二行减两倍第一行 | 得到 y=2；这一步保持解集不变。
+回代 | 从 x+y=3 得到 x=1。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -363,4 +369,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 03：矩阵运算与逆矩阵](../LA_03_matrix_operations_inverse/)*
+*下一篇：[线性代数 03：矩阵运算与逆矩阵](../la_03_matrix_operations_inverse/)*

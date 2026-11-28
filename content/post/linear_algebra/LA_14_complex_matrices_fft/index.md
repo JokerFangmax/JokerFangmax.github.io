@@ -12,19 +12,25 @@ description: "Strang 第 5 版 §9.1-9.3 精读——复数与 n 次单位根（
 
 # 线性代数 14：复矩阵、Hermitian 与 FFT
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §9.1–9.3。前置：[LA 13](../LA_13_linear_transformations/)（循环矩阵被 Fourier 基对角化的预告）。本篇是复数世界的完整入场券：全系列用惯的转置 $T$ 在此升级为共轭转置 $H$，而压轴的 FFT 被 Strang 称为"上个世纪最有价值的数值算法"。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §9.1–9.3。前置：[LA 13](../la_13_linear_transformations/)（循环矩阵被 Fourier 基对角化的预告）。本篇是复数世界的完整入场券：全系列用惯的转置 $T$ 在此升级为共轭转置 $H$，而压轴的 FFT 被 Strang 称为"上个世纪最有价值的数值算法"。
 
 ---
 
+{{< concept_flow title="四点 FFT：拆开再合并" >}}
+输入 [1, 2, 3, 4] | 偶下标组 [1, 3]，奇下标组 [2, 4]。
+两次二点变换 | 分别得到 [4, −2] 与 [6, −2]。
+用旋转因子合并 | 采用负指数约定，结果是 [10, −2+2i, −2, −2−2i]。
+{{< /concept_flow >}}
+
 ## 1. 这一篇解决什么问题？
 
-[LA 10](../LA_10_eigenvalues_diagonalization/) 早已撞见这堵墙：$90°$ 旋转矩阵 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 没有实特征值——特征方程 $\lambda^2+1=0$ 在 $\mathbb R$ 里无解，而在 $\mathbb C$ 里答案是 $\lambda=\pm i$，特征向量 $(1,\pm i)$。Strang 开章明义：**即使矩阵是实的，特征值与特征向量也常常是复的**——完整的线性代数必须包含复数（"每个 $n\times n$ 方阵有 $n$ 个特征值"这句话本身就是代数基本定理，没有复数它不成立）。
+[LA 10](../la_10_eigenvalues_diagonalization/) 早已撞见这堵墙：$90°$ 旋转矩阵 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ 没有实特征值——特征方程 $\lambda^2+1=0$ 在 $\mathbb R$ 里无解，而在 $\mathbb C$ 里答案是 $\lambda=\pm i$，特征向量 $(1,\pm i)$。Strang 开章明义：**即使矩阵是实的，特征值与特征向量也常常是复的**——完整的线性代数必须包含复数（"每个 $n\times n$ 方阵有 $n$ 个特征值"这句话本身就是代数基本定理，没有复数它不成立）。
 
 本篇三步走：
 
 1. **复数速成**（§9.1）：从 $i^2=-1$ 到 Euler 公式 $e^{i\theta}=\cos\theta+i\sin\theta$，核心道具是 $n$ 次单位根 $1,w,w^2,\dots,w^{n-1}$——离散 Fourier 变换的全部原料；
 2. **实 → 复词典**（§9.2）：把全系列的 $T$ 换成 $H$（共轭转置），对称 → Hermitian、正交 → 酉——**实特征值与正交特征向量这两大好性质原封不动地保留**；
-3. **Fourier 矩阵与 FFT**（§9.3）：全书最重要的复矩阵 $F_n$。[LA 13](../LA_13_linear_transformations/) 埋下的"循环矩阵被 $F$ 对角化"在此完整兑现，而 FFT 把乘 $F_n$ 的成本从 $n^2$ 次乘法砍到 $\tfrac12 n\log_2 n$。
+3. **Fourier 矩阵与 FFT**（§9.3）：全书最重要的复矩阵 $F_n$。[LA 13](../la_13_linear_transformations/) 埋下的"循环矩阵被 $F$ 对角化"在此完整兑现，而 FFT 把乘 $F_n$ 的成本从 $n^2$ 次乘法砍到 $\tfrac12 n\log_2 n$。
 
 一句话主线（Strang 自评 unforgettable words）：
 
@@ -37,7 +43,7 @@ description: "Strang 第 5 版 §9.1-9.3 精读——复数与 n 次单位根（
 | LA 10 复特征值 | 旋转矩阵 $\lambda=\pm i$、特征向量 $(1,\pm i)$ | §3 共轭成对定理 |
 | LA 12 §5 正常矩阵 | $A^TA=AA^T$ 的矩阵"最像对称" | §6 正常 ⟺ 可酉对角化 |
 | LA 13 循环矩阵 | $P$ 特征向量 $=F$ 列、卷积定理预告 | §8–9 全套兑现 |
-| [LA 08](../LA_08_least_squares_gram_schmidt/) Hadamard | $H_{2n}$ 递推与 FFT 分治同构 | §9.4 |
+| [LA 08](../la_08_least_squares_gram_schmidt/) Hadamard | $H_{2n}$ 递推与 FFT 分治同构 | §9.4 |
 | LA 11 DST/DCT | 正弦族是实数世界的 Fourier | §7 复指数统一版 |
 
 ---
@@ -203,7 +209,7 @@ $$
 
 | 实数世界 $\mathbb R^n$ | 复数世界 $\mathbb C^n$ |
 |---|---|
-| 长度 $\|x\|^2=x_1^2+\cdots+x_n^2$ | $\|z\|^2=\|z_1\|^2+\cdots+\|z_n\|^2$ |
+| 长度 $\Vert x\Vert ^2=x_1^2+\cdots+x_n^2$ | $\Vert z\Vert ^2=\Vert z_1\Vert ^2+\cdots+\Vert z_n\Vert ^2$ |
 | 转置 $(A^T)_{ij}=A_{ji}$ | 共轭转置 $(A^H)_{ij}=\bar A_{ji}$ |
 | 内积 $x^Ty$ | 内积 $u^Hv$（次序有讲究） |
 | $(Ax)^Ty=x^T(A^Ty)$ | $(Au)^Hv=u^H(A^Hv)$ |
@@ -211,7 +217,7 @@ $$
 | 对称 $S=S^T$，$S=Q\Lambda Q^T$ | Hermitian $S=S^H$，$S=U\Lambda U^H$ |
 | 反对称 $K^T=-K$ | 反 Hermitian $K^H=-K$ |
 | 正交 $Q^TQ=I$ | 酉 $U^HU=I$ |
-| $\|Qx\|=\|x\|$ | $\|Uz\|=\|z\|$ |
+| $\Vert Qx\Vert =\Vert x\Vert $ | $\Vert Uz\Vert =\Vert z\Vert $ |
 
 （MATLAB 的 `eig` 求复特征值、`'` 做共轭转置——本节就是这些约定的数学出处。）
 
@@ -322,7 +328,7 @@ $$
 |------|------|--------|------|
 | Hermitian | $S^H=S$ | 全实 | $\begin{bmatrix}2&3-3i\\3+3i&5\end{bmatrix}$ |
 | 反 Hermitian | $K^H=-K$ | 全纯虚 | $K=iS$（$S$ Hermitian）；实反对称是特例 |
-| 酉 | $U^HU=I$ | 全在单位圆 $\|\lambda\|=1$ | $F_3/\sqrt3$ |
+| 酉 | $U^HU=I$ | 全在单位圆 $\Vert \lambda\Vert =1$ | $F_3/\sqrt3$ |
 
 实反对称矩阵（LA 04 一瞥、$K^T=-K$）特征值纯虚，现在两行就证：$Kx=\lambda x$ 左乘 $x^H$ 得 $x^HKx=\lambda x^Hx$；再对 $x^HKx$ 取共轭转置（$K^H=-K$）：$x^HK^Hx=\bar\lambda x^Hx$，即 $-x^HKx=\bar\lambda x^Hx$。两式对照：$-\lambda=\bar\lambda$——纯虚。∎
 
@@ -402,7 +408,7 @@ $$
 
 ### 8.1 P 的特征向量就是 F 的列
 
-[LA 13](../LA_13_linear_transformations/) §9 立起的框架：循环置换矩阵
+[LA 13](../la_13_linear_transformations/) §9 立起的框架：循环置换矩阵
 
 $$
 P=\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\\1&0&0&0\end{bmatrix},
@@ -437,7 +443,7 @@ $$
 | $C=2I+5P$（PS 9.2 #10） | $(2,5,0,0)$ | $7,\ 2+5i,\ -3,\ 2-5i$ | 和 $=8=$ 迹 $2+2+2+2$ ✓ |
 | 周期 $\begin{bmatrix}2&-1&0&-1\\-1&2&-1&0\\0&-1&2&-1\\-1&0&-1&2\end{bmatrix}$ | $(2,-1,0,-1)$ | $0,\ 2,\ 4,\ 2$ | 和 $=8=$ 迹 ✓ |
 
-第二行值得细看：$\lambda_k=2-\lambda_k^P-(\lambda_k^P)^3$，代入 $1,i,-1,-i$ 依次得 $0,\ 2,\ 4,\ 2$；统一公式 $\lambda_k=2-2\cos\frac{2\pi k}4$。这是 **LA 11 固定端点 $-1,2,-1$ 矩阵的周期版**——那边特征向量是正弦 $\sin\frac{jk\pi}{n+1}$（端点钉死），这边是复指数（首尾相接）；那边最小特征值 $2-2\cos\frac\pi{n+1}>0$，这边 $\lambda_0=0$ 且 $(1,1,1,1)$ 在零空间——**周期边界允许常数解**（[LA 06](../LA_06_independence_basis_dimension/) 图关联矩阵的常数向量又一次出场；离散拉普拉斯算子的两种边界条件）。
+第二行值得细看：$\lambda_k=2-\lambda_k^P-(\lambda_k^P)^3$，代入 $1,i,-1,-i$ 依次得 $0,\ 2,\ 4,\ 2$；统一公式 $\lambda_k=2-2\cos\frac{2\pi k}4$。这是 **LA 11 固定端点 $-1,2,-1$ 矩阵的周期版**——那边特征向量是正弦 $\sin\frac{jk\pi}{n+1}$（端点钉死），这边是复指数（首尾相接）；那边最小特征值 $2-2\cos\frac\pi{n+1}>0$，这边 $\lambda_0=0$ 且 $(1,1,1,1)$ 在零空间——**周期边界允许常数解**（[LA 06](../la_06_independence_basis_dimension/) 图关联矩阵的常数向量又一次出场；离散拉普拉斯算子的两种边界条件）。
 
 ### 8.3 卷积定理：矩阵乘法变逐点乘法
 
@@ -517,7 +523,7 @@ $n$ 再翻倍差距更悬殊（$n=2^{20}$ 时相差十万倍量级）——"FFT 
 两个收尾事实：
 
 - **bit 反转**（bit reversal）：$\ell$ 层"偶前奇后"置换的净效果 = 把下标写成二进制后**逆序**。$n=4$：$00,01,10,11\to00,10,01,11$ 即 $0,2,1,3$；$n=8$：$0,4,2,6,1,5,3,7$。所以 FFT 输入按 bit 反序进场、$\log_2 n$ 层蝴蝶、输出自然顺序；
-- **Hadamard 同构**（兑现 [LA 08](../LA_08_least_squares_gram_schmidt/) 的预告）：快速 Hadamard 变换的递推 $H_{2n}=\begin{bmatrix}H_n&H_n\\H_n&-H_n\end{bmatrix}$ 与 FFT 的分治**同构**——合并矩阵 $\left[\begin{smallmatrix}I&I\\I&-I\end{smallmatrix}\right]$ 就是 $H_2$ 张量积，唯一的区别是 FFT 多了对角旋转因子 $D$。小波变换的快速算法（Mallat 级联）也是同一族蝴蝶。
+- **Hadamard 同构**（兑现 [LA 08](../la_08_least_squares_gram_schmidt/) 的预告）：快速 Hadamard 变换的递推 $H_{2n}=\begin{bmatrix}H_n&H_n\\H_n&-H_n\end{bmatrix}$ 与 FFT 的分治**同构**——合并矩阵 $\left[\begin{smallmatrix}I&I\\I&-I\end{smallmatrix}\right]$ 就是 $H_2$ 张量积，唯一的区别是 FFT 多了对角旋转因子 $D$。小波变换的快速算法（Mallat 级联）也是同一族蝴蝶。
 
 ---
 
@@ -532,8 +538,8 @@ $n$ 再翻倍差距更悬殊（$n=2^{20}$ 时相差十万倍量级）——"FFT 
 | 实反对称矩阵的特征值是纯虚数 | ✅ | $-\lambda=\bar\lambda$；$\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ 的 $\pm i$ |
 | 对称复矩阵必有实特征值 | ❌ | $F_3$ 对称但非 Hermitian——"对称"在复世界不够格 |
 | Hermitian 矩阵对角线必实 | ✅ | $S_{ii}=\bar S_{ii}$；$F_3$ 对角 $(1,w,w)$ 非实故非 Hermitian |
-| 酉矩阵的特征值模为 1 | ✅ | $\|z\|=\|Uz\|=|\lambda|\|z\|$；$F_3/\sqrt3$ |
-| 酉矩阵的行列式是实数 | ❌ | $\mathrm{diag}(i,1)$ 酉，$\det=i$；只有 $|\det U|=1$ 保证 |
+| 酉矩阵的特征值模为 1 | ✅ | $\Vert z\Vert =\Vert Uz\Vert =\vert \lambda\vert \Vert z\Vert $；$F_3/\sqrt3$ |
+| 酉矩阵的行列式是实数 | ❌ | $\mathrm{diag}(i,1)$ 酉，$\det=i$；只有 $\vert \det U\vert =1$ 保证 |
 | 既 Hermitian 又酉 ⟹ 特征值 $\pm1$ | ✅ | §5.3 的 $Q$：实 + 模 1 + 迹 0 ⟹ 恰 $1,-1$，且 $Q^2=I$ |
 | $1,w,\dots,w^{n-1}$ 之和为零 | ✅ | 旋转不动点论证 $wS=S\Rightarrow S=0$（$n\ge2$） |
 | $z^n=1$ 只有根 $z=1$ | ❌ | $n$ 个根等距分布单位圆；$z^8=1$ 有 8 个 |
@@ -551,7 +557,7 @@ $n$ 再翻倍差距更悬殊（$n=2^{20}$ 时相差十万倍量级）——"FFT 
 | **$A^T$ vs $A^H$** | 转置只翻行列；共轭转置还把 $i$ 换 $-i$。实矩阵两者相同——复世界必须用 $H$，否则连长度都算不对 |
 | **对称 $S^T=S$ vs Hermitian $S^H=S$** | Hermitian 要求 $S_{ij}=\bar S_{ji}$（对角线实）。$F_3$ 对称但不 Hermitian；只有 Hermitian 享受实特征值 + 正交特征向量 |
 | **正交 vs 酉** | 同一个定义 $Q^HQ=I$，元素全实叫正交、含复数叫酉。正交 ⊂ 酉；酉的行列式模 1 但可复 |
-| **$\bar z$ vs $1/z$** | 一般 $1/z=\bar z/\|z\|^2$；只在单位圆上 $1/z=\bar z$（DFT 的根全住单位圆——所以"逆=共轭"贯穿 §7–9） |
+| **$\bar z$ vs $1/z$** | 一般 $1/z=\bar z/\Vert z\Vert ^2$；只在单位圆上 $1/z=\bar z$（DFT 的根全住单位圆——所以"逆=共轭"贯穿 §7–9） |
 | **Hermitian vs 反 Hermitian** | $K=iS$：Hermitian 乘 $i$ 变反 Hermitian（特征值实 → 纯虚）。实世界里"对称 vs 反对称"的复数升级 |
 | **正常 vs Hermitian** | 正常 $N^HN=NN^H$ ⟺ 可酉对角化，是最大家族；Hermitian（特征值在实轴）、酉（在单位圆）、反 Hermitian（在虚轴）都是它的特例 |
 | **$w$ vs $\bar w$（两套约定）** | Strang 的 $F$ 用 $e^{2\pi i/n}$（频率→物理，$y=Fc$）；MATLAB/NumPy 的 `fft` 用 $e^{-2\pi i/n}$（物理→频率）。互为共轭转置，结果只差行序 |
@@ -592,7 +598,7 @@ $n$ 再翻倍差距更悬殊（$n=2^{20}$ 时相差十万倍量级）——"FFT 
 *提示*：$\|u\|^2=2+2+5=9$、$\|v\|^2=3$。$u^Hv=(1-i)i+(1+i)i+(1-2i)i=(1+i)+(i-1)+(i+2)=2+3i$；$v^Hu=2-3i$——**换序 = 取共轭**的现场标本。
 
 **题 6**（9.2 #5）：证明 $A^HA$ 恒 Hermitian；列无关时它还是正定的。这是哪条老定理的复数版？
-*提示*：$(A^HA)^H=A^H(A^H)^H=A^HA$；$z^HA^HAz=\|Az\|^2>0\ (z\ne\mathbf 0)$ 当 $N(A)=\{\mathbf 0\}$。[LA 07](../LA_07_orthogonality_projections/) 的 $A^TA$ 可逆定理（$\|Ax\|^2=0\Rightarrow Ax=\mathbf 0$）一字不差地升级为 $H$ 版——最小二乘正规方程从此在复数世界照常工作。
+*提示*：$(A^HA)^H=A^H(A^H)^H=A^HA$；$z^HA^HAz=\|Az\|^2>0\ (z\ne\mathbf 0)$ 当 $N(A)=\{\mathbf 0\}$。[LA 07](../la_07_orthogonality_projections/) 的 $A^TA$ 可逆定理（$\|Ax\|^2=0\Rightarrow Ax=\mathbf 0$）一字不差地升级为 $H$ 版——最小二乘正规方程从此在复数世界照常工作。
 
 **题 7**（9.2 #8 + #10）：对 4 阶循环置换 $P$ 计算 $P^2,\ P^3,\ P^{100}$ 与全部特征值；再求循环矩阵 $C=2I+5P$ 的特征值。
 *提示*：$P^4=I$ ⟹ $P^{100}=P^{0}=I$（$100=25\times4$）。$\lambda=1,i,-1,-i$（$P$ 的特征向量是 $F_4$ 的列）。$C$ 的特征值 $=2+5\lambda=7,\ 2+5i,\ -3,\ 2-5i$，和 $8=$ 迹 ✓——**同一组特征向量，对角元逐个加常数**。
@@ -636,7 +642,7 @@ A + B 汇合
 
 | 出发点 | 买到什么 | 撤掉它失去什么 |
 |--------|---------|---------------|
-| 转置时顺便共轭（$\|z\|^2=z^Hz$、$u^Hv$） | 复世界长度恒正、内积与正交可用；Hermitian 三大性质的地基 | $(1,i)$ 的长度算成 $1^2+i^2=0$；$F_3$ 列 2·列 3 裸点积 $=1\ne0$——正交性整个塌掉（§4.1、§6.2） |
+| 转置时顺便共轭（$\Vert z\Vert ^2=z^Hz$、$u^Hv$） | 复世界长度恒正、内积与正交可用；Hermitian 三大性质的地基 | $(1,i)$ 的长度算成 $1^2+i^2=0$；$F_3$ 列 2·列 3 裸点积 $=1\ne0$——正交性整个塌掉（§4.1、§6.2） |
 | $A$ 是实矩阵（$\bar A=A$） | 共轭特征值对：$Ax=\lambda x\Rightarrow A\bar x=\bar\lambda\bar x$ | 复矩阵没有这种配对，"$\lambda,\bar\lambda$ 各带共轭特征向量、只算一半"的福利消失（§3） |
 | $S=S^H$（对角线实 + 两侧互为共轭） | $z^HSz$ 实 ⟹ $\lambda$ 实、特征向量正交、复谱定理 $S=U\Lambda U^H$ | 只剩对称 $F_3=F_3^T$：对角线 $(1,w,w)$ 非实、$\lambda$ 可以是复数——"对称"在复世界不够格（§6.2、§10 速查） |
 | $w^m=-1$（$n=2m$） | 蝴蝶公式里 $y_j$ 与 $y_{j+m}$ 的那对正负号 | 奇偶分裂后两半输出接不回来，FFT 递归断裂，退回 $n^2$ 次乘法（§9.3） |
@@ -653,7 +659,7 @@ A + B 汇合
 |------|--------|------|
 | 共轭转置 $A^H$ | 转置时顺手共轭——长度、内积、正交的全部修正 | 实 → 复词典（§4.3 整表） |
 | Hermitian $S=S^H$ | 复世界的"对称"：$z^HSz$ 实、$\lambda$ 实、特征向量正交 | 复谱定理 $S=U\Lambda U^H$ |
-| 酉 $U^HU=I$ | 复世界的"正交"：$\|Uz\|=\|z\|$、$\|\lambda\|=1$ | 正常矩阵 $N^HN=NN^H$ 统一全家 |
+| 酉 $U^HU=I$ | 复世界的"正交"：$\Vert Uz\Vert =\Vert z\Vert $、$\Vert \lambda\Vert =1$ | 正常矩阵 $N^HN=NN^H$ 统一全家 |
 | Fourier 矩阵 $F_n$ | $(F_n)_{jk}=w^{jk}$，$F^HF=nI$，对角化一切循环矩阵 | 卷积定理：卷积 = 频域逐点乘 |
 | FFT | $F_n=\left[\begin{smallmatrix}I&D\\I&-D\end{smallmatrix}\right]\mathrm{diag}(F_{n/2})P$ 递归 | $\tfrac12n\log_2 n$、蝴蝶、bit 反转 |
 
@@ -661,4 +667,4 @@ A + B 汇合
 
 ---
 
-*下一篇：[线性代数 15：数值线性代数](../LA_15_numerical_linear_algebra/)*
+*下一篇：[线性代数 15：数值线性代数](../la_15_numerical_linear_algebra/)*

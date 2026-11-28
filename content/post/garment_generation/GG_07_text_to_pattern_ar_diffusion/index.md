@@ -15,7 +15,7 @@ description: "版型生成的第一次正面交锋：DressCode 把版型量化�
 
 # GG 07：文本到版型 I——自回归与并行扩散
 
-> 📖 服装生成系列第七篇（前篇：[GG 06：从观测恢复版型](../GG_06_pattern_recovery/)）。GG 05 讲了"程序造数据"，GG 06 讲了"观测反演版型"；从本篇起进入生成链路主干：**给一段文本，直接生成可制造的缝纫版型**。两篇主角论文代表这个任务的两代解法：DressCode 的**自回归离散 token**（PolyGen 路线）与 GarmentDiffusion 的**连续向量 + DiT 并行扩散**。论文细节全部对照 arXiv HTML 全文与官方仓库核实（含多处流行误传的勘误，见 §8.2）。
+> 📖 服装生成系列第七篇（前篇：[GG 06：从观测恢复版型](../gg_06_pattern_recovery/)）。GG 05 讲了"程序造数据"，GG 06 讲了"观测反演版型"；从本篇起进入生成链路主干：**给一段文本，直接生成可制造的缝纫版型**。两篇主角论文代表这个任务的两代解法：DressCode 的**自回归离散 token**（PolyGen 路线）与 GarmentDiffusion 的**连续向量 + DiT 并行扩散**。论文细节全部对照 arXiv HTML 全文与官方仓库核实（含多处流行误传的勘误，见 §8.2）。
 
 ---
 
@@ -66,10 +66,10 @@ description: "版型生成的第一次正面交锋：DressCode 把版型量化�
 
 | 需要 | 出处 |
 |---|---|
-| 4 维边编码 $(e_x, e_y, c_x, c_y)$、序列表示、stitch tags | [GG 02](../GG_02_pattern_representations/) §3.1, §5.1, §4.2 |
-| 2021 Korosteleva & Lee 数据集（DressCode 的训练数据）、GarmentCodeData | [GG 05](../GG_05_garmentcode_data/) §4 |
-| 版型序列的规范化/槽位/缝合分类器（生成侧全部沿用这些约定） | [GG 06](../GG_06_pattern_recovery/) §3 |
-| DDPM 前向/反向、ε-预测、DiT、CFG | [VG 01](../../video_generation/VG_01_diffusion_basics/) |
+| 4 维边编码 $(e_x, e_y, c_x, c_y)$、序列表示、stitch tags | [GG 02](../gg_02_pattern_representations/) §3.1, §5.1, §4.2 |
+| 2021 Korosteleva & Lee 数据集（DressCode 的训练数据）、GarmentCodeData | [GG 05](../gg_05_garmentcode_data/) §4 |
+| 版型序列的规范化/槽位/缝合分类器（生成侧全部沿用这些约定） | [GG 06](../gg_06_pattern_recovery/) §3 |
+| DDPM 前向/反向、ε-预测、DiT、CFG | [VG 01](../../video_generation/vg_01_diffusion_basics/) |
 | BRepGen（Xu et al., SIGGRAPH 2024，CAD 边 token 生成的先行者） | 本篇 §4.2 引用 |
 
 ---
@@ -142,7 +142,7 @@ $$
 
 **去噪骨干**是标准 DiT：12 个 block、$d_{\text{model}}=768$、FFN 1024、8 heads。输入是 $1{,}443 \times d_{\text{token}}$ 的**整版 token 矩阵**（加位置编码），每步同时对全部 token 去噪。
 
-**扩散过程**是教科书 DDPM（ε-预测，与 [VG 01](../../video_generation/VG_01_diffusion_basics/) 同一套记号）：
+**扩散过程**是教科书 DDPM（ε-预测，与 [VG 01](../../video_generation/vg_01_diffusion_basics/) 同一套记号）：
 
 $$
 q(x_t \mid x_0) = \mathcal{N}\!\left(\sqrt{\bar\alpha_t}\, x_0,\ (1-\bar\alpha_t) I\right),
@@ -380,4 +380,4 @@ $$
 
 ---
 
-*下一篇：[GG 08：文本到版型 II——SewingLDM 深度精读](../GG_08_sewingldm_deep_dive/)（Work 3 P0 baseline）——29 维边向量、256×6 有限标量量化潜空间（codebook 0%→100% 的 Goldilocks 机理）、多模态条件注入，逐模块推导 + 论文自身 5 处错误的勘误 + 我们复现的实测经验。*
+*下一篇：[GG 08：文本到版型 II——SewingLDM 深度精读](../gg_08_sewingldm_deep_dive/)（Work 3 P0 baseline）——29 维边向量、256×6 有限标量量化潜空间（codebook 0%→100% 的 Goldilocks 机理）、多模态条件注入，逐模块推导 + 论文自身 5 处错误的勘误 + 我们复现的实测经验。*

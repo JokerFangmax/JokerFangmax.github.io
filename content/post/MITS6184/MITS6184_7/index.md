@@ -15,9 +15,9 @@ description: "从连续时间马尔可夫链、rate matrix 到 masked diffusion 
 
 前面几篇我们讲的 flow model、diffusion model，默认数据都在连续空间里：
 
-$
+$$
 x \in \mathbb R^d
-$
+$$
 
 这时我们可以写：
 
@@ -37,9 +37,9 @@ $
 
 例如一句话：
 
-$
+$$
 (\text{The},\ \text{cat},\ \text{sat},\ \text{on},\ \text{the},\ \text{mat})
-$
+$$
 
 这里每一维都不再是实数，而是离散词表中的一个符号。  
 这时你就会发现一个根本问题：
@@ -62,7 +62,7 @@ $
 
 ---
 
-# 1. 连续空间和离散空间最大的区别：有没有“方向”
+## 1. 连续空间和离散空间最大的区别：有没有“方向”
 
 先回忆一下连续 flow / diffusion 的核心结构：
 
@@ -90,19 +90,19 @@ $
 
 ---
 
-# 2. 离散 diffusion 的基本对象：状态空间与 token 序列
+## 2. 离散 diffusion 的基本对象：状态空间与 token 序列
 
 设词表为
 
-$
+$$
 V=\{v_1,\dots,v_{|V|}\}
-$
+$$
 
 一句长度为 $d$ 的文本序列可以写成：
 
-$
+$$
 z=(z_1,\dots,z_d)\in V^d
-$
+$$
 
 也就是说，整个数据空间不再是 $\mathbb R^d$，而是一个离散状态空间 $S=V^d$。
 
@@ -120,7 +120,7 @@ $
 
 ---
 
-# 3. CTMC：离散空间里的连续时间随机过程
+## 3. CTMC：离散空间里的连续时间随机过程
 
 在离散空间中，最自然的过程就是 **连续时间马尔可夫链（CTMC）**。
 
@@ -142,7 +142,7 @@ $
 
 ---
 
-# 4. 向量场在离散空间里的对应物：Rate Matrix
+## 4. 向量场在离散空间里的对应物：Rate Matrix
 
 在连续空间里，向量场 $u_t(x)$ 回答的问题是：
 
@@ -166,7 +166,7 @@ $
 
 ---
 
-# 5. 离散 probability path：仍然先规定“每个时刻应该长什么样”
+## 5. 离散 probability path：仍然先规定“每个时刻应该长什么样”
 
 和 Flow Matching 一样，离散扩散也不是直接硬学一个 CTMC。  
 第一步仍然是定义一条概率路径 $p_t$，满足：
@@ -183,13 +183,13 @@ $
 
 ---
 
-# 6. 条件 probability path：仍然先围绕单个数据点来定义
+## 6. 条件 probability path：仍然先围绕单个数据点来定义
 
 和连续 Flow Matching 完全平行，离散情形里也先对单个终点数据 $z$ 定义条件概率路径：
 
-$
+$$
 p_t(\cdot|z)
-$
+$$
 
 它的含义仍然是：
 
@@ -215,13 +215,13 @@ $
 
 ---
 
-# 7. 离散版 marginalization trick：把“通往每个样本的跳转机制”加权成整体生成机制
+## 7. 离散版 marginalization trick：把“通往每个样本的跳转机制”加权成整体生成机制
 
 连续 Flow Matching 最漂亮的地方，是 marginalization trick：
 
-$
+$$
 u_t(x)=\int u_t(x|z)p_t(z|x)\,dz
-$
+$$
 
 离散空间里，讲义给出了它的完全平行版本，也就是 **discrete marginalization trick**：
 
@@ -236,17 +236,17 @@ $$
 
 并且这个 $Q_t$ 是一个有效的 marginal rate matrix，它对应的 CTMC 会满足：
 
-$
+$$
 X_0\sim p_{\text{init}},\quad X_t \text{ 是 }Q_t\text{ 的 CTMC}
 \Longrightarrow
 X_t\sim p_t,
-$
+$$
 
 特别地，
 
-$
+$$
 X_1\sim p_{\text{data}}.
-$
+$$
 
 也就是说，这个 marginal rate matrix 真正实现了“把噪声变成数据”的离散生成过程。:contentReference[oaicite:8]{index=8}
 
@@ -257,7 +257,7 @@ $
 
 ---
 
-# 8. 但真正让离散扩散变得实用的，是 factorized mixture path
+## 8. 但真正让离散扩散变得实用的，是 factorized mixture path
 
 如果只到这一步，框架很漂亮，但训练还不一定方便。  
 讲义接下来选了一类非常实用的离散路径，叫做 **factorized mixture path**。
@@ -294,7 +294,7 @@ $
 
 ---
 
-# 9. 最关键的一步：marginal rate matrix 可以重参数化成“终点 token 的后验概率”
+## 9. 最关键的一步：marginal rate matrix 可以重参数化成“终点 token 的后验概率”
 
 这一点几乎就是离散扩散最漂亮的结论。
 
@@ -323,24 +323,24 @@ $$
 也就是说，模型不一定要显式输出整个 rate matrix，  
 只需要输出：
 
-$
+$$
 p_{1|t}(z_j=v_i|x)
-$
+$$
 
 即“当前位置最终应该是什么 token”的概率分布。
 
 ---
 
-# 10. 于是离散 diffusion 的训练，最后竟然只是交叉熵分类
+## 10. 于是离散 diffusion 的训练，最后竟然只是交叉熵分类
 
 既然我们只需要预测每个位置最终 token 的后验分布，那就可以直接定义一个网络：
 
-$
+$$
 p_{1|t}^\theta : x \mapsto
 \big(
 p_{1|t}^\theta(z_j=v_i|x)
 \big)_{j=1,\dots,d,\; v_i\in V}
-$
+$$
 
 讲义指出，这个网络输出的形状就是 $d\times |V|$，本质上就是：
 
@@ -371,7 +371,7 @@ $$
 
 ---
 
-# 11. 这时候就很像 BERT / Masked LM 了，对吗？
+## 11. 这时候就很像 BERT / Masked LM 了，对吗？
 
 是的，直觉上会非常像。  
 因为训练过程就是：
@@ -395,7 +395,7 @@ $$
 
 ---
 
-# 12. 具体例子：Masked Diffusion Language Model (MDLM)
+## 12. 具体例子：Masked Diffusion Language Model (MDLM)
 
 讲义最后给出的最直观例子就是 **Masked Diffusion Language Model**。
 
@@ -416,15 +416,15 @@ $$
 
 也就是说，采样起点就是：
 
-$
+$$
 [\text{mask}], [\text{mask}], \dots, [\text{mask}]
-$
+$$
 
 讲义明确写道，这就是 MDLM 的设定。
 
 ---
 
-## 12.1 MDLM 的生成过程长什么样？
+### 12.1 MDLM 的生成过程长什么样？
 
 讲义在 Figure 20 给了一个非常直观的例子：
 
@@ -450,7 +450,7 @@ $
 
 ---
 
-# 13. 离散 diffusion 的完整训练流程其实非常简单
+## 13. 离散 diffusion 的完整训练流程其实非常简单
 
 讲义在 Algorithm 8 里总结了 factorized CTMC model 的训练流程，大意就是：
 
@@ -470,7 +470,7 @@ $
 
 ---
 
-# 14. 离散 diffusion 和连续 diffusion 的平行关系，应该怎样记？
+## 14. 离散 diffusion 和连续 diffusion 的平行关系，应该怎样记？
 
 这是这一篇最值得建立的“对照表”。
 
@@ -494,7 +494,7 @@ $
 
 ---
 
-# 15. 为什么 flow / diffusion 思想能这么自然地推广到离散空间？
+## 15. 为什么 flow / diffusion 思想能这么自然地推广到离散空间？
 
 讲义最后有一句很值得记住的话：
 
@@ -520,7 +520,7 @@ $
 
 ---
 
-# 16. 本章小结
+## 16. 本章小结
 
 这一篇最核心的内容可以总结成下面几条：
 
@@ -548,7 +548,7 @@ $
 
 ---
 
-# 17. 整个系列到这里就收束了
+## 17. 整个系列到这里就收束了
 
 回头看这 7 篇，其实正好是一条很完整的主线：
 

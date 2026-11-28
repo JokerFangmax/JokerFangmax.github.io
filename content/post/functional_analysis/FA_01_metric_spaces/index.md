@@ -16,6 +16,12 @@ description: "度量公理的来源、Hölder/Minkowski 不等式、开集闭集
 
 ---
 
+{{< concept_flow title="先规定距离，才能谈收敛" >}}
+同一集合 | 在实数上比较两个点。
+通常距离 | d(x,y)=绝对差，此时 1/n 收敛到 0。
+换成离散距离 | 不同点距离恒为 1，此时 1/n 不收敛到 0；收敛依赖所选度量。
+{{< /concept_flow >}}
+
 ## 1. 这一篇解决什么问题？
 
 先看三个来自不同领域的问题：
@@ -128,13 +134,13 @@ $(X, d)$ 称为**度量空间**（metric space）。
 
 | 空间 | 度量 | 备注 |
 |------|------|------|
-| $A \subset \mathbb{K}$ | $\|x - y\|$ | 最原始 |
-| $\mathbb{K}^n$ | $d_p(x,y) = \left(\sum |x_i - y_i|^p\right)^{1/p}$，$d_\infty = \max_i \|x_i - y_i\|$ | 有限维的 $p$-范数族 |
-| $C[a,b]$（连续函数） | $d_\infty(f,g) = \max_{t} \|f(t) - g(t)\|$（一致度量）；$d_p$（积分度量） | **默认度量是 $d_\infty$** |
+| $A \subset \mathbb{K}$ | $\Vert x - y\Vert $ | 最原始 |
+| $\mathbb{K}^n$ | $d_p(x,y) = \left(\sum \vert x_i - y_i\vert ^p\right)^{1/p}$，$d_\infty = \max_i \Vert x_i - y_i\Vert $ | 有限维的 $p$-范数族 |
+| $C[a,b]$（连续函数） | $d_\infty(f,g) = \max_{t} \Vert f(t) - g(t)\Vert $（一致度量）；$d_p$（积分度量） | **默认度量是 $d_\infty$** |
 | 离散度量 | $d(x,y) = 0$ 若 $x=y$，否则 $1$ | 任何集合都能赋的"最粗"度量——反例工厂 |
-| $s$（所有数列） | $d(x,y) = \sum_n \frac{1}{2^n}\frac{\|x_n - y_n\|}{1+\|x_n - y_n\|}$ | 逐项压缩再求和，让**所有**数列两两距离有限 |
-| $\ell^\infty$（有界数列） | $d_\infty(x,y) = \sup_n \|x_n - y_n\|$ | |
-| $\ell^p$（$p$-可和数列） | $d_p(x,y) = \left(\sum_n \|x_n - y_n\|^p\right)^{1/p}$，$1 \le p < \infty$ | 三角不等式非平凡，见 3.3 |
+| $s$（所有数列） | $d(x,y) = \sum_n \frac{1}{2^n}\frac{\Vert x_n - y_n\Vert }{1+\Vert x_n - y_n\Vert }$ | 逐项压缩再求和，让**所有**数列两两距离有限 |
+| $\ell^\infty$（有界数列） | $d_\infty(x,y) = \sup_n \Vert x_n - y_n\Vert $ | |
+| $\ell^p$（$p$-可和数列） | $d_p(x,y) = \left(\sum_n \Vert x_n - y_n\Vert ^p\right)^{1/p}$，$1 \le p < \infty$ | 三角不等式非平凡，见 3.3 |
 
 三个值得注意的点：
 
@@ -360,4 +366,4 @@ $\ell^\infty$ 不可分的证明是**对角论证法**的漂亮应用，也埋�
 
 ---
 
-*下一篇：[泛函分析 02：完备性与紧性——分析学的两根支柱](../FA_02_completeness_compactness/)*
+*下一篇：[泛函分析 02：完备性与紧性——分析学的两根支柱](../fa_02_completeness_compactness/)*

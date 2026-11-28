@@ -49,7 +49,7 @@ description: "LeetCode 347 前K个高频元素题解（桶排序）"
 
 ### 2.1 第一步恒定：哈希表统计频次
 
-无论后面怎么选，第一步都是用**哈希表 (hash table)** 把每个数出现的次数数出来，$O(n)$。设不同元素共 $m$ 个（$m \le n$），问题随即变成：**在 $m$ 个 `(元素, 频次)` 对里选频次最大的 $k$ 个**——这正是[LeetCode 215 第 K 个最大元素](../LeetCode_215/)的问题形状，只不过"第 k 大"的载体从元素值换成了频次。
+无论后面怎么选，第一步都是用**哈希表 (hash table)** 把每个数出现的次数数出来，$O(n)$。设不同元素共 $m$ 个（$m \le n$），问题随即变成：**在 $m$ 个 `(元素, 频次)` 对里选频次最大的 $k$ 个**——这正是[LeetCode 215 第 K 个最大元素](../leetcode_215/)的问题形状，只不过"第 k 大"的载体从元素值换成了频次。
 
 ### 2.2 堆：容量为 k 的小根堆
 
@@ -171,7 +171,7 @@ for (int c = n; c >= 1; c--)                 // 从大到小扫桶收集
 
 **同类题目：**
 
-- [LeetCode 215. 数组中的第K个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/)：本题的前置，快速选择与容量 k 堆的完整分析，见[上一篇](../LeetCode_215/)
+- [LeetCode 215. 数组中的第K个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/)：本题的前置，快速选择与容量 k 堆的完整分析，见[上一篇](../leetcode_215/)
 - [LeetCode 692. 前 K 个高频单词](https://leetcode.cn/problems/top-k-frequent-words/)：频次相同还要按字典序，桶内必须再排（或堆的自定义比较器），"任意顺序"的红利消失
 - [LeetCode 451. 根据字符出现频率排序](https://leetcode.cn/problems/sort-characters-by-frequency/)：本题的"全量版"（$k = m$），桶排序同款
 - [LeetCode 973. 最接近原点的 K 个点](https://leetcode.cn/problems/k-closest-points-to-origin/)：前 k 问题去掉哈希、直接对距离快选/堆

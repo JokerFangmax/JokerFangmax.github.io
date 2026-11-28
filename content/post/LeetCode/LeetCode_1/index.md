@@ -177,6 +177,6 @@ for (int i = 0; i < n; i++) {
 - [LeetCode 167. 两数之和 II - 输入有序数组](https://leetcode.cn/problems/two-sum-ii-input-array-is-sorted/)：数组已有序，双指针 $O(n)$、$O(1)$ 空间——2.2 节方案的正统主场
 - [LeetCode 15. 三数之和](https://leetcode.cn/problems/3sum/)：排序 + 固定一个数后双指针；哈希去重反而不讨好
 - [LeetCode 454. 四数相加 II](https://leetcode.cn/problems/4sum-ii/)：四个独立数组，两两分组用哈希表统计和——"两数之和"的分组推广
-- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：前缀和 + 哈希表，把"找搭档"思想推广到区间上（本站题解：[../LeetCode_560/](../LeetCode_560/)）
+- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：前缀和 + 哈希表，把"找搭档"思想推广到区间上（本站题解：[../LeetCode_560/](../leetcode_560/)）
 
 **一句话总结**：两数之和教会我们的是——**当暴力在反复回答同一个查找问题时，把查找对象装进哈希表，让每一轮的 $O(n)$ 查找坍缩成 $O(1)$**。

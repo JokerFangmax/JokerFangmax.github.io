@@ -408,15 +408,15 @@ Wan 采用 **flow matching / rectified flow** 风格目标来训练视频生成�
 
 给定真实 latent `x1`、高斯噪声 `x0` 和时间步 `t`，中间状态定义为：
 
-$
+$$
 x_t = t x_1 + (1-t) x_0
-$
+$$
 
 对应的目标速度为：
 
-$
+$$
 v_t = \frac{d x_t}{dt} = x_1 - x_0
-$
+$$
 
 模型学习预测速度场，loss 是预测速度与真实速度之间的 MSE。
 

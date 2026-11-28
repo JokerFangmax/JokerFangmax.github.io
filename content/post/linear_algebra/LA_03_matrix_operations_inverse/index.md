@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §2.4-2.5 精读——矩阵乘法的四种观点
 
 # 线性代数 03：矩阵运算与逆矩阵
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.4–2.5。前置：[LA 02](../LA_02_elimination/)（消元矩阵、置换矩阵、结合律）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §2.4–2.5。前置：[LA 02](../la_02_elimination/)（消元矩阵、置换矩阵、结合律）。
 
 ---
+
+{{< concept_flow title="矩阵乘法按变换顺序阅读" >}}
+先作用 B | B 把 x 变成 Bx。
+再作用 A | A 把中间结果变成 A(Bx)。
+合并写作 AB | ABx 的右侧矩阵先作用，因此一般不能交换 A 与 B。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -213,7 +219,7 @@ $$
 
 | 命题 | 内容 | 直觉 |
 |------|------|------|
-| **对角占优可逆** | $\|a_{ii}\| > \sum_{j\neq i}\|a_{ij}\|$ 对每行成立 $\Rightarrow A$ 可逆 | 主对角"一票压过"全行；证明见下 |
+| **对角占优可逆** | $\Vert a_{ii}\Vert  > \sum_{j\neq i}\Vert a_{ij}\Vert $ 对每行成立 $\Rightarrow A$ 可逆 | 主对角"一票压过"全行；证明见下 |
 | **三角可逆 ⟺ 对角元非零**；三角的逆保持三角 | 上三角的逆上三角 | 回代不产生下三角项 |
 | **单位下三角 $L$ 的逆仍是单位下三角** | Gauss–Jordan 直接构造（教材例 6） | LA 04 的 $L$ 就有这个血统 |
 
@@ -343,4 +349,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 04：A=LU 分解、转置与置换](../LA_04_lu_transpose_permutation/)*
+*下一篇：[线性代数 04：A=LU 分解、转置与置换](../la_04_lu_transpose_permutation/)*

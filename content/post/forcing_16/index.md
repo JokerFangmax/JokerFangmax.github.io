@@ -18,7 +18,7 @@ paper_id: "2605.23458v2"
 
 > **Forcing 系列 · 第 16 篇 · 少步蒸馏与初始化**
 > 论文：*One-Forcing: Towards Stable One-Step Autoregressive Video Generation*（arXiv:2605.23458v2，预印本）。
-> 前置：[13 Causal Forcing](../forcing_13/)（本篇生成器的 ODE 初始化来源）、[07 Self Forcing](../forcing_07/)（自 rollout 训练框架）、[15 Causal Forcing++](../forcing_15/)（初始化与分布匹配的分工）；扩散与蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)、[VG 06 VideoScene](../video_generation/VG_06_videoscene/)。
+> 前置：[13 Causal Forcing](../forcing_13/)（本篇生成器的 ODE 初始化来源）、[07 Self Forcing](../forcing_07/)（自 rollout 训练框架）、[15 Causal Forcing++](../forcing_15/)（初始化与分布匹配的分工）；扩散与蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)、[VG 06 VideoScene](../video_generation/vg_06_videoscene/)。
 > 本篇所有数字按论文 v2 正文与附录逐条核对。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；长推导、超参标本与消融全表收进折叠块（点击展开）。
@@ -74,7 +74,7 @@ $$
 \tag{Eq.2}
 $$
 
-$J_\theta$ 是生成器对 $\theta$ 的雅可比；score 差由可训练的 fake-score 网络与冻结教师估计（在加噪 rollout 上）。细节见 [07 Self Forcing](../forcing_07/) 与 [VG 06](../video_generation/VG_06_videoscene/)；
+$J_\theta$ 是生成器对 $\theta$ 的雅可比；score 差由可训练的 fake-score 网络与冻结教师估计（在加噪 rollout 上）。细节见 [07 Self Forcing](../forcing_07/) 与 [VG 06](../video_generation/vg_06_videoscene/)；
 - **KV 缓存因果生成**：每个块条件于之前生成的内容（[06 CausVid](../forcing_06/) 起的标准架构）；
 - **DMD2**：DMD 的对抗增强版（真实数据判别器）——本篇的直接基础。
 
@@ -295,7 +295,7 @@ FFE 只比全单步多 0.06 s，比全 4 步快 **1.84×**——首帧增强的�
 | [06 CausVid](../forcing_06/) | CausVid 的 4 步成绩（81.18）被本篇单步超过——双向→因果蒸馏管线的质量上限被进一步推高 |
 | [14 Diagonal Distillation](../forcing_14/) | 同样面对「少步伤运动/伤质量」：14 用流分布匹配在损失侧对齐运动分布（无判别器），本篇用 GAN 在分布侧补高频信号；14 的日程是 chunk 级前重后轻，本篇是帧级全 1 步 + 首块 FFE——两种单步化的路径 |
 | [17 Causal-rCM](../forcing_17/) | 下一篇：把一致性初始化与分布匹配细化统一进一个框架——本篇与 15 的分工问题在那里被正面回答 |
-| [VG 06 VideoScene](../video_generation/VG_06_videoscene/) | 少步蒸馏的图像/场景侧对照；DMD2 式对抗增强的用法可互参 |
+| [VG 06 VideoScene](../video_generation/vg_06_videoscene/) | 少步蒸馏的图像/场景侧对照；DMD2 式对抗增强的用法可互参 |
 
 **跨篇排榜警告**：本篇推理计时在 H100/H200、评测用 Qwen 重写提示；[14](../forcing_14/) 在 H100 + Tiny VAE；[15](../forcing_15/) 在 A800 且不含 VAE——三篇的 VBench/延迟数字口径不同，不能直接放一张榜上。
 

@@ -14,7 +14,7 @@ description: "版型恢复逆问题的病态性定量：版型 1% 变化在悬�
 
 # GG 06：从观测恢复版型
 
-> 📖 服装生成系列第六篇（前篇：[GG 05：版型 DSL 与数据基座](../GG_05_garmentcode_data/)）。
+> 📖 服装生成系列第六篇（前篇：[GG 05：版型 DSL 与数据基座](../gg_05_garmentcode_data/)）。
 > GG 05 讲的是正问题：参数 → 程序 → 版型 → 仿真 → 数据。本篇反过来：**只给观测（点云/单张图像），把版型恢复出来**。论文细节对照原文与官方代码核实（含两个"标题级"勘误：NeuralTailor 与 Garment Recovery 的流行标题都是错的，见 §8.2）。
 
 ---
@@ -53,10 +53,10 @@ description: "版型恢复逆问题的病态性定量：版型 1% 变化在悬�
 
 | 需要 | 出处 |
 |---|---|
-| 4 维边编码 $(e_x, e_y, c_x, c_y)$、panel 类别槽位、stitch tags | [GG 02](../GG_02_pattern_representations/) §3.1, §5.1, §4.2 |
+| 4 维边编码 $(e_x, e_y, c_x, c_y)$、panel 类别槽位、stitch tags | [GG 02](../gg_02_pattern_representations/) §3.1, §5.1, §4.2 |
 | 2021 Korosteleva & Lee 数据集（NeuralTailor 的训练数据） | GG 02 §2.2 |
-| 悬垂仿真、准静态平衡（实验 1 的物理设置） | [GG 01](../GG_01_smpl_cloth_basics/) §4, [GG 04](../GG_04_self_supervised_draping_isp/) §4 |
-| Korosteleva 系论文的演化线（数据集 → NeuralTailor → GarmentCode） | [GG 05](../GG_05_garmentcode_data/) §6 |
+| 悬垂仿真、准静态平衡（实验 1 的物理设置） | [GG 01](../gg_01_smpl_cloth_basics/) §4, [GG 04](../gg_04_self_supervised_draping_isp/) §4 |
+| Korosteleva 系论文的演化线（数据集 → NeuralTailor → GarmentCode） | [GG 05](../gg_05_garmentcode_data/) §6 |
 
 ---
 
@@ -313,4 +313,4 @@ SewFormer 的对应勘误：
 
 ---
 
-*下一篇：[GG 07：文本到版型 I——自回归与并行扩散](../GG_07_text_to_pattern_ar_diffusion/)（DressCode + GarmentDiffusion：版型怎么 token 化，自回归为何在 18k/30k token 上撞墙，DiT 并行去噪怎么快 100×——三个数值实验拆开串行墙/量化结构损失/50 步步数消融）*
+*下一篇：[GG 07：文本到版型 I——自回归与并行扩散](../gg_07_text_to_pattern_ar_diffusion/)（DressCode + GarmentDiffusion：版型怎么 token 化，自回归为何在 18k/30k token 上撞墙，DiT 并行去噪怎么快 100×——三个数值实验拆开串行墙/量化结构损失/50 步步数消融）*

@@ -12,13 +12,19 @@ description: "Strang 第 5 版 §7.1-7.4 精读——奇异值分解 A=UΣVᵀ �
 
 # 线性代数 12：SVD 与 PCA
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §7.1–7.4。前置：[LA 11](../LA_11_symmetric_positive_definite/)（谱定理、半正定）、[LA 08](../LA_08_least_squares_gram_schmidt/)（伪逆悬案）、[LA 06](../LA_06_independence_basis_dimension/)（四个基本子空间）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §7.1–7.4。前置：[LA 11](../la_11_symmetric_positive_definite/)（谱定理、半正定）、[LA 08](../la_08_least_squares_gram_schmidt/)（伪逆悬案）、[LA 06](../la_06_independence_basis_dimension/)（四个基本子空间）。
 
 ---
 
+{{< concept_flow title="SVD 的三个动作：从右向左读" >}}
+Vᵀ：换输入坐标 | 把输入写到右奇异向量构成的正交基中。
+Σ：逐轴缩放 | 每个方向乘对应奇异值；零奇异值压掉该方向。
+U：换输出坐标 | 把结果转到输出空间；正交变换也可能含反射。
+{{< /concept_flow >}}
+
 ## 1. 这一篇解决什么问题？
 
-LA_11 讲了特权阶层的权利法案：对称矩阵 $S=Q\Lambda Q^T$。本篇给**每一个矩阵**（方的、长方的、满秩的、亏秩的）发同一部宪法：
+LA 11 的谱定理针对实对称矩阵：$S=Q\Lambda Q^T$。本篇的 SVD 适用于**任意实矩阵**，包括长方形矩阵和秩亏矩阵：
 
 $$
 \boxed{\ A = U\Sigma V^T\ }
@@ -32,10 +38,10 @@ $$
 | 每个矩阵藏着一个 $r\times r$ 可逆块 | LA_07（行空间 → 列空间的隐藏可逆性） | 选 $v_i$ 与 $u_i$ 为基，那块可逆块**就是** $\Sigma_r$ |
 | 秩 $r$ 矩阵 = $r$ 个秩一之和（$A=CR$） | LA_06 §4.4 | $A=\sum\sigma_i u_iv_i^T$：换成**正交的**秩一，且按重要性排序 |
 | 列相关时选最短解（伪逆预告） | LA_08 §3.5 | $A^+=V_r\Sigma_r^{-1}U_r^T$，$x^+=A^+b$ |
-| 协方差矩阵半正定、PCA 白化 | LA_11 §12 | $S=AA^T/(n-1)$ 的特征值 $\lambda_i=\sigma_i^2$——PCA 就是数据上的 SVD |
+| 协方差矩阵半正定、PCA 白化 | LA_11 §12 | $S=AA^T/(n-1)$ 的特征值 $\lambda_i=\sigma_i^2/(n-1)$——PCA 就是数据上的 SVD |
 | 图像/数据压缩靠低秩 | §7.1（本篇） | Eckart-Young：截断 SVD 是**最优**低秩近似 |
 
-三件事按序展开：
+四部分按序展开：
 
 1. **图像与数据**（§7.1）：为什么压缩问题 = 低秩逼近问题；
 2. **SVD 本体**（§7.2）：构造、证明、三个手算标本，以及特征值与奇异值的稳定性对决；
@@ -55,20 +61,14 @@ $$
 \qquad(36\ \text{个数}\to 6+6=12\ \text{个数，压缩 }3\times).
 $$
 
-**Example 3（嵌入方块）**：左上角 $2\times2$ 是 1、其余是 0 的图像（一块"方形补丁"嵌进白底）。$A^TA=\begin{bmatrix}1&1\\1&2\end{bmatrix}$，特征值 $\lambda=\frac{3\pm\sqrt5}{2}$，奇异值
-
-$$
-\sigma_1=\frac{\sqrt5+1}{2}\approx1.618,\qquad
-\sigma_2=\frac{\sqrt5-1}{2}\approx0.618,\qquad
-\sigma_1\sigma_2=1=\det A.
-$$
+**一个二维例子（避免图形描述与矩阵对不上）**：取 $A=\begin{bmatrix}1&1\\0&1\end{bmatrix}$。则 $A^TA=\begin{bmatrix}1&1\\1&2\end{bmatrix}$，特征值为 $(3\pm\sqrt5)/2$，奇异值分别约为 $1.618$ 与 $0.618$。它有两个非零奇异值，所以秩为 2。若改成“左上角一个全 1 方块、其余全 0”的图像，矩阵是两个指示向量的外积，秩反而只有 1；两种例子不能混用。
 
 **Example 4（三角旗）**：$A=\mathrm{tril}(\mathrm{ones}(4))$（下三角全 1，含对角线）——满秩！但看它 AAᵀ 的结构：
 
 $$
 AA^T=\begin{bmatrix}1&1&1&1\\1&2&2&2\\1&2&3&3\\1&2&3&4\end{bmatrix},
 \qquad
-(AA^T)^{-1}=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&2\end{bmatrix}.
+(AA^T)^{-1}=\begin{bmatrix}2&-1&0&0\\-1&2&-1&0\\0&-1&2&-1\\0&0&-1&1\end{bmatrix}.
 $$
 
 逆矩阵是 LA_11 的 $-1,2,-1$ 家族！它的谱早已算过：$\lambda_k=2-2\cos\theta_k$，于是
@@ -78,10 +78,10 @@ AA^T\ \text{的特征值}=\frac{1}{2-2\cos\theta_k},
 \qquad
 \sigma_k=\frac{1}{2\sin(\theta_k/2)},
 \qquad
-\theta_k=\frac{k\pi}{2n+1}.
+\theta_k=\frac{(2k-1)\pi}{2n+1},\quad k=1,\ldots,n.
 $$
 
-四个奇异值约 $1.26,\ 1.15,\ 1.00,\ 0.63$——**下降得慢**（$n=4$ 恰有 $\theta_3=3\pi/9=\pi/3$ 使 $\sigma_3=1$，对应 $u_3=(1,1,0,-1)$）。三角旗的每一个秩一块都不小：**难压缩**。对比之下 Hilbert 矩阵 $a_{ij}=1/(i+j-1)$ 的 $\sigma$ 断崖式下跌：**易压缩**。希腊国旗（条纹 + 方块）秩只有 3。
+四个奇异值约为 $2.879,\ 1.000,\ 0.653,\ 0.532$。只保留第一项时，丢失的平方 Frobenius 范数约占 $17.1\%$；全 1 旗则可以用一个秩一项精确表示。**满秩不代表完全不能压缩，能压缩多少要看奇异值衰减和允许误差。**
 
 全 1 旗与三角旗给出本节的核心区分——
 
@@ -90,7 +90,7 @@ $$
 | **秩** rank | 非零奇异值个数（精确的代数量） | 三角旗秩 4 = 满秩 |
 | **有效秩** effective rank | "大"奇异值的个数 $\sigma_1\ge\cdots\ge\sigma_R\gg\sigma_{R+1}\approx0$ | 真图像、真数据通常满秩但低有效秩 |
 
-真实数据几乎从不满秩为 $r\ll n$，但**低有效秩**到处都是——SVD 的工作就是把"有效"二字量化：**奇异值按大小排序 = 按重要性排序**。
+真实数据受到噪声影响时往往不再精确低秩，但仍可能具有**低有效秩**——SVD 的工作就是把"有效"二字量化：**奇异值按大小排序 = 按重要性排序**。
 
 ---
 
@@ -213,8 +213,8 @@ $$
 
 | 事实 | 内容 | 出处 |
 |------|------|------|
-| 最大特征值 $\le$ 最大奇异值 | $|\lambda|_{\max}\le\sigma_1=\|A\|$（沿特征方向的增长率不会超过全局最大增长率） | Worked 7.2 B |
-| 行列式 | $\|\det A\|=\sigma_1\cdots\sigma_n=\|\lambda_1\cdots\lambda_n\|$ | Worked 7.2 A |
+| 最大特征值 $\le$ 最大奇异值 | $\vert \lambda\vert _{\max}\le\sigma_1=\Vert A\Vert $（沿特征方向的增长率不会超过全局最大增长率） | Worked 7.2 B |
+| 行列式 | $\Vert \det A\Vert =\sigma_1\cdots\sigma_n=\Vert \lambda_1\cdots\lambda_n\Vert $ | Worked 7.2 A |
 | 元素平方和 | $\sigma_1^2+\cdots+\sigma_r^2=\sum_{i,j}a_{ij}^2$（Frobenius 范数平方 = $\mathrm{tr}(A^TA)$） | PS 7.2 #10 |
 
 夹逼链（$n\times n$ 可逆时）：
@@ -229,9 +229,9 @@ $$
 
 | 分解 | 形状 | 消元/正交化对象 | 行列式恒等式 |
 |------|------|----------------|--------------|
-| $A=LU$（LA_04） | 方阵 | 行 | $\|\det A\|=\|d_1\cdots d_n\|$（主元） |
-| $A=QR$（LA_08） | $m\times n$ | 列 | $\|\det A\|=\|h_{ii}\cdots\|$（$R$ 对角） |
-| $A=U\Sigma V^T$（本篇） | 任意 | 几何方向 | $\|\det A\|=\sigma_1\cdots\sigma_n$ |
+| $A=LU$（LA_04） | 方阵 | 行 | $\Vert \det A\Vert =\Vert d_1\cdots d_n\Vert $（主元） |
+| $A=QR$（LA_08） | $m\times n$ | 列 | $\Vert \det A\Vert =\Vert h_{ii}\cdots\Vert $（$R$ 对角） |
+| $A=U\Sigma V^T$（本篇） | 任意 | 几何方向 | $\Vert \det A\Vert =\sigma_1\cdots\sigma_n$ |
 
 **计算 SVD 时千万别形成 $A^TA$**——平方会损失精度（$\sigma_{\min}$ 直接被平方淹没）。实战路线：两边的正交矩阵 $Q_1,Q_2$ 先把 $A$ 双正交地乘成**双对角**（bidiagonal）阵；$(\text{双对角})^T(\text{双对角})$ 是**三对角**阵（$-1,2,-1$ 家族的亲戚），再跑类 QR 迭代。这套 Golub–Kahan 流程是 LAPACK/MATLAB/NumPy 里 `svd(A)` 的内核。
 
@@ -384,7 +384,7 @@ PCA 的最佳直线**不是** LA_08 回归的那条！区别在误差方向：
 
 | | LA_08 线性回归 | PCA |
 |---|---------------|-----|
-| 最小化 | **竖直**距离平方和 $\|Ax-b\|^2$ | **垂直**距离平方和（点到直线的正交距离） |
+| 最小化 | **竖直**距离平方和 $\Vert Ax-b\Vert ^2$ | **垂直**距离平方和（点到直线的正交距离） |
 | 产出 | 正规方程 $A^TA\hat x=A^Tb$（线性方程） | 特征值问题 $Su_1=\sigma_1^2u_1$ |
 | 模型观 | $x$ 无误差，误差全在 $b$ | 各变量地位对称（"total least squares"） |
 
@@ -465,18 +465,18 @@ $$
 |------|------|------------|
 | 每个矩阵都有 SVD | ✅ | 长方形、亏秩、幂零全行——构造只依赖 $A^TA$ 谱定理 |
 | 每个矩阵都可对角化 $X\Lambda X^{-1}$ | ❌ | §4 标本 3：特征值全 0、只有一个特征向量 |
-| $\sigma_i=\|\lambda_i\|$ 逐个成立 | ❌ | 标本 1：$\|\lambda\|=5,3$ 但 $\sigma=6.7,2.2$；只对正规矩阵（$A^TA=AA^T$）成立 |
-| $\|\lambda\|_{\max}\le\sigma_1$ | ✅ | 特征方向的增长率 ≤ 全局最大（Worked 7.2 B） |
-| $\|\det A\|=\sigma_1\cdots\sigma_n$ | ✅ | 标本 1：$\sqrt{45}\cdot\sqrt5=15$ |
+| $\sigma_i=\Vert \lambda_i\Vert $ 逐个成立 | ❌ | 标本 1：$\Vert \lambda\Vert =5,3$ 但 $\sigma=6.7,2.2$；只对正规矩阵（$A^TA=AA^T$）成立 |
+| $\Vert \lambda\Vert _{\max}\le\sigma_1$ | ✅ | 特征方向的增长率 ≤ 全局最大（Worked 7.2 B） |
+| $\Vert \det A\Vert =\sigma_1\cdots\sigma_n$ | ✅ | 标本 1：$\sqrt{45}\cdot\sqrt5=15$ |
 | 微小扰动只微调特征值 | ❌ | $1/60000$ 的扰动让全零特征值跳成 $\pm1/10,\pm i/10$ |
 | 微小扰动只微调奇异值 | ✅ | 同例：$\sigma=3,2,1,1/60000$ 几乎不动 |
 | $\mathrm{rank}(A)=\sigma$ 的个数 | ✅ | 非零 $\sigma$ 恰 $r$ 个 |
 | $\sigma_1^2+\cdots+\sigma_r^2=\sum a_{ij}^2$ | ✅ | 标本 1：$45+5=9+16+25=50$ |
 | 满秩矩阵一定难压缩 | ❌ | 三角旗满秩但 $\sigma$ 下降慢才难；Hilbert 满秩却易 |
-| 截断 SVD 是不错的低秩近似 | ✅✅ | 不止不错——Eckart-Young：**最优**，$\|A-A_k\|=\sigma_{k+1}$ |
+| 截断 SVD 是不错的低秩近似 | ✅✅ | 不止不错——Eckart-Young：**最优**，$\Vert A-A_k\Vert =\sigma_{k+1}$ |
 | $A^+$ 存在需要条件 | ❌ | 任何矩阵都有 $A^+$（$A$ 零矩阵时 $A^+$ 是同形零矩阵） |
 | $A^+A=AA^+=I$ 只要 $r>0$ | ❌ | 两者是投到行/列空间的投影，秩只有 $r$ |
-| 列相关时最小二乘解不唯一，伪逆选行空间那个 | ✅ | 四个 1 矩阵：$x^+=(1,1)$，$\|(1+c,1-c)\|^2=2+2c^2$ 最短 |
+| 列相关时最小二乘解不唯一，伪逆选行空间那个 | ✅ | 四个 1 矩阵：$x^+=(1,1)$，$\Vert (1+c,1-c)\Vert ^2=2+2c^2$ 最短 |
 | PCA 的第一主方向 = 线性回归直线 | ❌ | 竖直 vs 垂直误差；正交回归与普通回归只在高斯各向同性噪声下重合 |
 | 协方差矩阵可能有负特征值 | ❌ | $S=AA^T/(n-1)$ 半正定（LA_11 能量判据），$\lambda_i=\sigma_i^2\ge0$ |
 
@@ -486,11 +486,11 @@ $$
 
 | 概念对 | 辨析 |
 |--------|------|
-| **特征值 vs 奇异值** | 特征值管 $Av=\lambda v$（同向伸缩，仅方阵，可复、可病态）；奇异值管 $\|Av\|=\sigma\|v\|$（长度增长，任何矩阵、恒正、恒稳）。$\sigma$ 是 $\|\lambda\|$ 的"稳定替身" |
+| **特征值 vs 奇异值** | 特征值管 $Av=\lambda v$（同向伸缩，仅方阵，可复、可病态）；奇异值管 $\Vert Av\Vert =\sigma\Vert v\Vert $（长度增长，任何矩阵、恒正、恒稳）。$\sigma$ 是 $\Vert \lambda\Vert $ 的"稳定替身" |
 | **SVD vs 谱定理** | 谱定理是 $S=Q\Lambda Q^T$（一个 $Q$，对称专属）；SVD 是 $A=U\Sigma V^T$（两个正交阵，人人有份）。$A$ 对称半正定时两者合流（$\sigma=\lambda$，$U=V$） |
 | **$U$ vs $V$** | $V$ 的列 = 行空间 + 零空间的正交基（住在 $\mathbb R^n$，从 $A^TA$ 来）；$U$ 的列 = 列空间 + 左零空间的正交基（住在 $\mathbb R^m$，从 $AA^T$ 来）。方向别记反：$Av_i=\sigma_iu_i$，$v$ 进 $u$ 出 |
 | **reduced vs full** | $A=U_r\Sigma_rV_r^T$（恰好够用，$r$ 列）vs $U\Sigma V^T$（补满正交基，$\Sigma$ 与 $A$ 同形）。等式都成立，用哪个看场合（投影要 full，逼近要 reduced） |
-| **$\|A\|$ vs $\|A\|_F$** | 谱范数 $=\sigma_1$（最大增长，来自向量范数取 max）；Frobenius 范数 $=\sqrt{\sum a_{ij}^2}=\sqrt{\sum\sigma_i^2}$（全部分量，像"能量"）。Eckart-Young 对两者都成立 |
+| **$\Vert A\Vert $ vs $\Vert A\Vert _F$** | 谱范数 $=\sigma_1$（最大增长，来自向量范数取 max）；Frobenius 范数 $=\sqrt{\sum a_{ij}^2}=\sqrt{\sum\sigma_i^2}$（全部分量，像"能量"）。Eckart-Young 对两者都成立 |
 | **$\sigma_{\min}$ vs $\det$** | 行列式测"体积缩放"，接近奇异时可以靠符号抵消而看不出来；$\sigma_{\min}$ 直接测"到奇异矩阵的距离"。判断病态请看 $\sigma$（条件数），别看 $\det$ |
 | **$A^+$ vs $A^{-1}$** | 逆要求双射；伪逆把可逆的部分（行空间→列空间）倒过来、把左零空间清零。$AA^+$ 与 $A^+A$ 是投影而非 $I$；$A$ 可逆时退化成 $A^{-1}$ |
 | **左逆 vs 右逆 vs 伪逆** | 列满秩才有左逆（$LA=I$），行满秩才有右逆（$AR=I$），亏秩两者皆无只有伪逆。伪逆统一三态：$A^+=L$（列满秩）、$A^+=R$（行满秩）、其余用 SVD |
@@ -502,7 +502,7 @@ $$
 
 ## 12. ML / 应用连接
 
-- **PCA 全流程**：中心化 → $S=XX^T/(n-1)$ → 特征分解（= 数据矩阵的 SVD，$\lambda=\sigma^2$）→ 按份额截取 $R$ 维 → 投影/白化（whitening：除以 $\sqrt{\lambda_i}$，让各维等方差——很多模型的前处理标配）。降到 $R$ 维 = 把数据换成前 $R$ 个主成分这组"数据自己长出来的正交基"——LA_06"降维 = 换一组更短的基"在此兑现，且 Eckart-Young 保证这是**最优**的线性降维；
+- **PCA 全流程**：中心化 → $S=XX^T/(n-1)$ → 特征分解（= 中心化数据矩阵的 SVD，$\lambda_i=\sigma_i^2/(n-1)$）→ 按份额截取 $R$ 维 → 投影/白化（whitening：除以 $\sqrt{\lambda_i}$，让各维等方差——很多模型的前处理标配）。降到 $R$ 维 = 把数据换成前 $R$ 个主成分这组"数据自己长出来的正交基"——LA_06"降维 = 换一组更短的基"在此兑现，且 Eckart-Young 保证这是**最优**的线性降维；
 - **LoRA 与低秩微调**：$\Delta W=UV^T$（秩 $r\ll d$）能让微调大模型的参数量从 $d^2$ 降到 $2dr$——合法性的数学来源正是"秩 $r$ 矩阵 = $r$ 个秩一之和"（LA_06 的 $A=CR$、本篇的加权正交版）。推荐系统的矩阵补全（Netflix Prize）同源：用户×评分矩阵低有效秩，SVD 们负责"填空"；
 - **潜在语义分析 LSA**：词×文档矩阵做截断 SVD，$u_i$ 是"概念"方向、$v_i$ 是文档坐标——词向量、主题模型的线性代数直系祖先。$v$ 里必然出现的负分量是 PCA 的阿喀琉斯之踵，NMF（非负分解）因此更可解释、话题模型因此诞生；
 - **噪声去除与鲁棒 PCA**：信号低有效秩 + 噪声各向同性 ⟹ 小 $\sigma$ 们几乎全是噪声——截断 SVD 就是去噪（§7.1 图像压缩的同款逻辑）。鲁棒 PCA 更进一步：$M=L+S$（低秩 + 稀疏离群），把 LA_08 的"$L_1$ 抗离群"与本篇的低秩合体；
@@ -589,8 +589,8 @@ $$
 |------|------|--------|
 | SVD | $A=U\Sigma V^T=\sum\sigma_iu_iv_i^T$ | 每个矩阵 = 正交 × 对角 × 正交 = 加权正交秩一和 |
 | 四子空间 | $v_{1..r}/v_{r+1..n}/u_{1..r}/u_{r+1..m}$ | 封面图的正交基（FTLA 的算法化身） |
-| 稳定性 | $\sigma_{\min}\le|\lambda|_{\min}\le|\lambda|_{\max}\le\sigma_1$，$\|\det\|=\Pi\sigma$ | $\sigma$ 是 $\lambda$ 的稳定替身 |
-| 范数与逼近 | $\|A\|=\sigma_1$，$\|A-A_k\|=\sigma_{k+1}$ | Eckart-Young：截断 SVD 最优 |
+| 稳定性 | $\sigma_{\min}\le\vert \lambda\vert _{\min}\le\vert \lambda\vert _{\max}\le\sigma_1$，$\Vert \det\Vert =\Pi\sigma$ | $\sigma$ 是 $\lambda$ 的稳定替身 |
+| 范数与逼近 | $\Vert A\Vert =\sigma_1$，$\Vert A-A_k\Vert =\sigma_{k+1}$ | Eckart-Young：截断 SVD 最优 |
 | 极分解 | $A=QS$，$Q=UV^T$，$S=\sqrt{A^TA}$ | 旋转从拉伸里剥出来（复数极坐标的矩阵版） |
 | 伪逆 | $A^+=V_r\Sigma_r^{-1}U_r^T$，$x^+=A^+b$ | 列空间原路送回行空间、最短最小二乘解 |
 | PCA | $S=\frac{AA^T}{n-1}$，$\lambda_i=\sigma_i^2$，份额 $\sigma_i^2/T$ | 数据的 SVD = 方差最大方向 = 垂直最小二乘 |
@@ -599,4 +599,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 13：线性变换](../LA_13_linear_transformations/)*
+*下一篇：[线性代数 13：线性变换](../la_13_linear_transformations/)*

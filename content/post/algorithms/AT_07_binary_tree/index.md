@@ -15,7 +15,7 @@ description: "二叉树刷题模板全家桶：递归三段式统一先中后序
 
 # AT 07：二叉树——遍历与构造模板
 
-> 本篇是 [DSA 5：二叉树](../../DSA/DSA_5/) 的刷题武器化。理论（藤缠树为什么对、重构为什么需要中序、增强序列）在那边；这边只回答**怎么写、怎么套题**。核心思想一句话：**所有二叉树问题都是「遍历顺序 + 在遍历中做什么」的组合——先定位节点被访问的时机，问题就解决了一半。**
+> 本篇是 [DSA 5：二叉树](../../dsa/dsa_5/) 的刷题武器化。理论（藤缠树为什么对、重构为什么需要中序、增强序列）在那边；这边只回答**怎么写、怎么套题**。核心思想一句话：**所有二叉树问题都是「遍历顺序 + 在遍历中做什么」的组合——先定位节点被访问的时机，问题就解决了一半。**
 
 ---
 
@@ -53,7 +53,7 @@ void traverse(TreeNode* x) {
 
 ### 2.2 迭代先序：藤缠树
 
-[DSA 5 §8.2](../../DSA/DSA_5/) 的观察：沿左链一路向下的过程是「自上而下访问 + 右子树暂存」：
+[DSA 5 §8.2](../../dsa/dsa_5/) 的观察：沿左链一路向下的过程是「自上而下访问 + 右子树暂存」：
 
 ```cpp
 vector<int> preorder(TreeNode* root) {
@@ -77,7 +77,7 @@ vector<int> preorder(TreeNode* root) {
 
 ### 2.3 迭代中序：左链下探
 
-与先序的差别只有一个：沿左链下行时**不能访问**，必须全部压栈、等左子树处理完（弹出时）再访问（[DSA 5 §9.2](../../DSA/DSA_5/)）：
+与先序的差别只有一个：沿左链下行时**不能访问**，必须全部压栈、等左子树处理完（弹出时）再访问（[DSA 5 §9.2](../../dsa/dsa_5/)）：
 
 ```cpp
 vector<int> inorder(TreeNode* root) {
@@ -167,19 +167,19 @@ vector<vector<int>> levelOrder(TreeNode* root) {
 
 ### 4.1 LC 94. 二叉树的中序遍历（模板题）
 
-[题目](https://leetcode.cn/problems/binary-tree-inorder-traversal/) ｜ [仓库题解](../../LeetCode/LeetCode_94/)
+[题目](https://leetcode.cn/problems/binary-tree-inorder-traversal/) ｜ [仓库题解](../../leetcode/leetcode_94/)
 
-直接套 §2.3；递归版把 `visit` 放中序空位即可。这题的价值是**练手迭代中序**——它是 BST 系（LC 98/230/173，见 [AT 08](../AT_08_bst_balanced_tree/)）的基础设施：BST 的中序遍历 = 有序序列。
+直接套 §2.3；递归版把 `visit` 放中序空位即可。这题的价值是**练手迭代中序**——它是 BST 系（LC 98/230/173，见 [AT 08](../at_08_bst_balanced_tree/)）的基础设施：BST 的中序遍历 = 有序序列。
 
 ### 4.2 LC 102. 二叉树的层序遍历（模板题）
 
-[题目](https://leetcode.cn/problems/binary-tree-level-order-traversal/) ｜ [仓库题解](../../LeetCode/LeetCode_102/)
+[题目](https://leetcode.cn/problems/binary-tree-level-order-traversal/) ｜ [仓库题解](../../leetcode/leetcode_102/)
 
 套 §2.5，无变形。看这题是否 5 分钟内写对，是检验层序模板是否肌肉记忆的标尺。
 
 ### 4.3 LC 105. 从前序与中序遍历序列构造二叉树（构造题代表）
 
-[题目](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/) ｜ [仓库题解](../../LeetCode/LeetCode_105/)
+[题目](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/) ｜ [仓库题解](../../leetcode/leetcode_105/)
 
 **思路**：先序第一个是根；用哈希表在中序里 $O(1)$ 定位根，把中序切成左/右两段——两段长度反过来切先序，递归下去。
 
@@ -215,7 +215,7 @@ public:
 
 ### 4.4 LC 236. 二叉树的最近公共祖先（递归后序代表）
 
-[题目](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/) ｜ [仓库题解](../../LeetCode/LeetCode_236/)
+[题目](https://leetcode.cn/problems/lowest-common-ancestor-of-a-binary-tree/) ｜ [仓库题解](../../leetcode/leetcode_236/)
 
 **思路**：后序位置拿到左右子树各自的汇报——「子树里有没有 p 或 q」。两侧都有 → 当前节点就是 LCA；只有一侧有 → 答案在那一侧。
 
@@ -271,15 +271,15 @@ int main() {
 
 | 题号 | 题名 | 难度 | 考的变形 | 链接 |
 |------|------|------|---------|------|
-| LC 94 | 二叉树的中序遍历 | 简单 | 迭代中序 | [仓库题解](../../LeetCode/LeetCode_94/) |
-| LC 101 | 对称二叉树 | 简单 | 双参数递归 | [仓库题解](../../LeetCode/LeetCode_101/) |
-| LC 102 | 二叉树的层序遍历 | 中等 | 层序按层分组 | [仓库题解](../../LeetCode/LeetCode_102/) |
-| LC 104 | 二叉树的最大深度 | 简单 | 后序位置合并 | [仓库题解](../../LeetCode/LeetCode_104/) |
-| LC 105 | 从前序与中序遍历序列构造二叉树 | 中等 | 重构 + 哈希定位根 | [仓库题解](../../LeetCode/LeetCode_105/) |
-| LC 124 | 二叉树中的最大路径和 | 困难 | 后序返回值与全局答案分离 | [仓库题解](../../LeetCode/LeetCode_124/) |
-| LC 199 | 二叉树的右视图 | 中等 | 层序取层尾 | [仓库题解](../../LeetCode/LeetCode_199/) |
-| LC 226 | 翻转二叉树 | 简单 | 先序位置 swap | [仓库题解](../../LeetCode/LeetCode_226/) |
-| LC 236 | 二叉树的最近公共祖先 | 中等 | 递归后序 | [仓库题解](../../LeetCode/LeetCode_236/) |
+| LC 94 | 二叉树的中序遍历 | 简单 | 迭代中序 | [仓库题解](../../leetcode/leetcode_94/) |
+| LC 101 | 对称二叉树 | 简单 | 双参数递归 | [仓库题解](../../leetcode/leetcode_101/) |
+| LC 102 | 二叉树的层序遍历 | 中等 | 层序按层分组 | [仓库题解](../../leetcode/leetcode_102/) |
+| LC 104 | 二叉树的最大深度 | 简单 | 后序位置合并 | [仓库题解](../../leetcode/leetcode_104/) |
+| LC 105 | 从前序与中序遍历序列构造二叉树 | 中等 | 重构 + 哈希定位根 | [仓库题解](../../leetcode/leetcode_105/) |
+| LC 124 | 二叉树中的最大路径和 | 困难 | 后序返回值与全局答案分离 | [仓库题解](../../leetcode/leetcode_124/) |
+| LC 199 | 二叉树的右视图 | 中等 | 层序取层尾 | [仓库题解](../../leetcode/leetcode_199/) |
+| LC 226 | 翻转二叉树 | 简单 | 先序位置 swap | [仓库题解](../../leetcode/leetcode_226/) |
+| LC 236 | 二叉树的最近公共祖先 | 中等 | 递归后序 | [仓库题解](../../leetcode/leetcode_236/) |
 | 洛谷 P1030 | [NOIP 2001 普及组] 求先序排列 | 普及− | 中序+后序重构 | [题目](https://www.luogu.com.cn/problem/P1030) |
 
 进阶：LC 106（中序+后序构造，P1030 的返回树版）、LC 297（序列化——增强序列思想）、LC 437（路径总和，前缀和上树，配合 [前缀和专题](../prefix_sum/)）。
@@ -288,8 +288,8 @@ int main() {
 
 ## 6. 与其他篇的联系
 
-- **理论后盾**：[DSA 5](../../DSA/DSA_5/)——藤缠树（§8.2）、迭代中序（§9.3）、重构定理（§13）、增强序列（§13.2）；
-- **[AT 08：BST 与平衡树](../AT_08_bst_balanced_tree/)**：中序遍历是 BST 一切性质的地基（LC 98/230 都靠它）；
-- **[AT 05：单调栈](../AT_05_monotonic_stack/)**：LC 94→LC 173（BST 迭代器）是把迭代中序拆成 `next()` 逐步吐出，与单调栈同为「状态可暂停的遍历」；
-- 层序是图的 BFS 在树上的特例，一般图版见 [AT 11：图的存储与遍历](../AT_11_graph_bfs_dfs/)；
+- **理论后盾**：[DSA 5](../../dsa/dsa_5/)——藤缠树（§8.2）、迭代中序（§9.3）、重构定理（§13）、增强序列（§13.2）；
+- **[AT 08：BST 与平衡树](../at_08_bst_balanced_tree/)**：中序遍历是 BST 一切性质的地基（LC 98/230 都靠它）；
+- **[AT 05：单调栈](../at_05_monotonic_stack/)**：LC 94→LC 173（BST 迭代器）是把迭代中序拆成 `next()` 逐步吐出，与单调栈同为「状态可暂停的遍历」；
+- 层序是图的 BFS 在树上的特例，一般图版见 [AT 11：图的存储与遍历](../at_11_graph_bfs_dfs/)；
 - 既有专题 [单调队列](../monotonic_queue/)、[前缀和](../prefix_sum/) 与本篇在 LC 437 汇合。

@@ -202,7 +202,7 @@ else minSt.push(minSt.top());   // 同步版；队列场景见单调队列
 
 - [LeetCode 716. 最大栈](https://leetcode.cn/problems/max-stack/)：把 `getMin` 换成 `popMax`（弹出最大值），纯 $O(1)$ 做不到，双栈 + 平衡查找的经典矛盾点
 - [LeetCode 895. 最大频率栈](https://leetcode.cn/problems/maximum-frequency-stack/)：按频率分桶的栈组，"弹出谁由结构内部决定"的设计题进阶
-- [LeetCode 239. 滑动窗口最大值](https://leetcode.cn/problems/sliding-window-maximum/)：窗口场景下的最值维护，单调队列解法（同系列已发：[LeetCode 239](../LeetCode_239/)）
+- [LeetCode 239. 滑动窗口最大值](https://leetcode.cn/problems/sliding-window-maximum/)：窗口场景下的最值维护，单调队列解法（同系列已发：[LeetCode 239](../leetcode_239/)）
 - [LeetCode 394. 字符串解码](https://leetcode.cn/problems/decode-string/)：同样是双栈配合，一个存数、一个存串
 
 **一句话总结**：最小栈的题眼不在"栈"，而在"**历史**"——标量只记得此刻，栈记得每一层状态；让辅助栈与主栈同步进退，"回退后的最小值"就从一道计算题变成一次查表。

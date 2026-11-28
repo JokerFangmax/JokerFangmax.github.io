@@ -18,7 +18,7 @@ paper_id: "2605.15141v4"
 
 > **Forcing 系列 · 第 15 篇 · 少步蒸馏与初始化**
 > 论文：*Causal Forcing++: Scalable Few-Step Autoregressive Diffusion Distillation for Real-Time Interactive Video Generation*（arXiv:2605.15141v4，技术报告）。
-> 前置：[13 Causal Forcing](../forcing_13/)（因果 ODE 初始化——本篇要替换的对象）、[06 CausVid](../forcing_06/)（两阶段蒸馏管线）、[07 Self Forcing](../forcing_07/)（自 rollout 训练）；扩散与一致性蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)、[VG 06 VideoScene](../video_generation/VG_06_videoscene/)。
+> 前置：[13 Causal Forcing](../forcing_13/)（因果 ODE 初始化——本篇要替换的对象）、[06 CausVid](../forcing_06/)（两阶段蒸馏管线）、[07 Self Forcing](../forcing_07/)（自 rollout 训练）；扩散与一致性蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)、[VG 06 VideoScene](../video_generation/vg_06_videoscene/)。
 > 本篇所有数字按论文 v4 正文与表格逐条核对。
 >
 > 📂 **阅读方式**：正文只保留主线——结论、关键公式与总结表；长推导、超参标本与消融全表收进折叠块（点击展开）。
@@ -56,7 +56,7 @@ Causal Forcing++ 的答案是把 Stage 2 换成**因果一致性蒸馏（causal 
 ## 2. 最小背景
 
 - **三阶段管线术语**（本篇沿用）：Stage 1 = 教师强迫（teacher forcing）训练多步 AR 扩散模型；Stage 2 = 少步学生初始化；Stage 3 = 自 rollout 的非对称 DMD。三者分别来自 CausVid 的两阶段框架与 [Self Forcing](../forcing_07/)、[Causal Forcing](../forcing_13/) 的修正（见 §4.1）；
-- **流匹配（flow matching）**：噪声日程取 $\alpha(t)=1-t$、$\sigma(t)=t$，模型预测速度 $v_\theta$，目标 $v_t=\epsilon-x_0$；解 PF-ODE $ \mathrm{d}x_t = v_\theta(x_t,t)\,\mathrm{d}t$（$t:1\to0$）采样。基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)；
+- **流匹配（flow matching）**：噪声日程取 $\alpha(t)=1-t$、$\sigma(t)=t$，模型预测速度 $v_\theta$，目标 $v_t=\epsilon-x_0$；解 PF-ODE $ \mathrm{d}x_t = v_\theta(x_t,t)\,\mathrm{d}t$（$t:1\to0$）采样。基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)；
 - **一致性模型（consistency model）**：训练一个端点预测器，使教师轨迹上不同状态的输出一致，从而支持少步/单步生成。本篇的核心操作是把它**提升（lift）到 AR 条件设定**；
 - 无需世界模型背景——动作条件扩展（§6.5）只是管线复用。
 
@@ -267,7 +267,7 @@ $$
 | [14 Diagonal Distillation](../forcing_14/) | 同属少步蒸馏，切法不同：14 沿时间×噪声二维网格分配步数（chunk 级、前重后轻），本篇把粒度推到帧级、步数压到 1–2——两者一个改日程、一个改粒度，理论上可叠 |
 | [16 One-Forcing](../forcing_16/) | 下一篇：16 的生成器恰恰从 Causal Forcing 的 ODE 初始化检查点出发，且其实验发现 CD 初始化语义分更高但动态大幅落后（52.76 vs 23.61）——与本篇「CD 全面替 ODE」的结论放在一起读很有意思：初始化的选择依赖后续目标 |
 | [17 Causal-rCM](../forcing_17/) | 再下一篇：把一致性初始化与分布匹配细化统一进一个框架，可视为本篇「CD 与 DMD 各司其职」观点的延伸 |
-| [VG 06 VideoScene](../video_generation/VG_06_videoscene/) | 少步蒸馏的另一战场（场景生成），DMD 用法可对照 |
+| [VG 06 VideoScene](../video_generation/vg_06_videoscene/) | 少步蒸馏的另一战场（场景生成），DMD 用法可对照 |
 
 **跨篇排榜警告**：本篇效率数字在 A800 上测且不含 VAE，[14](../forcing_14/) 在 H100 + Tiny VAE 上测，[16](../forcing_16/) 推理在 H100/H200 上测——同指标不同口径，不可直接排榜。
 

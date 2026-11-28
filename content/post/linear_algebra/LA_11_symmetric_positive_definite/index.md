@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §6.4-6.5 精读——谱定理 S=QΛQᵀ、实�
 
 # 线性代数 11：对称矩阵与正定矩阵
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §6.4–6.5，是 Chapter 6 的收官篇。前置：[LA 10](../LA_10_eigenvalues_diagonalization/)（特征值、对角化、AM vs GM、矩阵指数）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §6.4–6.5，是 Chapter 6 的收官篇。前置：[LA 10](../la_10_eigenvalues_diagonalization/)（特征值、对角化、AM vs GM、矩阵指数）。
 
 ---
+
+{{< concept_flow title="正定二次型为什么像碗" >}}
+例子 | A=diag(2, 5)，xᵀAx=2x₁²+5x₂²。
+检查任意方向 | 只要 x 非零，至少一项严格为正。
+读出极小值 | 最低点是 x=0；特征值给出主轴方向上的曲率。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -316,7 +322,7 @@ $$
 
 教材给出**三个**不同的 $A$ 让 $S=A^TA$，对应能量 $x^TSx=2x_1^2-2x_1x_2+2x_2^2-2x_2x_3+2x_3^2$ 的**三种平方和分解**：
 
-| $A$ | 形状与身份 | $\|Ax\|^2$（= $x^TSx$） |
+| $A$ | 形状与身份 | $\Vert Ax\Vert ^2$（= $x^TSx$） |
 |-----|-----------|------------------------|
 | $A_1=\begin{bmatrix}1&0&0\\-1&1&0\\0&-1&1\\0&0&1\end{bmatrix}$ | $4\times3$ **一阶差分**（列无关） | $x_1^2+(x_2-x_1)^2+(x_3-x_2)^2+x_3^2$ |
 | $A_2=\sqrt D\,L^T$ | $3\times3$ 上三角 = **Cholesky 因子** | $2(x_1-\tfrac12x_2)^2+\tfrac32(x_2-\tfrac23x_3)^2+\tfrac43x_3^2$ |
@@ -478,7 +484,7 @@ $$
 | 对角阵对角全正 ⟹ 正定 | ✅ | $x^T\,\mathrm{diag}(d_i)\,x=\sum d_ix_i^2>0$ |
 | 对称 + 正交的矩阵满足 $S^2=I$ | ✅ | $S^T=S^{-1}$ 与 $S^T=S$ 合并；$\lambda=\pm1$（反射家族） |
 | 全部 $\lambda=2$ 的对称阵是 $2I$ | ✅ | $S=Q(2I)Q^T=2I$——正交相似下唯一（一般矩阵不成立） |
-| $S$ 正定 ⟹ 每个 $s_{ii}\ge\lambda_{\min}$ | ✅ | $s_{ii}=e_i^TSe_i\ge\lambda_{\min}\|e_i\|^2$（Rayleigh 下界）；对角元是 0-1 向量的能量 |
+| $S$ 正定 ⟹ 每个 $s_{ii}\ge\lambda_{\min}$ | ✅ | $s_{ii}=e_i^TSe_i\ge\lambda_{\min}\Vert e_i\Vert ^2$（Rayleigh 下界）；对角元是 0-1 向量的能量 |
 | 特征值夹在对角元的最小最大之间 | ✅ | 上表的上界版本：$s_{ii}\le\lambda_{\max}$（LA_10 Gershgorin 的精化版） |
 
 ---
@@ -493,7 +499,7 @@ $$
 | **主元 vs 特征值** | 数值不同（$2,\tfrac32,\tfrac43$ vs $2-\sqrt2,2,2+\sqrt2$）、**符号个数相同**、乘积同为 $\det$。别把平方和的系数写成主元——那是 Cholesky 版（系数=主元），谱版的系数是 $\lambda$ |
 | **正定 vs 半正定** | $>$ vs $\ge$：边缘上 $\det=0$、$\lambda_{\min}=0$、零空间方向能量为零。半正定 + 微扰 $\varepsilon I$ 跳回正定（$S+\varepsilon I$ 特征值全加 $\varepsilon$） |
 | **不定 vs 负定** | $\lambda$ 有正有负（双曲线、鞍点）vs 全负（$-S$ 正定；无点图）。$\det<0$ ⟹ 不定；$\det>0$ 要看 $a$ 的符号才能分辨正定/负定 |
-| **$A^TA$ vs $A^TA$ 正定** | $A$ 任意：$A^TA$ 恒**半正定**（$\|Ax\|^2\ge0$）；$A$ 列无关：升级**正定**。LA_07 定理的完整版 |
+| **$A^TA$ vs $A^TA$ 正定** | $A$ 任意：$A^TA$ 恒**半正定**（$\Vert Ax\Vert ^2\ge0$）；$A$ 列无关：升级**正定**。LA_07 定理的完整版 |
 | **对称 vs 反对称 vs 正交**（三家族谱） | $S^T=S$：$\lambda$ 全实；$K^T=-K$：$\lambda$ 全纯虚；$Q^TQ=I$：$\lvert\lambda\rvert=1$。三者都有一套正交（复）特征向量——LA_10 §4 的表在 Schur 光照下全部落实 |
 | **相似 vs 合同** | 相似 $B=C^{-1}SC$ 保**特征值**；合同 $B=A^TSA$ 保**特征值符号的个数**（惯性定理，Law of Inertia）但数值可变。正定性在合同下不变——Schur 补证明用的正是合同 |
 | **Hessian 正定 vs 函数凸** | 一点的 Hessian 正定 ⟹ 该点是局部极小；**处处**半正定 ⟹ 凸函数。二阶信息从点到全局的升级 |
@@ -578,7 +584,7 @@ $$
 |---|---|---|
 | $S^T=S$（实对称） | $\lambda$ 全实、谱定理 $S=Q\Lambda Q^T$（重根不短缺）、特征值与主元符号配对 | $B=\begin{bmatrix}1&-2\\3&-4\end{bmatrix}$ 主元全正 $\lambda$ 却全负；非对称重根可短缺（LA_10 的 $\begin{bmatrix}5&1\\0&5\end{bmatrix}$）；$\lambda$ 可为复（旋转矩阵） |
 | $x^TSx>0$ 对**一切** $x\neq\mathbf 0$（能量定义） | $S+T$ 正定、$S=A^TA$ 正定、Hessian 极小判定 | 只看局部信息会被骗：$\begin{bmatrix}1&2\\2&1\end{bmatrix}$ 对角全正却 $\lambda=3,-1$；$-S_2$ 的 $\det=+2$ 却负定 |
-| $A$ 列无关（$S=A^TA$ 的那个 $A$） | $A^TA$ 正定：$x^TA^TAx=\|Ax\|^2>0$（LA_07 定理升级） | 列相关只剩半正定：$A=\begin{bmatrix}1&0\\2&0\end{bmatrix}$ 第二列是零，循环 $T$ 的 $(1,1,1)$ 方向能量恰为零 |
+| $A$ 列无关（$S=A^TA$ 的那个 $A$） | $A^TA$ 正定：$x^TA^TAx=\Vert Ax\Vert ^2>0$（LA_07 定理升级） | 列相关只剩半正定：$A=\begin{bmatrix}1&0\\2&0\end{bmatrix}$ 第二列是零，循环 $T$ 的 $(1,1,1)$ 方向能量恰为零 |
 | 左上角行列式从 $a>0$ 逐级往上验 | 五重判据之一；$I+J_3$ 一次全检（$2,\ 3,\ 4$ 全正） | 跳级就翻车：$S_3$ 的 $\det=+2$ 却负定；角落一个 $b=2$ 就摧毁正定性（$\det T=(1+b)(4-2b)$） |
 
 ---
@@ -606,4 +612,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 12：SVD 与 PCA](../LA_12_svd_pca/)*
+*下一篇：[线性代数 12：SVD 与 PCA](../la_12_svd_pca/)*

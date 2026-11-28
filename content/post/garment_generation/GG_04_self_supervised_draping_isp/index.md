@@ -14,7 +14,7 @@ description: "物理损失自监督的谱系 PBNS→SNUG→DrapeNet（把仿真�
 
 # GG 04：自监督 draping 与隐式缝纫版型
 
-> 📖 服装生成系列第四篇（前篇：[GG 03：人体上的布料——从子网格到隐式场](../GG_03_body_conditioned_garments/)）。
+> 📖 服装生成系列第四篇（前篇：[GG 03：人体上的布料——从子网格到隐式场](../gg_03_body_conditioned_garments/)）。
 > 本篇把两条线索拧在一起：**物理损失自监督**（PBNS → SNUG → DrapeNet：不再跑仿真造数据，直接最小化布料势能）与 **ISP**（把 GG 02 的版型表示与 GG 03 的隐式场焊接成"隐式缝纫版型"）。
 > 论文细节均对照 arXiv 原文核实（DrapeNet/PBNS 的作者归属与坊间流传差异较大，见 §8 勘误表）。
 
@@ -66,10 +66,10 @@ $$
 
 | 需要 | 出处 |
 |---|---|
-| 布料势能的组成（膜应变/弯曲/重力/碰撞罚）与 XPBD | [GG 01](../GG_01_smpl_cloth_basics/) §3–4 |
+| 布料势能的组成（膜应变/弯曲/重力/碰撞罚）与 XPBD | [GG 01](../gg_01_smpl_cloth_basics/) §3–4 |
 | XPBD 从隐式 Euler 的"约束最小化"推导 | GG 01 §4.2（本篇 §4.1 会把它再推一步） |
-| panel/edge/stitch 与四种版型编码、ISP 的表示条目 | [GG 02](../GG_02_pattern_representations/) §2, §5.4 |
-| UDF vs SDF、开曲面零水平集污染 | [GG 03](../GG_03_body_conditioned_garments/) §3.1, 实验 3 |
+| panel/edge/stitch 与四种版型编码、ISP 的表示条目 | [GG 02](../gg_02_pattern_representations/) §2, §5.4 |
+| UDF vs SDF、开曲面零水平集污染 | [GG 03](../gg_03_body_conditioned_garments/) §3.1, 实验 3 |
 | 服装 = pose×shape×style 函数、模板方法的拓扑死穴 | GG 03 §7 |
 
 ---
@@ -342,4 +342,4 @@ Work 3（视频先验蒸馏 → 缝纫版型生成，SewingLDM baseline）与本
 
 ---
 
-*下一篇：[GG 05：版型 DSL 与数据基座](../GG_05_garmentcode_data/)（GarmentCode 的 OOP 版型程序 + GarmentCodeData 的 11.5 万件 made-to-measure 数据量产）*
+*下一篇：[GG 05：版型 DSL 与数据基座](../gg_05_garmentcode_data/)（GarmentCode 的 OOP 版型程序 + GarmentCodeData 的 11.5 万件 made-to-measure 数据量产）*

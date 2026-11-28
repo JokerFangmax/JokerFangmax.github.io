@@ -166,7 +166,7 @@ $dp[l][r]$ 依赖 $dp[l+1][r-1]$：左端点**更大**、右端点**更小**。�
 
 **Q3：滑动窗口能做吗？**
 
-不能，而且"不能的理由"值得说清楚。滑动窗口要求窗口条件对扩张/收缩**单调**（参考本系列 [LeetCode 76](../LeetCode_76/) 的判据）：窗口越长、条件越容易/难满足。"去掉首尾两字符后是否回文"不具有这种单调性——加长窗口既可能让回文破坏（`"aba"` → `"xaba"`），也可能让回文成立（`"aba"` → `"xabax"`），且窗口右端移动后左端的最优位置**需要回退**。回文的对称结构决定了"中心"才是天然的锚点，而不是"左端点"。
+不能，而且"不能的理由"值得说清楚。滑动窗口要求窗口条件对扩张/收缩**单调**（参考本系列 [LeetCode 76](../leetcode_76/) 的判据）：窗口越长、条件越容易/难满足。"去掉首尾两字符后是否回文"不具有这种单调性——加长窗口既可能让回文破坏（`"aba"` → `"xaba"`），也可能让回文成立（`"aba"` → `"xabax"`），且窗口右端移动后左端的最优位置**需要回退**。回文的对称结构决定了"中心"才是天然的锚点，而不是"左端点"。
 
 ---
 
@@ -186,7 +186,7 @@ pair<int, int> expand(const string& s, int l, int r) {
 **同类题目（按递进关系）：**
 
 - [LeetCode 647. 回文子串数](https://leetcode.cn/problems/palindromic-substrings/)：同一模板把"记录最长"改成"计数"，中心扩展一遍过
-- [LeetCode 516. 最长回文子序列](https://leetcode.cn/problems/longest-palindromic-subsequence/)：改成子序列后不能中心扩展，得用区间 DP $dp[l][r] = dp[l+1][r-1] + 2$（字符相等时），或 LCS($s$, reverse($s$))，见本系列 [../LeetCode_1143/](../LeetCode_1143/)
+- [LeetCode 516. 最长回文子序列](https://leetcode.cn/problems/longest-palindromic-subsequence/)：改成子序列后不能中心扩展，得用区间 DP $dp[l][r] = dp[l+1][r-1] + 2$（字符相等时），或 LCS($s$, reverse($s$))，见本系列 [../LeetCode_1143/](../leetcode_1143/)
 - [LeetCode 131. 分割回文串](https://leetcode.cn/problems/palindrome-partitioning/)：预处理一张区间 DP 回文表 + 回溯切割方案——Q2 的遍历顺序在那里是硬考点
 - [LeetCode 132. 分割回文串 II](https://leetcode.cn/problems/palindrome-partitioning-ii/)：回文表 + 一维线性 DP 求最少切割次数
 - [LeetCode 214. 最短回文串](https://leetcode.cn/problems/shortest-palindrome/)：只允许在前面加字符，本质是找最长回文前缀（KMP / Manacher 应用）

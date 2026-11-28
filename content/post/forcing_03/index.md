@@ -268,8 +268,8 @@ $p=0.5$、$K=1$：FID 52.39 → 41.47（**降 20%**）、IS 5.64 → 6.42（**�
 |---|---|
 | [01. Scheduled Sampling](../forcing_01/) | 把它的逐 token 串行循环改写成多轮并行「采样 + 混合」；Theorem 2.1 补上了 [01](../forcing_01/) 没有的端点语义（$p=1$ 即采样解码） |
 | [02. Scheduled Sampling for Transformers](../forcing_02/) | $K=1$ 特例（§4.4 的对照表）；02 的「预测只在金标前缀下做出」近似，由多轮结构逐轮逼近修复 |
-| [04. Diffusion Forcing](../forcing_04/)（下一篇） | 系列从离散 token 的历史替换跳到**连续噪声等级**的历史混合：把「这一位置用金标还是模型预测」的二元硬币，换成「这一位置加多强的噪声」的连续谱——金标与模型预测成为同一插值轴的两端。扩散背景见 [VG 01](../video_generation/VG_01_diffusion_basics/) |
-| [WM 03: Memory Forcing](../world_memory/WM_03_memory_forcing/) | 其 Chained Forward Training 把模型预测链入后续窗口当条件，是 Sequential SS 思想在视频扩散里的直系后代——同样选择了「串行链」而非「并行混合」，因为视频 AR rollout 本身就是串行的 |
+| [04. Diffusion Forcing](../forcing_04/)（下一篇） | 系列从离散 token 的历史替换跳到**连续噪声等级**的历史混合：把「这一位置用金标还是模型预测」的二元硬币，换成「这一位置加多强的噪声」的连续谱——金标与模型预测成为同一插值轴的两端。扩散背景见 [VG 01](../video_generation/vg_01_diffusion_basics/) |
+| [WM 03: Memory Forcing](../world_memory/wm_03_memory_forcing/) | 其 Chained Forward Training 把模型预测链入后续窗口当条件，是 Sequential SS 思想在视频扩散里的直系后代——同样选择了「串行链」而非「并行混合」，因为视频 AR rollout 本身就是串行的 |
 | Professor forcing（Lamb et al., 2016） | 论文 §3 的相关工作：用判别器对齐金标/自身两种条件下的隐状态动力学；与并行采样正交、可叠加 |
 
 至此「训练与推理的差异」部分（01–03）闭环：01 给出问题与处方，02 证明处方必须为并行训练重构（两遍解码 + 软混合），03 完成重构的系统化（多轮 + 定理 + 四任务评测）并划出边界（短输出序列的翻译无收益）。

@@ -14,7 +14,7 @@ description: "版型怎么被'编程'：GarmentCode 的 Edge/Panel/Component/Int
 
 # GG 05：版型 DSL 与数据基座
 
-> 📖 服装生成系列第五篇（前篇：[GG 04：自监督 draping 与隐式缝纫版型](../GG_04_self_supervised_draping_isp/)）。
+> 📖 服装生成系列第五篇（前篇：[GG 04：自监督 draping 与隐式缝纫版型](../gg_04_self_supervised_draping_isp/)）。
 > GG 02 §5.2 说过 GarmentCode 把版型从"几何数据"变成"程序"——本篇把那个条目展开成完整方案，并讲它的衍生品：**GarmentCodeData 怎么用这套程序化表示量产出整个领域最大版型数据集**。
 > 论文与 pygarment 代码细节均对照原文核实（见 §8 勘误表）。
 
@@ -52,10 +52,10 @@ GG 02 讲过版型的三种编码。其中**程序 DSL** 路线回答的问题�
 
 | 需要 | 出处 |
 |---|---|
-| panel/edge/stitch 原语、Korosteleva JSON 格式、1-1 边对缝合 | [GG 02](../GG_02_pattern_representations/) §2 |
+| panel/edge/stitch 原语、Korosteleva JSON 格式、1-1 边对缝合 | [GG 02](../gg_02_pattern_representations/) §2 |
 | 四种版型编码对照（DSL 条目） | GG 02 §5.2, §5.5 |
 | GG 02 习题 3（Interface 展平的提示） | GG 02 §10 |
-| XPBD（GarmentCodeData 的仿真引擎） | [GG 01](../GG_01_smpl_cloth_basics/) §4.2 |
+| XPBD（GarmentCodeData 的仿真引擎） | [GG 01](../gg_01_smpl_cloth_basics/) §4.2 |
 
 ---
 
@@ -286,4 +286,4 @@ Work 3（视频先验蒸馏 → 缝纫版型服装生成）的 P0 baseline 是 S
 
 ---
 
-*下一篇：[GG 06：从观测恢复版型](../GG_06_pattern_recovery/)（NeuralTailor + SewFormer + Garment Recovery：点云/单图/多视角 → 版型的逆问题，病态性定量）*
+*下一篇：[GG 06：从观测恢复版型](../gg_06_pattern_recovery/)（NeuralTailor + SewFormer + Garment Recovery：点云/单图/多视角 → 版型的逆问题，病态性定量）*

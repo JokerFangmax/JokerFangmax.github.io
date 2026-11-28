@@ -152,7 +152,7 @@ public:
 - **时间复杂度**：$O(n)$。右指针走 $n$ 步，左指针全程只前进不后退，合计至多 $n$ 步；每步的计数更新和判断都是 $O(1)$。跳跃版右指针 $n$ 步、左指针靠跳跃最多累计前进 $n$，同样 $O(n)$ 但无内层循环。
 - **空间复杂度**：$O(|\Sigma|) = O(128)$，两个定长数组，与 $n$ 无关。
 
-对比：暴力 $O(n^3)$ → 枚举起点 + 集合 $O(n^2)$ → 滑动窗口 $O(n)$。能从 $O(n^2)$ 降到 $O(n)$ 的根本原因仍是**指针不回退**：左端点 $l_{\max}(r)$ 随 $r$ 单调不减（一个更靠右的终点，其最远合法起点不会更靠左），这与 [LeetCode 76](../LeetCode_76/) 里的论证完全同构。
+对比：暴力 $O(n^3)$ → 枚举起点 + 集合 $O(n^2)$ → 滑动窗口 $O(n)$。能从 $O(n^2)$ 降到 $O(n)$ 的根本原因仍是**指针不回退**：左端点 $l_{\max}(r)$ 随 $r$ 单调不减（一个更靠右的终点，其最远合法起点不会更靠左），这与 [LeetCode 76](../leetcode_76/) 里的论证完全同构。
 
 ---
 
@@ -188,7 +188,7 @@ for (int r = 0; r < n; r++) {
 
 **同类题目：**
 
-- [LeetCode 76. 最小覆盖子串](https://leetcode.cn/problems/minimum-window-substring/)：同款骨架的"至少型求最短"，与本篇互为镜像（系列前作见[这里](../LeetCode_76/)）
+- [LeetCode 76. 最小覆盖子串](https://leetcode.cn/problems/minimum-window-substring/)：同款骨架的"至少型求最短"，与本篇互为镜像（系列前作见[这里](../leetcode_76/)）
 - [LeetCode 209. 长度最小的子数组](https://leetcode.cn/problems/minimum-size-subarray-sum/)：条件是"和 ≥ target"，求最短
 - [LeetCode 424. 替换后的最长重复字符](https://leetcode.cn/problems/longest-repeating-character-replacement/)：至多型条件求最长，窗口内允许 k 次替换
 - [LeetCode 904. 水果成篮](https://leetcode.cn/problems/fruit-into-baskets/)：条件退化为"至多 2 种字符"，本题的直接换皮

@@ -55,7 +55,7 @@ rose  → ros     （删除 e）
 
 ### 2.1 暴力：递归枚举操作
 
-从两个串的开头出发比较 `word1[i]` 与 `word2[j]`：相等则各进一位；不等则分别尝试替换、插入、删除三种操作，取操作数最小的分支。问题在于分支爆炸——最坏每步三分叉，复杂度是指数级。与 [最长公共子序列](../LeetCode_1143/) 一样，不同的操作序列经常殊途同归地到达同一对 $(i, j)$，重叠子问题提示我们上动态规划 (dynamic programming)。
+从两个串的开头出发比较 `word1[i]` 与 `word2[j]`：相等则各进一位；不等则分别尝试替换、插入、删除三种操作，取操作数最小的分支。问题在于分支爆炸——最坏每步三分叉，复杂度是指数级。与 [最长公共子序列](../leetcode_1143/) 一样，不同的操作序列经常殊途同归地到达同一对 $(i, j)$，重叠子问题提示我们上动态规划 (dynamic programming)。
 
 ### 2.2 状态定义与转移
 
@@ -182,7 +182,7 @@ public:
 
 ## 6. 相关题目与模板
 
-**可复用模板**（双串 DP 骨架 + 三方向转移，比 [LCS 模板](../LeetCode_1143/) 多一个"代价"维度）：
+**可复用模板**（双串 DP 骨架 + 三方向转移，比 [LCS 模板](../leetcode_1143/) 多一个"代价"维度）：
 
 ```cpp
 // dp[i][j]: 把 s 前 i 个字符变成 t 前 j 个字符的最小总代价
@@ -204,7 +204,7 @@ for (int i = 1; i <= m; i++)
 
 - [LeetCode 583. 两个字符串的删除操作](https://leetcode.cn/problems/delete-operation-for-two-strings/)：砍掉插入/替换，只剩删除——退化成 $m + n - 2 \cdot LCS$
 - [LeetCode 712. 两个字符串的最小 ASCII 删除和](https://leetcode.cn/problems/minimum-ascii-delete-sum-for-two-strings/)：删除代价从 1 变成字符 ASCII 值
-- [LeetCode 1143. 最长公共子序列](https://leetcode.cn/problems/longest-common-subsequence/)：本系列 [../LeetCode_1143/](../LeetCode_1143/)，编辑距离的"零替换"亲戚
+- [LeetCode 1143. 最长公共子序列](https://leetcode.cn/problems/longest-common-subsequence/)：本系列 [../LeetCode_1143/](../leetcode_1143/)，编辑距离的"零替换"亲戚
 - [LeetCode 161. 相隔为 1 的编辑距离](https://leetcode.cn/problems/one-edit-distance/)：判断 $dp = 1$，可以不建表直接双指针
 - [LeetCode 10. 正则表达式匹配](https://leetcode.cn/problems/regular-expression-matching/)：双串 DP 的进阶——转移里出现 `*` 的"零次/多次"分支
 

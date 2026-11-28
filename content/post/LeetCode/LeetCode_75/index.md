@@ -185,7 +185,7 @@ while (i <= p2) {
 
 **同类题目：**
 
-- [LeetCode 283. 移动零](https://leetcode.cn/problems/move-zeroes/)：同系列双指针交换入门，相当于只分两类（见本博客 [LeetCode 283](../LeetCode_283/)）
+- [LeetCode 283. 移动零](https://leetcode.cn/problems/move-zeroes/)：同系列双指针交换入门，相当于只分两类（见本博客 [LeetCode 283](../leetcode_283/)）
 - [LeetCode 215. 数组中的第 K 个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/)：快速选择 + 三路 partition 应对重复元素
 - [LeetCode 324. 摆动排序 II](https://leetcode.cn/problems/wiggle-sort-ii/)：同样值域受限 + 原地重排的进阶版
 - [LeetCode 905. 按奇偶排序数组](https://leetcode.cn/problems/sort-array-by-parity/)：两分类 partition 的直接练习

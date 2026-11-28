@@ -179,6 +179,6 @@ for (int x : s) {
 - [LeetCode 532. 数组中的 k-Diff 数对](https://leetcode.cn/problems/k-diff-pairs-in-an-array/)：哈希集合统计满足差值条件的对，注意去重手法
 - [LeetCode 217. 存在重复元素](https://leetcode.cn/problems/contains-duplicate/)：哈希集合存在性判定的最简形态
 - [LeetCode 547. 省份数量](https://leetcode.cn/problems/number-of-provinces/)：并查集入门——本文 4 节提到的另一条路线的正统主场
-- [LeetCode 1. 两数之和](https://leetcode.cn/problems/two-sum/)、[49. 字母异位词分组](https://leetcode.cn/problems/group-anagrams/)：哈希表三部曲的前两篇（本站题解：[../LeetCode_1/](../LeetCode_1/)、[../LeetCode_49/](../LeetCode_49/)）
+- [LeetCode 1. 两数之和](https://leetcode.cn/problems/two-sum/)、[49. 字母异位词分组](https://leetcode.cn/problems/group-anagrams/)：哈希表三部曲的前两篇（本站题解：[../LeetCode_1/](../leetcode_1/)、[../LeetCode_49/](../leetcode_49/)）
 
 **一句话总结**：最长连续序列的最优解不靠"数得快"，而靠**数得少**——让每个元素只在唯一一个起点的专职计数里出现一次，$O(n^2)$ 就被均摊成了 $O(n)$。

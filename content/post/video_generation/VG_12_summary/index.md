@@ -12,8 +12,8 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 
 # 视频生成 12：技术版图总结——引导 · 蒸馏 · 对齐 · 搜索
 
-> 📺 视频生成系列第 12 篇（终章）。前篇：[视频生成 11：CFG-Ctrl——无分类器引导的控制论重构](../VG_11_cfg_ctrl/)。
-> 本篇不精读单篇论文——它把 [01](../VG_01_diffusion_basics/)–[11](../VG_11_cfg_ctrl/) 的全部内容收进一张地图，回答一个问题：**2024–2026 这三年，围绕预训练生成模型的研究，到底在研究什么？**
+> 📺 视频生成系列第 12 篇（终章）。前篇：[视频生成 11：CFG-Ctrl——无分类器引导的控制论重构](../vg_11_cfg_ctrl/)。
+> 本篇不精读单篇论文——它把 [01](../vg_01_diffusion_basics/)–[11](../vg_11_cfg_ctrl/) 的全部内容收进一张地图，回答一个问题：**2024–2026 这三年，围绕预训练生成模型的研究，到底在研究什么？**
 
 ---
 
@@ -29,14 +29,14 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 
 ## 2. 地基与坐标：01–02 的公理层
 
-两条地基公理，后面九篇全部站在它们上面（细节见 [01](../VG_01_diffusion_basics/)、[02](../VG_02_video_3d_priors/)）：
+两条地基公理，后面九篇全部站在它们上面（细节见 [01](../vg_01_diffusion_basics/)、[02](../vg_02_video_3d_priors/)）：
 
 1. **扩散 = 流匹配 = 学一个向量场**。DDPM 的噪声预测、score、流匹配的速度场是同一数学的三种参数化，采样统一为 ODE/SDE 视角。这不是记号游戏——VG 11 能把 CFG 重构为控制器，前提就是采样是 ODE $d\mathbf x_t/dt = \mathbf v_\theta + \mathbf u_t$（控制仿射形式）。
 2. **2D 先验可以灌进 3D 表示**。SDS 把「采样一个样本」退化成「对均值求梯度」，是所有 3D 生成工作的起点，也是它们的共同病灶（过饱和、慢、均值回归）。VG 03 的 toy 给出了最干净的机制化：**联合先验走蒸馏会 stall 在对称中心（好初值守不住 23.3%、1200 步逃不掉），走「采样一个一致样本 + 确定性重建」一次前向精确恢复（94.0% vs 解析 93.6%）**——「模式选择交给生成、几何交给重建」是范式分水岭。
 
 3D 表示侧：NeRF（隐式+体渲染）与 3DGS（显式高斯+光栅化）之争，本系列论文几乎全部落在新颖视图合成/重建用 3DGS（快、显式、可置信度加权——VG 05 的置信度感知 3DGS 损失，论文 Eq.13–14）、生成侧用多视图扩散 + 重建（VG 03/04）的一侧。
 
-这套地基的课程版讲义见 [MITS.6184 系列](../../MITS6184/MITS6184_1/)（Generative Models 栏目，共 7 篇：Flow 与 Diffusion 统一视角、Flow Matching、Score Matching、CFG 原理、SD3 工程栈、离散扩散）——课程视角与论文精读视角互为对照，重叠处（CFG、流匹配、DiT 工程栈）两边已互链。
+这套地基的课程版讲义见 [MITS.6184 系列](../../mits6184/mits6184_1/)（Generative Models 栏目，共 7 篇：Flow 与 Diffusion 统一视角、Flow Matching、Score Matching、CFG 原理、SD3 工程栈、离散扩散）——课程视角与论文精读视角互为对照，重叠处（CFG、流匹配、DiT 工程栈）两边已互链。
 
 ---
 
@@ -46,12 +46,12 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 
 | # | 论文 | 输出域推进 | 核心机制 | 关键数字（均经 toy 或原文核对） |
 |---|---|---|---|---|
-| 03 | [Unique3D](../VG_03_unique3d/) | 单图 → 高质量 3D 网格 | 多视图+法线扩散级联、ISOMER 法线积分 | 采样-重建 94.0% vs 蒸馏 stall 23.3%；旋转平均 1/√R 收敛到 Frankot–Chellikka 地板 |
-| 04 | [Make-Your-3D](../VG_04_make_your_3d/) | 主体驱动（既是它、又听话） | 分布调和的因子分解与优化目标（论文 Eq.3–5）+ co-evolution 两步微调 | 身份/属性 0.378/0.25 → 0.199/0.94；36× 快、5 分钟单卡 |
-| 05 | [ReconX](../VG_05_reconx/) | 稀疏视图 → 任意视图重建 | 「重建改写为生成」：DUSt3R 点云锚定 + dual cross-attn + 置信度 3DGS | toy：独立幻觉 0.662 → 3D 锚定 0.339（一致性+单目先验两笔账） |
-| 06 | [VideoScene](../VG_06_videoscene/) | 效率：几十步 → 一步 | 3D-aware leap flow 蒸馏 + DDPNet 策略选步 | 一步 FVD 103.42 vs CogVideoX 一步 753.02；2.98 s vs 179–934 s |
-| 07 | [LangScene-X](../VG_07_langscene_x/) | 语义：能对话的 3D 场景 | TriMap 视频扩散渐进训练 + LQC 量化 + 表面场 | LERF-OVS 80.85 vs LangSplat 35.72；VQ snap 0.998/0.858 |
-| 08 | [Physics3D](../VG_08_physics3d/) | 物理：懂黏弹性/塑性 | 视频先验蒸馏物理参数（Zener 结构）+ SVD-SDS | 阻尼辨识误差 55%（视频时长的隐性预算）；纯弹性外推 RMSE = oracle 25 倍 |
+| 03 | [Unique3D](../vg_03_unique3d/) | 单图 → 高质量 3D 网格 | 多视图+法线扩散级联、ISOMER 法线积分 | 采样-重建 94.0% vs 蒸馏 stall 23.3%；旋转平均 1/√R 收敛到 Frankot–Chellikka 地板 |
+| 04 | [Make-Your-3D](../vg_04_make_your_3d/) | 主体驱动（既是它、又听话） | 分布调和的因子分解与优化目标（论文 Eq.3–5）+ co-evolution 两步微调 | 身份/属性 0.378/0.25 → 0.199/0.94；36× 快、5 分钟单卡 |
+| 05 | [ReconX](../vg_05_reconx/) | 稀疏视图 → 任意视图重建 | 「重建改写为生成」：DUSt3R 点云锚定 + dual cross-attn + 置信度 3DGS | toy：独立幻觉 0.662 → 3D 锚定 0.339（一致性+单目先验两笔账） |
+| 06 | [VideoScene](../vg_06_videoscene/) | 效率：几十步 → 一步 | 3D-aware leap flow 蒸馏 + DDPNet 策略选步 | 一步 FVD 103.42 vs CogVideoX 一步 753.02；2.98 s vs 179–934 s |
+| 07 | [LangScene-X](../vg_07_langscene_x/) | 语义：能对话的 3D 场景 | TriMap 视频扩散渐进训练 + LQC 量化 + 表面场 | LERF-OVS 80.85 vs LangSplat 35.72；VQ snap 0.998/0.858 |
+| 08 | [Physics3D](../vg_08_physics3d/) | 物理：懂黏弹性/塑性 | 视频先验蒸馏物理参数（Zener 结构）+ SVD-SDS | 阻尼辨识误差 55%（视频时长的隐性预算）；纯弹性外推 RMSE = oracle 25 倍 |
 
 这六篇合起来是一条主线：**视频扩散模型学会了「世界应该长什么样」，于是它可以当 3D 世界的先验用**——几何（05）、效率（06）、语义（07）、物理（08）都只是往这个先验上挂不同的头。三个最有复用价值的机制结论：
 
@@ -67,10 +67,10 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 
 | 杠杆 | 论文 | 干预位置 | 信号来源 | 收益形状 | 失控半径 |
 |---|---|---|---|---|---|
-| **对齐**（训练时） | [09 DreamReward](../VG_09_dreamreward_x/) | 训练损失 | 人类偏好标注 → Reward3D | λ 倒 U：−4.50 → **−0.48** → −24.21（消掉 89% 偏好差距的最优 λ 存在） | **无界**：hacking 走出标注分布 38σ，真实偏好 −1287.5 |
-| **搜索**（推理时） | [10 Video-T1](../VG_10_video_t1/) | 候选选择 | 现成 verifier（不训练） | 对数级：$\sigma\sqrt{2\ln N}$，N=16→32 只 +0.31σ | **有界**：偏置 β=1.0 仍 +1.23σ，误选不出池 |
-| **引导**（采样时） | [11 CFG-Ctrl](../VG_11_cfg_ctrl/) | 每步速度合成 | 语义误差 $\mathbf e(t)$ 自身 | 失稳区最大：w=8 时误差 2.197→0.014；大 scale 持续提升 | **有界**：颤振地板 + k 走廊约束（$\delta/w < k < 2\|\mathbf s\|/(w\Delta t)$） |
-| **蒸馏**（训练时） | [06 VideoScene](../VG_06_videoscene/) | 采样轨迹本身 | 教师模型的逐步输出 | 效率：50 步→1 步，一步 FVD 103.42 vs 教师模型 50 步 521.04 | 分布压平：方差、搜索空间、控制走廊同时收窄（见 §5） |
+| **对齐**（训练时） | [09 DreamReward](../vg_09_dreamreward_x/) | 训练损失 | 人类偏好标注 → Reward3D | λ 倒 U：−4.50 → **−0.48** → −24.21（消掉 89% 偏好差距的最优 λ 存在） | **无界**：hacking 走出标注分布 38σ，真实偏好 −1287.5 |
+| **搜索**（推理时） | [10 Video-T1](../vg_10_video_t1/) | 候选选择 | 现成 verifier（不训练） | 对数级：$\sigma\sqrt{2\ln N}$，N=16→32 只 +0.31σ | **有界**：偏置 β=1.0 仍 +1.23σ，误选不出池 |
+| **引导**（采样时） | [11 CFG-Ctrl](../vg_11_cfg_ctrl/) | 每步速度合成 | 语义误差 $\mathbf e(t)$ 自身 | 失稳区最大：w=8 时误差 2.197→0.014；大 scale 持续提升 | **有界**：颤振地板 + k 走廊约束（$\delta/w < k < 2\Vert \mathbf s\Vert /(w\Delta t)$） |
+| **蒸馏**（训练时） | [06 VideoScene](../vg_06_videoscene/) | 采样轨迹本身 | 教师模型的逐步输出 | 效率：50 步→1 步，一步 FVD 103.42 vs 教师模型 50 步 521.04 | 分布压平：方差、搜索空间、控制走廊同时收窄（见 §5） |
 
 三个杠杆的位置关系值得画清楚：对齐改「模型是什么」（权重），引导改「每步怎么走」（动力学），搜索改「走完之后挑哪个」（选择）——同一份语义/偏好信号，可以进损失（09）、进速度合成（11）、进 argmax（10），**位置不同，命运完全不同**。
 
@@ -86,7 +86,7 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 |---|---|---|---|---|
 | 梯度（连续可微） | $\nabla_{\boldsymbol\epsilon} r$ 进损失 | 无界（可以推到标注域外） | Goodhart 爆炸：优化把输入推出分布 | 09 B/D 行：corr 0.969 但 38σ 外推、−1287.5 |
 | 选择（离散 argmax） | $\arg\max_i V(\cdot)$ | 对数级 $\sigma\sqrt{2\ln N}$ | 有界误选：只能在池内选错 | 10 实验 4：β=1.0 仍 +1.23σ |
-| 切换（非光滑 sign） | $-k\cdot\mathrm{sign}(\mathbf s)$ | 失稳区增益最大（极限环 → 收敛） | 颤振有界：走廊上界 $2\|\mathbf s\|/(w\Delta t)$ | 11 实验 2：k=5 时 TV 反超不控，但终值 1.95 有界 |
+| 切换（非光滑 sign） | $-k\cdot\mathrm{sign}(\mathbf s)$ | 失稳区增益最大（极限环 → 收敛） | 颤振有界：走廊上界 $2\Vert \mathbf s\Vert /(w\Delta t)$ | 11 实验 2：k=5 时 TV 反超不控，但终值 1.95 有界 |
 | 压平（分布坍缩） | 蒸馏到少步 | 效率无界（步数→1） | 方差/搜索空间/走廊同时收窄 | 06 toy：最优 λ 二元结构；10 §7：一步模型搜索空间坍缩假说；11 §7：走廊上界 ∝ 1/Δt |
 
 四条推论：
@@ -184,17 +184,17 @@ description: "系列终章：九篇论文（Unique3D / Make-Your-3D / ReconX / V
 
 | # | 标题 | 一句话 | 链接 |
 |---|---|---|---|
-| 01 | 扩散模型基础 | DDPM → DDIM → Flow Matching → CFG，一套数学三种记法 | [↗](../VG_01_diffusion_basics/) |
-| 02 | 视频扩散与 3D 先验 | DiT/时间注意力、NeRF/3DGS、SDS 推导与病灶 | [↗](../VG_02_video_3d_priors/) |
-| 03 | Unique3D | 单图→3D 网格；采样-重建 vs 先验蒸馏的范式分水岭 | [↗](../VG_03_unique3d/) |
-| 04 | Make-Your-3D | 主体驱动 3D；分布调和 + co-evolution | [↗](../VG_04_make_your_3d/) |
-| 05 | ReconX | 稀疏重建改写为生成；3D 锚定 vs 独立幻觉的两笔账 | [↗](../VG_05_reconx/) |
-| 06 | VideoScene | 视频扩散蒸馏为一步场景生成；leap flow + 策略选步 | [↗](../VG_06_videoscene/) |
-| 07 | LangScene-X | TriMap 视频扩散 + 量化纠错 + 3D 语言场 | [↗](../VG_07_langscene_x/) |
-| 08 | Physics3D | 视频先验蒸馏物理参数；Zener 结构与可辨识性 | [↗](../VG_08_physics3d/) |
-| 09 | DreamReward | 3D 生成的偏好对齐；BT 排名 + DreamFL 的 KL 锚 | [↗](../VG_09_dreamreward_x/) |
-| 10 | Video-T1 | 视频的测试时扩展；linear vs Tree-of-Frames、ρ₁ 命门 | [↗](../VG_10_video_t1/) |
-| 11 | CFG-Ctrl | CFG 的控制论重构；滑模、走廊、极限环闭式解 | [↗](../VG_11_cfg_ctrl/) |
+| 01 | 扩散模型基础 | DDPM → DDIM → Flow Matching → CFG，一套数学三种记法 | [↗](../vg_01_diffusion_basics/) |
+| 02 | 视频扩散与 3D 先验 | DiT/时间注意力、NeRF/3DGS、SDS 推导与病灶 | [↗](../vg_02_video_3d_priors/) |
+| 03 | Unique3D | 单图→3D 网格；采样-重建 vs 先验蒸馏的范式分水岭 | [↗](../vg_03_unique3d/) |
+| 04 | Make-Your-3D | 主体驱动 3D；分布调和 + co-evolution | [↗](../vg_04_make_your_3d/) |
+| 05 | ReconX | 稀疏重建改写为生成；3D 锚定 vs 独立幻觉的两笔账 | [↗](../vg_05_reconx/) |
+| 06 | VideoScene | 视频扩散蒸馏为一步场景生成；leap flow + 策略选步 | [↗](../vg_06_videoscene/) |
+| 07 | LangScene-X | TriMap 视频扩散 + 量化纠错 + 3D 语言场 | [↗](../vg_07_langscene_x/) |
+| 08 | Physics3D | 视频先验蒸馏物理参数；Zener 结构与可辨识性 | [↗](../vg_08_physics3d/) |
+| 09 | DreamReward | 3D 生成的偏好对齐；BT 排名 + DreamFL 的 KL 锚 | [↗](../vg_09_dreamreward_x/) |
+| 10 | Video-T1 | 视频的测试时扩展；linear vs Tree-of-Frames、ρ₁ 命门 | [↗](../vg_10_video_t1/) |
+| 11 | CFG-Ctrl | CFG 的控制论重构；滑模、走廊、极限环闭式解 | [↗](../vg_11_cfg_ctrl/) |
 | 12 | 版图总结 | 本篇：四类干预 × 四种调制的完整地图 | — |
 
 ---

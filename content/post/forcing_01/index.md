@@ -56,7 +56,7 @@ paper_id: "1506.03099v3"
 - **LSTM**：论文实验全部用 LSTM 做循环单元；理解「状态 $h_t$ 汇总了输入与已输出 token」即可；
 - **课程学习**（Bengio et al., 2009）：从易到难安排训练样本/目标的范式；SS 把「难」定义为「条件历史不再可靠」。
 
-顺带一个定量锚点：[WM 03](../world_memory/WM_03_memory_forcing/) §6.3 的 toy 把教师强制的错配算成了数字——训练条件误差恒 0、推理时误差随机游走无界增长，**训练分布对推理 drift 的覆盖率为精确 0%**。这与本篇「模型可能身处训练时从未见过的状态空间」的动机同源，只是那里换成了相机位姿 drift。
+顺带一个定量锚点：[WM 03](../world_memory/wm_03_memory_forcing/) §6.3 的 toy 把教师强制的错配算成了数字——训练条件误差恒 0、推理时误差随机游走无界增长，**训练分布对推理 drift 的覆盖率为精确 0%**。这与本篇「模型可能身处训练时从未见过的状态空间」的动机同源，只是那里换成了相机位姿 drift。
 
 ## 3. 方法总览
 
@@ -270,8 +270,8 @@ $$
 | [总览](../forcing/) 五维地图 | 本篇是「**历史来源**」维度的原点：条件来自真实数据、混合历史、还是模型 rollout，从这里开始成为一条独立的设计轴 |
 | [02. Scheduled Sampling for Transformers](../forcing_02/) | SS 逐 token 抛硬币在 RNN 上顺手，在并行训练的 Transformer 上不成立——02 用两遍解码重构它 |
 | [03. Parallel Scheduled Sampling](../forcing_03/) | 指出 SS 的串行性在加速器上是致命伤（0.13 步/秒 vs 教师强制 47），用多轮并行采样-混合救回，并证明 $K\ge T$、$p=1$ 时收敛到真采样解码 |
-| [04. Diffusion Forcing](../forcing_04/)（下一篇的下一篇） | 系列从「离散 token 的历史替换」跳到「**连续噪声等级**的历史混合」——$\epsilon_i$ 的课程思想被推广到每 token 独立噪声级；读它之前可补 [VG 01 扩散基础](../video_generation/VG_01_diffusion_basics/) |
-| [WM 03: Memory Forcing](../world_memory/WM_03_memory_forcing/) | 同族问题的视频版定量：TF 的 drift 覆盖率 0%；其 Chained Forward Training（链入自身预测）就是 SS 思想在视频扩散里的直系后代 |
+| [04. Diffusion Forcing](../forcing_04/)（下一篇的下一篇） | 系列从「离散 token 的历史替换」跳到「**连续噪声等级**的历史混合」——$\epsilon_i$ 的课程思想被推广到每 token 独立噪声级；读它之前可补 [VG 01 扩散基础](../video_generation/vg_01_diffusion_basics/) |
+| [WM 03: Memory Forcing](../world_memory/wm_03_memory_forcing/) | 同族问题的视频版定量：TF 的 drift 覆盖率 0%；其 Chained Forward Training（链入自身预测）就是 SS 思想在视频扩散里的直系后代 |
 | Goyal et al., 2017 | 可微化 SS：把 argmax 换成按分数加权的嵌入混合并回传梯度——[02](../forcing_02/) 的 Embedding Mix 直接继承它 |
 
 ## 8. 局限与个人评价

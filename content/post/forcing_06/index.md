@@ -58,9 +58,9 @@ CausVid 的答案是一句话：**把预训练双向扩散教师蒸馏成一个 
 
 三块前置，每块两句话，细节都有专门篇目。
 
-**视频扩散与分数函数。** 扩散模型从高斯噪声逐步去噪生成样本，训练目标是预测加进去的噪声；预测噪声经重参数化等价于**分数函数**（score function，对数概率密度的梯度）。加噪 / 去噪 / score 的完整推导见 [VG 01（扩散模型基础）](../video_generation/VG_01_diffusion_basics/)。
+**视频扩散与分数函数。** 扩散模型从高斯噪声逐步去噪生成样本，训练目标是预测加进去的噪声；预测噪声经重参数化等价于**分数函数**（score function，对数概率密度的梯度）。加噪 / 去噪 / score 的完整推导见 [VG 01（扩散模型基础）](../video_generation/vg_01_diffusion_basics/)。
 
-**分布匹配蒸馏（DMD）。** 把多步教师蒸成少步学生的一族方法：不追轨迹，而是最小化「学生输出分布」与「数据分布」（各自加噪平滑后）之间的反向 KL，其梯度可写成**两个分数函数之差**。DMD 的少步蒸馏效率-能力交易在 [VG 06](../video_generation/VG_06_videoscene/) 讲过；本篇只补视频版所需的细节。
+**分布匹配蒸馏（DMD）。** 把多步教师蒸成少步学生的一族方法：不追轨迹，而是最小化「学生输出分布」与「数据分布」（各自加噪平滑后）之间的反向 KL，其梯度可写成**两个分数函数之差**。DMD 的少步蒸馏效率-能力交易在 [VG 06](../video_generation/vg_06_videoscene/) 讲过；本篇只补视频版所需的细节。
 
 **Diffusion Forcing。** 训练时给序列中每个帧/块独立采样噪声水平（而非整段同噪），让「过去干净、当前噪声」成为训练分布的特例——这是 CausVid 学生训练输入的构造方式，完整推导见 [第 04 篇](../forcing_04/)。
 
@@ -285,8 +285,8 @@ VBench-Long 全量（946 prompt、16 指标，Table 7）：总分 **84.27**、�
 | [第 05 篇 HGVD](../forcing_05/) | 同一作者谱系的「历史当 guidance」推理侧方案；本篇把历史利用从推理技巧变成架构（KV cache）+ 训练目标（非对称蒸馏） |
 | [第 07 篇 Self Forcing](../forcing_07/) | 直接批判与修复：本篇 DMD 匹配的是「DF 输入下的输出分布」而非推理分布（§4.4 折叠块）——SF 把训练输入换成自己的 rollout，同条件下 VBench 81.20 → 84.31 |
 | [第 13 篇 Causal Forcing](../forcing_13/)（前向标注） | 本篇的 ODE 初始化「教师双向跑轨迹、学生因果学」隐含师生因果结构错配；后续工作专门研究这一步的因果结构设计 |
-| [WM 04 RELIC](../world_memory/WM_04_relic/) | 双向教师 → 因果学生的 self-forcing 蒸馏同族：RELIC 把这套蒸馏搬进世界模型，配 20 s 教师与 replayed backpropagation 解决长 rollout 反传 |
-| [VG 01](../video_generation/VG_01_diffusion_basics/) / [VG 06](../video_generation/VG_06_videoscene/) | 分数函数与少步蒸馏的前置；本篇是 DMD 首次系统性的视频 + 跨架构（双向↔因果）应用 |
+| [WM 04 RELIC](../world_memory/wm_04_relic/) | 双向教师 → 因果学生的 self-forcing 蒸馏同族：RELIC 把这套蒸馏搬进世界模型，配 20 s 教师与 replayed backpropagation 解决长 rollout 反传 |
+| [VG 01](../video_generation/vg_01_diffusion_basics/) / [VG 06](../video_generation/vg_06_videoscene/) | 分数函数与少步蒸馏的前置；本篇是 DMD 首次系统性的视频 + 跨架构（双向↔因果）应用 |
 
 ---
 

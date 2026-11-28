@@ -16,6 +16,12 @@ description: "DSA CHAP2"
 
 ---
 
+{{< concept_flow title="向量扩容：一次昂贵，长期均摊" >}}
+容量 4 已满 | 第 5 次追加不能直接放进原数组。
+申请容量 8 | 复制原来的 4 个元素，再放入新元素。
+继续追加 | 接下来 3 次无需搬迁；按倍数扩容才有常数均摊追加成本。
+{{< /concept_flow >}}
+
 ## 1. 从 ADT 到数据结构：为什么先讲“向量”
 
 ### 1.1 抽象数据类型（ADT）与数据结构的区别
@@ -328,7 +334,7 @@ O(hi-lo)
 向量的空间利用率通常用装填因子表示：
 
 \[
-\lambda = rac{_size}{_capacity}
+\lambda = \frac{\mathrm{size}}{\mathrm{capacity}}
 \]
 
 若 \(\lambda\) 很小，说明浪费空间较多；  
@@ -910,7 +916,7 @@ A[0, lo) \le e < A[hi, n)
 若数据是近似均匀分布的，那么目标值在区间中的相对位置，往往可以通过数值比例估计：
 
 \[
-mi = lo + (hi-lo)\cdot rac{e-A[lo]}{A[hi]-A[lo]}
+mi = lo + (hi-lo)\cdot \frac{e-A[lo]}{A[hi]-A[lo]}
 \]
 
 这就是插值查找。
@@ -1110,7 +1116,7 @@ floor
 个字节；偏移是：
 
 \[
-k \& 0x07 = k mod 8
+k \& 0x07 = k \bmod 8
 \]
 
 于是：

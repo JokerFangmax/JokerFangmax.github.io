@@ -15,7 +15,7 @@ description: "多视图扩散怎么造（4 视图注意力拼接的真相）、I
 
 # VG 03：Unique3D——单图到高质量 3D 网格
 
-> 📖 本系列精读 [Hanyang Wang](https://hanyang-21.github.io) 的 9 篇论文。本篇是第一篇正式论文篇（前置：[VG 01：扩散基础](../VG_01_diffusion_basics/)、[VG 02：视频扩散与 3D 先验](../VG_02_video_3d_priors/)——尤其 §4.3 的"SDS 病与药"表）。
+> 📖 本系列精读 [Hanyang Wang](https://hanyang-21.github.io) 的 9 篇论文。本篇是第一篇正式论文篇（前置：[VG 01：扩散基础](../vg_01_diffusion_basics/)、[VG 02：视频扩散与 3D 先验](../vg_02_video_3d_priors/)——尤其 §4.3 的"SDS 病与药"表）。
 > 论文：*Unique3D: High-Quality and Efficient 3D Mesh Generation from a Single Image*（arXiv:2405.20343，NeurIPS 2024 poster）。一作 Kailu Wu（清华 + AVAR Inc.），Hanyang Wang 是第五作者；通讯 Yueqi Duan & Kaisheng Ma。
 > 本篇所有机制描述按论文 v3 + 官方代码（AiuniAI/Unique3D）逐条核对——我事先写下的多条"记忆"被证伪，全部记录在 §9 勘误节。
 
@@ -366,4 +366,4 @@ DFT-L2 投影（Frankot–Chellappa 离散精确版）:  RMS = 0.1245（本噪�
 
 ---
 
-*下一篇：[VG 04：Make-Your-3D——主体驱动 3D 生成](../VG_04_make_your_3d/)（同一批作者的另一面：给定主体照片 + 文本，怎么生成"既是它、又听话"的 3D——多视图扩散与 2D 先验的分布调和）*
+*下一篇：[VG 04：Make-Your-3D——主体驱动 3D 生成](../vg_04_make_your_3d/)（同一批作者的另一面：给定主体照片 + 文本，怎么生成"既是它、又听话"的 3D——多视图扩散与 2D 先验的分布调和）*

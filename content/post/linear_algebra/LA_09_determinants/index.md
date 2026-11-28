@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §5.1-5.3 精读——行列式的十条性质（
 
 # 线性代数 09：行列式
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §5.1–5.3。前置：[LA 06](../LA_06_independence_basis_dimension/)（四个基本子空间）、[LA 04](../LA_04_lu_transpose_permutation/)（主元与 $PA=LU$）。LA 08 结尾的悬案——$r\times r$ 可逆块的显式判定——本篇给出全书最古老的一把尺子。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §5.1–5.3。前置：[LA 06](../la_06_independence_basis_dimension/)（四个基本子空间）、[LA 04](../la_04_lu_transpose_permutation/)（主元与 $PA=LU$）。LA 08 结尾的悬案——$r\times r$ 可逆块的显式判定——本篇给出全书最古老的一把尺子。
 
 ---
+
+{{< concept_flow title="行列式看面积缩放" >}}
+单位正方形 | 两条边为 (1, 0)、(0, 1)，面积为 1。
+施加 diag(2, 3) | 两条边分别拉长到 2 与 3。
+面积变为 6 | det=6；若某一方向反向，符号改变，面积仍取绝对值。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -378,7 +384,7 @@ $$
 | 反交换 | $v\times u=-(u\times v)$（交换行列式两行） |
 | 垂直于两者 | $u\cdot(u\times v)=0$（行列式有两行相等） |
 | 自叉为零 | $u\times u=\mathbf 0$；$u\parallel v\iff u\times v=\mathbf 0$（对比：$u\perp v\iff u\cdot v=0$） |
-| 长度 = 面积 | $\|u\times v\|=\|u\|\|v\|\,|\sin\theta|$ = $u,v$ 张成的平行四边形面积 |
+| 长度 = 面积 | $\Vert u\times v\Vert =\Vert u\Vert \Vert v\Vert \,\vert \sin\theta\vert $ = $u,v$ 张成的平行四边形面积 |
 | 右手定则 | $i\times j=k$（循环 $j\times k=i,\ k\times i=j$；反循环全负） |
 
 **Example 7**：$u=(3,2,0),\ v=(1,4,0)$ 同在 xy 平面，$u\times v=(0,0,10)$ 沿 z 轴向上——面积 10（与 $\det\begin{bmatrix}3&2\\ 1&4\end{bmatrix}=10$ 同一个数！）。
@@ -407,15 +413,15 @@ $(u\times v)\cdot w=0$ ⟺ 三向量共面——**三种解释一次给齐**：�
 | 每行之和为零 $\Rightarrow\det A=0$ | ✅ | $(1,\dots,1)\in N(A)$——特征向量预告 |
 | 每行之和为一 $\Rightarrow\det A=1$ | ❌ | 只推得 $\det(A-I)=0$；全 1 矩阵行和为 1 但 $\det=0$ |
 | $\det(AB)=\det(BA)$ | ✅ | 都等于 $(\det A)(\det B)$——即便 $AB\neq BA$ |
-| $CD=-DC\Rightarrow C$ 或 $D$ 奇异 | ❌ | 取行列式得 $\|C\|\|D\|=(-1)^n\|C\|\|D\|$，偶数阶符号消失；$\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ 与 $\mathrm{diag}(1,-1)$ 反例 |
+| $CD=-DC\Rightarrow C$ 或 $D$ 奇异 | ❌ | 取行列式得 $\Vert C\Vert \Vert D\Vert =(-1)^n\Vert C\Vert \Vert D\Vert $，偶数阶符号消失；$\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ 与 $\mathrm{diag}(1,-1)$ 反例 |
 | 整数矩阵且 $\det A=\pm1\Rightarrow A^{-1}$ 整数 | ✅ | 余子式是整数、除以 $\pm1$（单模矩阵）；逆命题也真 |
 | 余子式全非零 $\Rightarrow A$ 可逆 | ❌ | Example 4：带符号求和可以抵消为零 |
 | 余子式全零 $\Rightarrow A$ 奇异 | ✅ | 沿任一行展开 $\det A=\sum a_{ij}\cdot0=0$ |
 | 4 阶行列式按"对角线 8 项"算 | ❌ | Sarrus 只属 3 阶；4 阶有 $4!=24$ 项 |
 | $\det\begin{bmatrix}A&B\\ C&D\end{bmatrix}=\det A\det D$ | ❌ | $C\neq0$ 时失效；正确式 $\det A\cdot\det(D-CA^{-1}B)$（Schur 补，LA 03）；$AC=CA$ 时简化为 $\det(AD-CB)$ |
-| $|\det A|>1\Rightarrow A^k$ 无界 | ✅ | $\det A^k=(\det A)^k$ 爆炸；但 $|\det A|\le1$ **不保证**有界（PS #35——特征值才是对的判据） |
+| $\vert \det A\vert >1\Rightarrow A^k$ 无界 | ✅ | $\det A^k=(\det A)^k$ 爆炸；但 $\vert \det A\vert \le1$ **不保证**有界（PS #35——特征值才是对的判据） |
 | Pascal 矩阵 $\det=1$；右下角减 1 则 $\det=0$ | ✅ | PS #33：减 1 后最后一行变成前面行的组合 |
-| 三角形面积 = 半个平行四边形 = $\frac12|\det|$ | ✅ | 面积遵守规则 1–3，故面积 $=|\det|$ |
+| 三角形面积 = 半个平行四边形 = $\frac12\vert \det\vert $ | ✅ | 面积遵守规则 1–3，故面积 $=\vert \det\vert $ |
 
 ---
 
@@ -423,13 +429,13 @@ $(u\times v)\cdot w=0$ ⟺ 三向量共面——**三种解释一次给齐**：�
 
 | 概念对 | 辨析 |
 |--------|------|
-| **$[A]$ vs $\|A\|$ vs $|A|$** | 矩阵（括号）/ 范数（双竖线）/ 行列式（单竖线，一个**数**）。$|A|$ 无逆可言——可逆的是 $A$，可除的是 $\det A$ |
+| **$[A]$ vs $\Vert A\Vert $ vs $\vert A\vert $** | 矩阵（括号）/ 范数（双竖线）/ 行列式（单竖线，一个**数**）。$\vert A\vert $ 无逆可言——可逆的是 $A$，可除的是 $\det A$ |
 | **性质 3 的线性 vs 矩阵的线性** | 行列式对**每一行分别**线性（其余行冻结）；对整个矩阵既不线性也不可加。$\det 2I=2^n$ 是每次只动一行的 $n$ 次数乘叠加 |
 | **行规则 vs 列规则** | 十条规则对行、对列各有一份——列版本不是新公理，是 $\det A^T=\det A$（规则 10）的免费赠品 |
 | **三条计算路线** | 主元（$n^3$，机器）/ 大公式（$n!$，显式定义）/ 余子式（$n!$，递归与稀疏）。理解用后两者，计算用第一个 |
 | **$C_{ij}$ vs $M_{ij}$** | 余子式 = 子矩阵行列式**乘上棋盘符号** $(-1)^{i+j}$——忘符号是本篇第一大事故（Example 3 里 $C_{12}=-1$ 制造了 $A^{-1}$ 的负元素） |
 | **$C_{ij}$ vs $C_{ji}$** | $A^{-1}=C^T/\det A$ 里要**转置**：$(A^{-1})_{ij}=C_{ji}/\det A$。Cramer 解 $Ax=e_j$ 时冒出来的是**第 $j$ 行**的余子式 |
-| **$\det A=0$ vs $|\det A|$ vs $\operatorname{sign}$** | 代数判定可逆性看 $\det A=0$；几何体积看绝对值；符号单独有含义——定向（右手/左手系）。三者各司其职 |
+| **$\det A=0$ vs $\vert \det A\vert $ vs $\operatorname{sign}$** | 代数判定可逆性看 $\det A=0$；几何体积看绝对值；符号单独有含义——定向（右手/左手系）。三者各司其职 |
 | **Cramer vs 消元** | 公式 vs 算法；$(n+1)!$ 项 vs $n^3/3$ 次乘法。数字求解用消元；符号推导、观察解对参数的依赖时 Cramer 不可替代 |
 | **$u\cdot v$ vs $u\times v$** | 数 vs 向量；$\cos\theta$（投影）vs $\sin\theta$（面积）；任意维 vs 仅三维。垂直判据恰好对调：点积零 ⟂，叉积零 ∥ |
 
@@ -505,10 +511,10 @@ $(u\times v)\cdot w=0$ ⟺ 三向量共面——**三种解释一次给齐**：�
 
 | 出发点 | 买到什么 | 撤掉它失去什么 |
 |--------|----------|----------------|
-| $\det I=1$（规则 1，定标） | 一切公式的锚：$ad-bc$、主元公式、体积 $=\|\det A\|$ 的单位盒子 | 行列式可整体缩放任意倍——"奇异 $\iff\det=0$"还活着，但 $\det 2I=2^n$ 与体积解释全部漂移 |
+| $\det I=1$（规则 1，定标） | 一切公式的锚：$ad-bc$、主元公式、体积 $=\Vert \det A\Vert $ 的单位盒子 | 行列式可整体缩放任意倍——"奇异 $\iff\det=0$"还活着，但 $\det 2I=2^n$ 与体积解释全部漂移 |
 | 行交换变号（规则 2） | 规则 4（$-D=D\Rightarrow D=0$）→ 规则 5（消元不改 $\det$）→ 规则 8（$\pm$ 主元之积） | 两行相等推不出 $\det=0$——教材脚注的标本：Boolean 代数里 $-1=1$，这套推理当场失效 |
 | 对单独一行线性（规则 3） | 大公式（连拆单元素行，$n!$ 项）；余子式展开；乘积法则的验证 | "行列式对矩阵线性"的错觉无法驳回：$\det(A+B)=\det A+\det B$ 与 $\det 2I=2^n$（不是 2）正是反例速查的头两行 |
-| 乘积法则 $\det(AB)=\det A\cdot\det B$ | $\det A^{-1}=1/\det A$；Cramer（两边取行列式解放 $x_j$）；整数矩阵 $\det=\pm1\iff$ 整数逆（单模矩阵） | Cramer 与 $A^{-1}=C^T/\det A$ 整条线塌掉；"逆矩阵把体积除回去"（$1/\|\det A\|$）失去根据 |
+| 乘积法则 $\det(AB)=\det A\cdot\det B$ | $\det A^{-1}=1/\det A$；Cramer（两边取行列式解放 $x_j$）；整数矩阵 $\det=\pm1\iff$ 整数逆（单模矩阵） | Cramer 与 $A^{-1}=C^T/\det A$ 整条线塌掉；"逆矩阵把体积除回去"（$1/\Vert \det A\Vert $）失去根据 |
 | $\det A^T=\det A$（规则 10） | 列规则全套免费：列交换变号、零列/相等列为零、对单列线性 | 只剩行版本——Worked 5.1 B 里"把列 1、列 2 各加到列 3"的操作不再合法，$a^2(3-a)$ 这一步算不出来 |
 
 ---
@@ -520,10 +526,10 @@ $(u\times v)\cdot w=0$ ⟺ 三向量共面——**三种解释一次给齐**：�
 | 十条性质 | 规则 1–3 定义（$\det I=1$、变号、单行线性），4–10 全是推论 | 奇异 $\iff\det=0$；$\det AB=\det A\det B$；$\det A^T=\det A$ |
 | 三条计算路线 | 主元之积（$n^3$）/ 大公式（$n!$ 项）/ 余子式（递归） | 左上角原理 $d_k=\det A_k/\det A_{k-1}$；三对角家族 $n+1$、Fibonacci |
 | 逆与解的公式 | $A^{-1}=C^T/\det A$；$x_j=\det B_j/\det A$ | 好看但别用（数字）；字母世界的闭式 |
-| 体积与定向 | 盒体积 $=\|\det A\|$，符号 = 右手/左手 | $J=r$、$\rho^2\sin\phi$；$u\times v$ 面积；三重积 = 体积 |
+| 体积与定向 | 盒体积 $=\Vert \det A\Vert $，符号 = 右手/左手 | $J=r$、$\rho^2\sin\phi$；$u\times v$ 面积；三重积 = 体积 |
 
 行列式的全部剧情收束于一行等式：**可逆 ⟺ $\det\neq0$ ⟺ 盒子没被压扁**。而把"奇异"这个判定用到 $A-\lambda I$ 上——"让 $A$ 退化的那些特殊数 $\lambda$"——就得到特征方程 $\det(A-\lambda I)=0$：一个 $n$ 次多项式，它的根让矩阵在特定方向上退化为一个数（$Ax=\lambda x$）。差分方程 $u_{k+1}=Au_k$、微分方程 $du/dt=Au$、Fibonacci 递推的闭式解、Google PageRank 的稳态——全部押在这一个方程上。那是 LA 10 的正片。
 
 ---
 
-*下一篇：[线性代数 10：特征值与对角化](../LA_10_eigenvalues_diagonalization/)*
+*下一篇：[线性代数 10：特征值与对角化](../la_10_eigenvalues_diagonalization/)*

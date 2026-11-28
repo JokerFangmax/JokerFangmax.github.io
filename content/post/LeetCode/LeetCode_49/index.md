@@ -180,6 +180,6 @@ for (auto& x : items) {
 - [LeetCode 242. 有效的字母异位词](https://leetcode.cn/problems/valid-anagram/)：本题的单对判定版，排序或计数皆可
 - [LeetCode 438. 找到字符串中所有字母异位词](https://leetcode.cn/problems/find-all-anagrams-in-a-string/)：定长滑窗 + 频次比较，把"判定异位词"嵌进滑动窗口
 - [LeetCode 187. 重复的 DNA 序列](https://leetcode.cn/problems/repeated-dna-sequences/)：同样是"切片规范化后进哈希表"的套路，切片方法是编码成整数
-- [LeetCode 1. 两数之和](https://leetcode.cn/problems/two-sum/)：哈希表"存历史、查当下"思想的入门版（本站题解：[../LeetCode_1/](../LeetCode_1/)）
+- [LeetCode 1. 两数之和](https://leetcode.cn/problems/two-sum/)：哈希表"存历史、查当下"思想的入门版（本站题解：[../LeetCode_1/](../leetcode_1/)）
 
 **一句话总结**：分组问题的钥匙是**规范化**——给每个等价类找一个双射的代表元当哈希键，$n^2$ 次两两比较就坍缩成 $n$ 次查表入组。

@@ -198,8 +198,8 @@ $$
 |---|---|
 | [01. Scheduled Sampling](../forcing_01/) | 直接续篇：调度（线性退火）与「换条件不换标签」的思想全盘继承；解决的问题从「要不要混合历史」变成「并行训练下怎么混合」 |
 | [03. Parallel Scheduled Sampling](../forcing_03/) | 本篇的两遍解码 = 03 的单轮（$K{=}1$）特例：第一遍在金标前缀下并行预测 + 混合 + 第二遍在混合序列上算损失。03 把它推广为多轮「并行采样 + 混合」，并证明 $p{=}1$、$K\ge T$ 时条件分布收敛到真采样解码——本篇 §4.5 指出的「预测只在金标前缀下做出」的近似，正是 03 多轮迭代要修的对象 |
-| [04. Diffusion Forcing](../forcing_04/) | 「两遍」结构的另一种归宿：不是混合离散 token，而是给每个 token 独立噪声级，干净帧与噪声帧在序列内共存（连续版本的「历史混合」）；扩散背景见 [VG 01](../video_generation/VG_01_diffusion_basics/) |
-| [WM 03: Memory Forcing](../world_memory/WM_03_memory_forcing/) | 同一错配的视频版：TF drift 覆盖率 0% 的 toy 是 [01](../forcing_01/) 动机的定量化；其结论（链入自身预测以扩展训练分布支撑集）与本篇方向一致 |
+| [04. Diffusion Forcing](../forcing_04/) | 「两遍」结构的另一种归宿：不是混合离散 token，而是给每个 token 独立噪声级，干净帧与噪声帧在序列内共存（连续版本的「历史混合」）；扩散背景见 [VG 01](../video_generation/vg_01_diffusion_basics/) |
+| [WM 03: Memory Forcing](../world_memory/wm_03_memory_forcing/) | 同一错配的视频版：TF drift 覆盖率 0% 的 toy 是 [01](../forcing_01/) 动机的定量化；其结论（链入自身预测以扩展训练分布支撑集）与本篇方向一致 |
 | Goyal et al., 2017 | 本篇 Embedding Mix 与可微变体的直接来源；本篇的负结果（Transformer 上可微化反而更差）是对它的边界检验 |
 
 ## 8. 局限与个人评价

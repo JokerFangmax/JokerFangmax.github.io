@@ -193,7 +193,7 @@ if (it != mp.end()) ...
 
 ## 8. 题目索引
 
-- [LeetCode 560. 和为 K 的子数组](../../LeetCode/LeetCode_560/) — 模式④（前缀和配对）的代表
-- [LeetCode 76. 最小覆盖子串](../../LeetCode/LeetCode_76/) — 模式②（频次计数）的进阶：窗口计数增量维护 + 欠账计数 `less`
-- [LeetCode 239. 滑动窗口最大值](../../LeetCode/LeetCode_239/) — 对照：问最值用单调队列，不用哈希
+- [LeetCode 560. 和为 K 的子数组](../../leetcode/leetcode_560/) — 模式④（前缀和配对）的代表
+- [LeetCode 76. 最小覆盖子串](../../leetcode/leetcode_76/) — 模式②（频次计数）的进阶：窗口计数增量维护 + 欠账计数 `less`
+- [LeetCode 239. 滑动窗口最大值](../../leetcode/leetcode_239/) — 对照：问最值用单调队列，不用哈希
 - 待补充：LC 1（模式①）、LC 76（模式②）、LC 49（模式③）、LC 3（模式④）刷到后持续更新

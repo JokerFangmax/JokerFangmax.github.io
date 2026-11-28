@@ -54,7 +54,7 @@ paper_id: "2506.08009v2"
 
 **TF / DF 的训练损失。** 两者都用逐帧去噪 MSE：给帧 $x_0^i$ 加噪到 $x_{t^i}^i = \alpha_{t^i} x_0^i + \sigma_{t^i}\epsilon^i$，模型预测噪声，损失 $\mathcal{L}_\theta^{\mathrm{DM}} = \mathbb{E}\,[w_{t^i}\,\|\hat{\epsilon}_\theta^i - \epsilon^i\|_2^2]$；TF 全帧共享时间步、DF 逐帧独立采样。DF 的完整推导见[第 04 篇](../forcing_04/)。
 
-**分布匹配目标。** DMD 的反向 KL 及其分数差梯度在[第 06 篇](../forcing_06/) §4.2 已从零推过（分数函数基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)，少步蒸馏语境见 [VG 06](../video_generation/VG_06_videoscene/)）。本篇把它当黑盒用，并额外考察 SiD 与 GAN 两个替代目标（§4.4）。
+**分布匹配目标。** DMD 的反向 KL 及其分数差梯度在[第 06 篇](../forcing_06/) §4.2 已从零推过（分数函数基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)，少步蒸馏语境见 [VG 06](../video_generation/vg_06_videoscene/)）。本篇把它当黑盒用，并额外考察 SiD 与 GAN 两个替代目标（§4.4）。
 
 **暴露偏差的族谱。** RNN 时代的 Professor Forcing、scheduled sampling（[第 01 篇](../forcing_01/)）处理的是同一问题的离散 token 版；本篇是连续 latent + 扩散条件下的解——且与 GAN 的一个老观察同构：**GAN 生成器训练与推理执行同一过程，天然没有暴露偏差**，SF 把这个原则借了过来。
 
@@ -90,7 +90,7 @@ $$
 即「条件来自数据分布时，把每个条件分布学对」。DF 只是让条件从加噪的数据分布 $\tilde{p}_{\mathrm{data}}$ 里采。**两者的条件 $\{x_{<i}\}$ 都不来自模型自己**。而推理时模型面对的条件分布是 $p_\theta$ 自己的 rollout——于是出现了两重错位：
 
 1. **条件的值错位**：模型见过的条件帧要么干净要么独立加噪，从没见过「带生成误差的帧」；
-2. **条件的分布错位**：更根本地，逐帧目标只约束每个条件分支，**从不约束模型自己的轨迹会走到哪些条件上**。即使每个 $p_\theta(x_i \mid x_{<i})$ 都学得完美，把它们串成链后的联合分布 $p_\theta(x_{1:N}) = \prod_i p_\theta(x_i \mid x_{<i})$ 仍会在长链上漂移——这正是 [WM 03](../world_memory/WM_03_memory_forcing/) §6.3 toy 定量过的现象：teacher forcing 的训练分布对推理 drift 的覆盖率精确为 0%，链式训练（CFT）链 4/16 时也只覆盖 43.8% / 74.3%。
+2. **条件的分布错位**：更根本地，逐帧目标只约束每个条件分支，**从不约束模型自己的轨迹会走到哪些条件上**。即使每个 $p_\theta(x_i \mid x_{<i})$ 都学得完美，把它们串成链后的联合分布 $p_\theta(x_{1:N}) = \prod_i p_\theta(x_i \mid x_{<i})$ 仍会在长链上漂移——这正是 [WM 03](../world_memory/wm_03_memory_forcing/) §6.3 toy 定量过的现象：teacher forcing 的训练分布对推理 drift 的覆盖率精确为 0%，链式训练（CFT）链 4/16 时也只覆盖 43.8% / 74.3%。
 
 ### 4.2 SF 的目标：把条件分布换成自己的
 
@@ -292,11 +292,11 @@ $$
 |------|-----------|
 | [第 06 篇 CausVid](../forcing_06/) | 直接前驱与批判对象：本篇沿用了它的 ODE 初始化协议与 4 步骨干，但把 DMD 的匹配对象从「DF 输入下的输出分布」换成真推理分布；同条件下 81.20 → 84.31 |
 | [第 01 篇 Scheduled Sampling](../forcing_01/) | 暴露偏差的族谱源头：SS 在离散 token 上「按概率混入模型输出」，SF 是连续 latent + 扩散条件下的彻底版（100% 自己的历史，靠分布匹配损失而非逐帧回归提供监督） |
-| [WM 03 Memory Forcing](../world_memory/WM_03_memory_forcing/) | **完全同构**：CFT 的链式 rollout（把模型预测链进后续窗口当条件）与 SF 是同一思想在世界模型与视频生成两个域的并行实例化——WM 03 的 toy 给出定量版：TF 对推理 drift 覆盖率 0%，CFT 链 4/16 覆盖 43.8% / 74.3%；SF 相当于把链拉满（覆盖率 100%，代价见下一条） |
-| [WM 04 RELIC](../world_memory/WM_04_relic/) | SF 的直接下游：RELIC 的 self-forcing 蒸馏 + replayed backpropagation（先无梯度全 roll、缓存分数差、再分块重放反传）解决的正是 SF 截断丢掉的长程梯度 |
+| [WM 03 Memory Forcing](../world_memory/wm_03_memory_forcing/) | **完全同构**：CFT 的链式 rollout（把模型预测链进后续窗口当条件）与 SF 是同一思想在世界模型与视频生成两个域的并行实例化——WM 03 的 toy 给出定量版：TF 对推理 drift 覆盖率 0%，CFT 链 4/16 覆盖 43.8% / 74.3%；SF 相当于把链拉满（覆盖率 100%，代价见下一条） |
+| [WM 04 RELIC](../world_memory/wm_04_relic/) | SF 的直接下游：RELIC 的 self-forcing 蒸馏 + replayed backpropagation（先无梯度全 roll、缓存分数差、再分块重放反传）解决的正是 SF 截断丢掉的长程梯度 |
 | [第 08 篇 Rolling Forcing](../forcing_08/)（下一篇） | 另一条压制误差传播的路：滚动联合去噪不截断链，而是让相邻帧保持噪声级差——两种「误差累积 vs 训练开销」的不同交易 |
 | [第 20 / 21 篇 Self Gradient Forcing](../forcing_20/)（前向标注） | SF 的 KV 断梯度意味着「**未来的误差无法把梯度送回过去的帧**」——模型学得到恢复，学不到预防；SGF 重开这条梯度通路，「未来误差暴露给过去」的直觉正是从 SF 的截断缺口出发的 |
-| [VG 01](../video_generation/VG_01_diffusion_basics/) / [VG 06](../video_generation/VG_06_videoscene/) | 分数函数与少步蒸馏前置；SF 证明分布匹配目标可以脱离「蒸馏」语境单独当暴露偏差的药方 |
+| [VG 01](../video_generation/vg_01_diffusion_basics/) / [VG 06](../video_generation/vg_06_videoscene/) | 分数函数与少步蒸馏前置；SF 证明分布匹配目标可以脱离「蒸馏」语境单独当暴露偏差的药方 |
 
 ---
 

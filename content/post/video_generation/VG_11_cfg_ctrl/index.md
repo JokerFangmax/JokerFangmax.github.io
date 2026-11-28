@@ -12,11 +12,17 @@ description: "引导三部曲终章（09 对齐 → 10 搜索 → 11 引导）�
 
 # 视频生成 11：CFG-Ctrl——无分类器引导的控制论重构
 
-> 📺 视频生成系列第 11 篇。前篇：[视频生成 10：Video-T1——视频生成的测试时扩展](../VG_10_video_t1/)。
+> 📺 视频生成系列第 11 篇。前篇：[视频生成 10：Video-T1——视频生成的测试时扩展](../vg_10_video_t1/)。
 > 论文：*CFG-Ctrl: Control-Based Classifier-Free Diffusion Guidance*（arXiv:2603.03281，CVPR 2026 Highlight——项目页 🔥 确认，arXiv 页未标注；Hanyang Wang 与 Yiyang Liu 共同一作，Jiawei Chi、Fangfu Liu、Ran Xue、Yueqi Duan（通讯）；清华大学）。
 > 「如何变好」的第三个杠杆：引导。09 把偏好信号写进训练损失，10 把它留到推理时做选择，本篇两个信号都不用——它改的是采样动力学本身：CFG 这个用了五年的「条件减无条件再加权」操作，被证明是一个比例控制器，而它的全部已知修补方案，都是控制律设计。
 
 ---
+
+{{< concept_flow title="把 CFG 当作控制：先看误差与作用方向" >}}
+定义被控状态 | 用采样轨迹中的误差描述当前偏离目标的程度。
+施加引导 | CFG 权重改变控制强度；增益更大不自动代表轨迹更稳定。
+检查闭环行为 | 结合时间步长与动力学分析收敛、振荡或饱和；toy 只是机制演示。
+{{< /concept_flow >}}
 
 ## 1. 这篇论文解决什么问题？
 
@@ -33,7 +39,7 @@ CFG-Ctrl 的答案分两层：
 
 ## 2. 所需背景最小集
 
-1. **CFG（VG 01 已推导）**：训练时同一样本以概率丢弃条件，推理时 $\hat{\mathbf v} = \mathbf v(\varnothing) + w\,\Delta\mathbf v$，$\Delta\mathbf v = \mathbf v(\mathbf c) - \mathbf v(\varnothing)$。$w=1$ 退化为条件生成，$w$ 越大语义越强、伪影越多。本篇只需要这一个公式。（教学版完整推导——贝叶斯分解 → Gaussian 路径 → 训练算法——见 [MITS.6184 第 5 篇](../../MITS6184/MITS6184_5/)；该篇 §16 把「大 scale 副作用」停在 heuristic，本篇就是那个问题的答案。）
+1. **CFG（VG 01 已推导）**：训练时同一样本以概率丢弃条件，推理时 $\hat{\mathbf v} = \mathbf v(\varnothing) + w\,\Delta\mathbf v$，$\Delta\mathbf v = \mathbf v(\mathbf c) - \mathbf v(\varnothing)$。$w=1$ 退化为条件生成，$w$ 越大语义越强、伪影越多。本篇只需要这一个公式。（教学版完整推导——贝叶斯分解 → Gaussian 路径 → 训练算法——见 [MITS.6184 第 5 篇](../../mits6184/mits6184_5/)；该篇 §16 把「大 scale 副作用」停在 heuristic，本篇就是那个问题的答案。）
 2. **流匹配（flow matching）**：直接回归确定性速度场，采样是解 ODE $d\mathbf x_t/dt = \mathbf v_\theta(\mathbf x_t, t)$。选它的理由（论文原话）：直接估计确定性速度场、训练更稳、采样更快——且 SD3.5 / Flux / Qwen-Image 三个当红 T2I 模型都是流匹配底座，改它们的采样循环有最大的现实意义。
 3. **控制论最小集**（本篇特有前置，一张表够用）：
 
@@ -46,7 +52,7 @@ CFG-Ctrl 的答案分两层：
 | 投影反馈 | 只在误差的某些方向上施加控制 | APG、CFG-Zero⋆ |
 | MPC（模型预测控制） | 用系统模型预测未来、滚动优化 | Rectified-CFG++ |
 | 滑模控制 | 切换律把状态强行压到一个流形上 | SMC-CFG |
-| Lyapunov 函数 | 系统的「能量」，能量单调下降 ⇒ 收敛 | $V = \frac12\|\mathbf s\|^2$ |
+| Lyapunov 函数 | 系统的「能量」，能量单调下降 ⇒ 收敛 | $V = \frac12\Vert \mathbf s\Vert ^2$ |
 
 ---
 
@@ -143,8 +149,8 @@ $$
 |---|---|---|---|
 | CFG | $w$ | $\mathbf I$ | 比例控制 |
 | 权重调度 | $w(t)$ | $\mathbf I$ | 时变增益调度 |
-| APG | $w[\mathbf I\ \eta\mathbf I]$，$\eta\le 1$ | $[\mathbf I - P_tP_t]$，$P_t = \frac{\mathbf v(\mathbf c)\mathbf v(\mathbf c)^\top}{\|\mathbf v(\mathbf c)\|^2}$ | 投影反馈：把 $\mathbf e$ 分解为平行/垂直于 $\mathbf v(\mathbf c)$ 的分量，压低平行分量（超调主源） |
-| CFG-Zero⋆ | $[w\mathbf I\ \ \frac{s_t}{1-s_t}\mathbf I]$，$s_t = \frac{\mathbf v(\mathbf c)^\top\mathbf v(\varnothing)}{\|\mathbf v(\varnothing)\|^2}$ | 投影到 $\mathbf v(\varnothing)$ 的正交补 | 投影反馈（流匹配专用） |
+| APG | $w[\mathbf I\ \eta\mathbf I]$，$\eta\le 1$ | $[\mathbf I - P_tP_t]$，$P_t = \frac{\mathbf v(\mathbf c)\mathbf v(\mathbf c)^\top}{\Vert \mathbf v(\mathbf c)\Vert ^2}$ | 投影反馈：把 $\mathbf e$ 分解为平行/垂直于 $\mathbf v(\mathbf c)$ 的分量，压低平行分量（超调主源） |
+| CFG-Zero⋆ | $[w\mathbf I\ \ \frac{s_t}{1-s_t}\mathbf I]$，$s_t = \frac{\mathbf v(\mathbf c)^\top\mathbf v(\varnothing)}{\Vert \mathbf v(\varnothing)\Vert ^2}$ | 投影到 $\mathbf v(\varnothing)$ 的正交补 | 投影反馈（流匹配专用） |
 | Rectified-CFG++ | $[\mathbf I\ \ \alpha(t)\mathbf I]$，$\alpha(t) = \lambda_{\max}(1-t)^\gamma$ | $\mathbf I$，误差取 $[\Delta\mathbf v(t),\ \Delta\mathbf v(t-\tfrac{\Delta t}{2})]$ | 模型预测控制：用上一步误差预判偏差、提前修正 |
 | **SMC-CFG** | $w$ | $\mathbf I$，修正项 $-\,k\cdot\mathrm{sign}(\mathbf s_t)$ | **滑模控制** |
 
@@ -230,11 +236,15 @@ $$
 \dot{\mathbf e} = m(w,\|\mathbf e\|)\,\mathbf e + (w-1)\kappa\,J\mathbf e + \mathbf d(t), \qquad m = -\lambda_0 + \alpha(w-1)(w - w_c)\frac{\rho^2}{\rho^2 + \|\mathbf e\|^2},
 $$
 
-$J$ 为 90° 旋转矩阵。三个部件各有含义：$-\lambda_0$ 是去噪推进带来的误差自然衰减（无引导也收敛）；$(w-1)\kappa J$ 是高增益引入的旋转耦合（$\mathbf e$ 与 $\dot{\mathbf e}$ 非共线的来源，对应论文「大 scale 下线性假设失效」）；饱和反阻尼项在 $w < w_c$ 时是额外阻尼（适度引导有益）、$w > w_c$ 时变反阻尼且随 $\|\mathbf e\|$ 饱和——**有界反阻尼必然造出极限环**（过引导 = 持续伪影的动力学形态）。$\mathbf d(t)$ 是有界模型漂移（Assumption 1 的 $\delta$）。SMC 完全按 Alg.1：差分估 $\dot{\mathbf e}$、$\mathbf s = \dot{\mathbf e} + \lambda\mathbf e$、$\Delta\mathbf e = -k\,\mathrm{sign}(\mathbf s)$、经增益 $w$ 进入 $\dot{\mathbf e}$（Eq.22 的控制仿射入口）。参数 $\Delta t = 0.05$、$T = 20$、$\lambda_0 = 1$、$\kappa = 2.2$、$\alpha = 0.04$、$w_c = 2.5$、$\rho = 3$；SMC 默认 $\lambda = 2$、$k = 0.3$；$\mathbf e_0 = (2, 0.5)$。**积分用 2×2 线性部分的精确矩阵指数**（$e^{m\Delta t}\cdot R(\theta)$，$\theta = (w-1)\kappa\Delta t$）——显式 Euler 对纯旋转项恒数值不稳定（放大系数 $\sqrt{1+\omega^2\Delta t^2} > 1$），首版 toy 在 $w\ge 6$ 全线爆炸就是踩了这个坑，与动力学无关。
+$J$ 为 90° 旋转矩阵。三个部件各有含义：$-\lambda_0$ 是去噪推进带来的误差自然衰减（无引导也收敛）；$(w-1)\kappa J$ 是高增益引入的旋转耦合（$\mathbf e$ 与 $\dot{\mathbf e}$ 非共线的来源，对应论文「大 scale 下线性假设失效」）；饱和反阻尼项在 $w < w_c$ 时是额外阻尼（适度引导有益）、$w > w_c$ 时变反阻尼且随 $\|\mathbf e\|$ 饱和。在无漂移的这个二维模型里，只有原点附近净增长率为正、远处净增长率为负且旋转项非零时，才会出现对应的稳定圆形极限环；有界反阻尼本身并不足以保证极限环。$\mathbf d(t)$ 是有界模型漂移（Assumption 1 的 $\delta$）。
+
+**控制步骤。** SMC 按 Alg.1 的结构构造：差分估 $\dot{\mathbf e}$、$\mathbf s = \dot{\mathbf e} + \lambda\mathbf e$、$\Delta\mathbf e = -k\,\mathrm{sign}(\mathbf s)$、经增益 $w$ 进入 $\dot{\mathbf e}$（Eq.22 的控制仿射入口）。
+
+**参数设置。** $\Delta t = 0.05$、$T = 20$、$\lambda_0 = 1$、$\kappa = 2.2$、$\alpha = 0.04$、$w_c = 2.5$、$\rho = 3$；SMC 默认 $\lambda = 2$、$k = 0.3$；$\mathbf e_0 = (2, 0.5)$。**积分用 2×2 线性部分的精确矩阵指数**（$e^{m\Delta t}\cdot R(\theta)$，$\theta = (w-1)\kappa\Delta t$）——显式 Euler 对纯旋转项恒数值不稳定（放大系数 $\sqrt{1+\omega^2\Delta t^2} > 1$），首版 toy 在 $w\ge 6$ 全线爆炸就是踩了这个坑，与动力学无关。
 
 **实验 1：引导尺度 $w$ 扫描（论文 Fig.4/6 的机制版）**：
 
-| $w$ | CFG 终 $\|\mathbf e\|$ | CFG mean | CFG TV | SMC 终 $\|\mathbf e\|$ | SMC mean | SMC TV |
+| $w$ | CFG 终 $\Vert \mathbf e\Vert $ | CFG mean | CFG TV | SMC 终 $\Vert \mathbf e\Vert $ | SMC mean | SMC TV |
 |---|---|---|---|---|---|---|
 | 1 | 0.006 | 0.054 | 3.4 | 0.005 | 0.055 | 10.0 |
 | 2 | 0.059 | 0.056 | 6.1 | 0.069 | 0.060 | 19.1 |
@@ -250,7 +260,7 @@ $J$ 为 90° 旋转矩阵。三个部件各有含义：$-\lambda_0$ 是去噪推
 
 | $k$ | 0 | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 | 1.0 | 2.0 | 5.0 |
 |---|---|---|---|---|---|---|---|---|---|
-| 终 $\|\mathbf e\|$ | 2.197 | 0.021 | 0.041 | 0.039 | 0.014 | 0.275 | 0.434 | 0.894 | 1.953 |
+| 终 $\Vert \mathbf e\Vert $ | 2.197 | 0.021 | 0.041 | 0.039 | 0.014 | 0.275 | 0.434 | 0.894 | 1.953 |
 | mean | 2.204 | 0.396 | 0.037 | 0.074 | 0.099 | 0.194 | 0.348 | 0.795 | 1.618 |
 | TV | 659 | 206 | 69 | 67 | 84 | 129 | 248 | 501 | 1232 |
 
@@ -258,7 +268,7 @@ $J$ 为 90° 旋转矩阵。三个部件各有含义：$-\lambda_0$ 是去噪推
 
 | $\lambda$ | 0.3 | 0.5 | 1.0 | 2.0 | 4.0 | 8.0 |
 |---|---|---|---|---|---|---|
-| 终 $\|\mathbf e\|$ | 0.308 | 0.308 | 0.124 | 0.014 | 0.069 | 0.051 |
+| 终 $\Vert \mathbf e\Vert $ | 0.308 | 0.308 | 0.124 | 0.014 | 0.069 | 0.051 |
 | TV | 85.2 | 85.2 | 85.3 | 84.0 | 84.1 | 84.2 |
 
 **实验 4：模型漂移 $\delta$ 扫描（$w = 8$，控制权限 $w\cdot k = 2.4$）**：
@@ -266,7 +276,7 @@ $J$ 为 90° 旋转矩阵。三个部件各有含义：$-\lambda_0$ 是去噪推
 | $\delta$ | 0 | 0.6 | 1.0 | 2.0 | 4.0 | 8.0 | 12.0 |
 |---|---|---|---|---|---|---|---|
 | CFG mean | 2.204 | 2.204 | 2.203 | 2.200 | 2.190 | 2.146 | 2.060 |
-| SMC 终 $\|\mathbf e\|$ | 0.132 | 0.193 | 0.163 | 0.129 | 0.228 | 0.420 | 0.872 |
+| SMC 终 $\Vert \mathbf e\Vert $ | 0.132 | 0.193 | 0.163 | 0.129 | 0.228 | 0.420 | 0.872 |
 | SMC mean | 0.109 | 0.118 | 0.115 | 0.166 | 0.273 | 0.521 | 0.753 |
 
 相平面轨迹（$w = 8$，前 200 步采样）：CFG 从 $(2.0, 0.5)$ 出发旋出并锁定在半径约 2.2 的极限环上往复；SMC **一步**跳到 $(0.15, -0.05)$，之后在原点附近小幅颤振。
@@ -359,8 +369,21 @@ $\lambda$ 行（$k = 0.1$）：$\lambda = 3/4/5/6 \to$ FID 26.193 / 26.006 / **2
 
 ## 附录 A：toy 实验设定
 
-控制 toy（numpy，确定性，无随机种子依赖——漂移用固定频率的余弦/正弦）：状态 $\mathbf e\in\mathbb R^2$；被控对象 $\dot{\mathbf e} = m(w,\|\mathbf e\|)\mathbf e + (w-1)\kappa J\mathbf e + \mathbf d(t)$，$m = -\lambda_0 + \alpha(w-1)(w-w_c)\rho^2/(\rho^2+\|\mathbf e\|^2)$（饱和反阻尼）、$\mathbf d(t) = \delta(\cos 1.7t, \sin 1.3t)$（有界漂移）；参数 $\Delta t = 0.05$、$T = 20$（400 步）、$\lambda_0 = 1$、$\kappa = 2.2$、$\alpha = 0.04$、$w_c = 2.5$、$\rho = 3$、$\mathbf e_0 = (2, 0.5)$。SMC 控制器按 Alg.1：$\dot{\mathbf e}$ 用一步后向差分估计、$\mathbf s = \dot{\mathbf e} + \lambda\mathbf e$、$\Delta\mathbf e = -k\,\mathrm{sign}(\mathbf s)$、修正经增益 $w$ 进入 $\dot{\mathbf e}$（Eq.22 控制仿射形式；论文 Alg.1 中修正改写 $\mathbf e$ 后合成速度，每步重新测量，语义等价）；默认 $\lambda = 2$、$k = 0.3$。指标：终值 $\|\mathbf e\|$、瞬态后（$t > 5$）mean、TV $= \sum_t\|\mathbf e_{t+1} - \mathbf e_t\|$（振荡能量代理，过饱和/伪影的代理量）、max。积分：每步线性部分（$m\mathbf I + (w-1)\kappa J$ 冻结在当前值）用 2×2 精确指数 $e^{m\Delta t}(\cos\theta\,\mathbf I + \sin\theta\,J)$、$\theta = (w-1)\kappa\Delta t$，控制与漂移项 Euler。相对论文的简化：误差空间取 2 维（真实 $\mathbf e$ 是 $10^5$ 维 latent 速度差，Theorem 1 的 $\rho D$ 项在 toy 中不存在）；被控对象的反阻尼/旋转是手工构造的失败机制（论文未给出真实失稳的定量刻画——Fig.1 是示意图）；漂移为确定性周期函数（论文 Assumption 1 只要求有界）。实现教训两条：① 显式 Euler 对纯旋转项数值恒不稳定（$|1 + \Delta t\lambda_{\text{rot}}| > 1$），首版在高 $w$ 段爆到 $10^{20}$，是积分器发散不是动力学发散——线性部分必须精确积分；② 控制项符号：$\dot{\mathbf e}$ 的差分估计方向写反（$(\mathbf e_{\mathrm{prev}} - \mathbf e)/\Delta t$）时控制器反向泵能量、SMC 全面劣于 CFG——滑模 toy 的第一检查项就是符号。
+控制 toy（numpy，确定性，无随机种子依赖——漂移用固定频率的余弦/正弦）：状态 $\mathbf e\in\mathbb R^2$；被控对象 $\dot{\mathbf e} = m(w,\|\mathbf e\|)\mathbf e + (w-1)\kappa J\mathbf e + \mathbf d(t)$，$m = -\lambda_0 + \alpha(w-1)(w-w_c)\rho^2/(\rho^2+\|\mathbf e\|^2)$（饱和反阻尼）、$\mathbf d(t) = \delta(\cos 1.7t, \sin 1.3t)$（有界漂移）；参数 $\Delta t = 0.05$、$T = 20$（400 步）、$\lambda_0 = 1$、$\kappa = 2.2$、$\alpha = 0.04$、$w_c = 2.5$、$\rho = 3$、$\mathbf e_0 = (2, 0.5)$。
+
+**控制器。** SMC 控制器按 Alg.1：$\dot{\mathbf e}$ 用一步后向差分估计、$\mathbf s = \dot{\mathbf e} + \lambda\mathbf e$、$\Delta\mathbf e = -k\,\mathrm{sign}(\mathbf s)$、修正经增益 $w$ 进入 $\dot{\mathbf e}$（Eq.22 控制仿射形式；论文 Alg.1 中修正改写 $\mathbf e$ 后合成速度，每步重新测量，语义等价）；默认 $\lambda = 2$、$k = 0.3$。
+
+**评估指标。** 终值 $\|\mathbf e\|$、瞬态后（$t > 5$）mean、TV $= \sum_t\|\mathbf e_{t+1} - \mathbf e_t\|$（振荡能量代理，过饱和/伪影的代理量）、max。
+
+**积分方法。** 每步线性部分（$m\mathbf I + (w-1)\kappa J$ 冻结在当前值）用 2×2 精确指数 $e^{m\Delta t}(\cos\theta\,\mathbf I + \sin\theta\,J)$、$\theta = (w-1)\kappa\Delta t$，控制与漂移项 Euler。
+
+**模型边界。** 误差空间取 2 维（真实 $\mathbf e$ 是 $10^5$ 维 latent 速度差，Theorem 1 的 $\rho D$ 项在 toy 中不存在）；被控对象的反阻尼/旋转是手工构造的失败机制（论文未给出真实失稳的定量刻画——Fig.1 是示意图）；漂移为确定性周期函数（论文 Assumption 1 只要求有界）。
+
+**实现检查。**
+
+1. 显式 Euler 对纯旋转项数值恒不稳定（$|1 + \Delta t\lambda_{\text{rot}}| > 1$），首版在高 $w$ 段爆到 $10^{20}$，是积分器发散不是动力学发散——线性部分必须精确积分。
+2. 控制项符号：$\dot{\mathbf e}$ 的差分估计方向写反（$(\mathbf e_{\mathrm{prev}} - \mathbf e)/\Delta t$）时控制器反向泵能量、SMC 全面劣于 CFG——滑模 toy 的第一检查项就是符号。
 
 ---
 
-*下一篇：[视频生成 12：技术版图总结——引导 · 蒸馏 · 对齐 · 搜索](../VG_12_summary/)（系列终章：九篇论文收进一张「对预训练生成模型的四类干预」地图——梯度、选择、切换、蒸馏四种调制方式各自的收益形状与代价形状；01–11 的概念在版图上重新归位，附易混淆概念辨析总表）*
+*下一篇：[视频生成 12：技术版图总结——引导 · 蒸馏 · 对齐 · 搜索](../vg_12_summary/)（系列终章：九篇论文收进一张「对预训练生成模型的四类干预」地图——梯度、选择、切换、蒸馏四种调制方式各自的收益形状与代价形状；01–11 的概念在版图上重新归位，附易混淆概念辨析总表）*

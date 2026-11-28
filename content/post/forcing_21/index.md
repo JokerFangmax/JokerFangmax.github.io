@@ -18,7 +18,7 @@ paper_id: "2610.10429v2"
 
 > **Forcing 系列 · 第 21 篇 · 效率与上下文梯度（末篇）**
 > 原文：Su, Zhuang et al., *SGF+: Decoupling Gradient Flows for Autoregressive Video Generation*, 清华 & Joy Future Academy, JD。
-> 阅读前提：[Self Gradient Forcing（第 20 篇）](../forcing_20/)的两遍训练、[Self Forcing（第 07 篇）](../forcing_07/)、[扩散模型基础](../video_generation/VG_01_diffusion_basics/)。
+> 阅读前提：[Self Gradient Forcing（第 20 篇）](../forcing_20/)的两遍训练、[Self Forcing（第 07 篇）](../forcing_07/)、[扩散模型基础](../video_generation/vg_01_diffusion_basics/)。
 >
 > 📂 **阅读方式**：正文只留主线；附录 G 的优化证明、TF 初始化梯度分析与 5s 全表收进折叠块（点击展开）。
 
@@ -261,7 +261,7 @@ Table 2（60s 块式）对参数分离的范围做消融：
 
 近邻篇目：[第 20 篇](../forcing_20/)是直接前置（本篇全部实验站在它的两遍结构上）；[第 19 篇](../forcing_19/)的 Top-C 记忆写入是无梯度评分规则，与本篇的「写入器接受未来监督」正交——**可学习的记忆写入 + 有界记忆结构**仍是两篇合起来留下的开放地；[第 18 篇](../forcing_18/)在架构维度拆分时间推理与逐帧去噪，与本篇的角色参数化互为镜像（一个拆计算图，一个拆参数归属）。
 
-跨系列：与 [WM 03 Memory Forcing](../world_memory/WM_03_memory_forcing/) 的链式 rollout 同族——都是「训练时让模型面对自己的错误」：CFT 链数据分布、SGF 补梯度通路、SGF+ 再拆梯度职责，三层递进。附录 C 的 TF 初始化测量还把这个发现推向 [WM 系列](../world_memory/WM_01_why_memory/)的世界动作模型（WAM）：teacher-forced 训练的世界模型同样用上下文 KV 做预测，「从 TF 阶段就分离角色」是论文自己点名的迁移方向。
+跨系列：与 [WM 03 Memory Forcing](../world_memory/wm_03_memory_forcing/) 的链式 rollout 同族——都是「训练时让模型面对自己的错误」：CFT 链数据分布、SGF 补梯度通路、SGF+ 再拆梯度职责，三层递进。附录 C 的 TF 初始化测量还把这个发现推向 [WM 系列](../world_memory/wm_01_why_memory/)的世界动作模型（WAM）：teacher-forced 训练的世界模型同样用上下文 KV 做预测，「从 TF 阶段就分离角色」是论文自己点名的迁移方向。
 
 **系列五维地图终版**（对应[总览](../forcing/)第 1 节）：
 
@@ -270,7 +270,7 @@ Table 2（60s 块式）对参数分离的范围做消融：
 | 历史来源 | 条件来自真值、混合还是自己的 rollout？ | [01–03](../forcing_01/) Scheduled Sampling 家族 → [07](../forcing_07/) Self Forcing | 07 定型：自 rollout + 蒸馏 |
 | 噪声与时间 | 每帧噪声独立吗？哪些帧一起去噪？ | [04](../forcing_04/) Diffusion Forcing、[08](../forcing_08/) Rolling Forcing、[18](../forcing_18/) 拆分时间推理 | 04 给范式、08/18 给窗口与架构变体 |
 | 教师与目标 | 师生信息一致吗？初始化与细化如何配合？ | [05](../forcing_05/)、[06](../forcing_06/) CausVid、[13–17](../forcing_13/) Causal Forcing 家族/一致性/单步 | 13 证明师生因果对齐是硬约束，17 统一两条蒸馏路线 |
-| 历史记忆 | 保留哪些 KV？如何响应提示切换？ | [09](../forcing_09/) LongLive、[11](../forcing_11/) Deep Forcing、[12](../forcing_12/) Context Forcing、[19](../forcing_19/) Sparse Forcing | 19 收束：持久锚点 + 局部稀疏的原生训练；与 [WM 04](../world_memory/WM_04_relic/)（压缩换覆盖）、[WM 05](../world_memory/WM_05_worldplay/)（RoPE 重索引）同构 |
+| 历史记忆 | 保留哪些 KV？如何响应提示切换？ | [09](../forcing_09/) LongLive、[11](../forcing_11/) Deep Forcing、[12](../forcing_12/) Context Forcing、[19](../forcing_19/) Sparse Forcing | 19 收束：持久锚点 + 局部稀疏的原生训练；与 [WM 04](../world_memory/wm_04_relic/)（压缩换覆盖）、[WM 05](../world_memory/wm_05_worldplay/)（RoPE 重索引）同构 |
 | 梯度职责 | 未来损失能否训练历史表示？写入与去噪冲突吗？ | [20](../forcing_20/) SGF、[21](../forcing_21/) SGF+（本篇） | 本篇闭环：截断 → 重建 → 分离 |
 
 五个维度合起来回答总览开篇那个问题——「训练时模型看见什么历史、生成时依赖什么历史」——的完整答案已经从「看什么数据」（历史来源）演进到「历史在参数里留下什么痕迹」（梯度职责）。

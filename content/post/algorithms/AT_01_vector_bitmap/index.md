@@ -14,8 +14,8 @@ description: "动态数组倍增扩容与分摊 O(1)、有序数组双指针原�
 
 # AT 01：向量与位图——倍增扩容、原地去重与压位集合
 
-> 本系列是 [DSA 14 章](../../DSA/DSA_1/)的刷题武器库。本篇核心思想一句话：**动态数组的"倍增扩容"让插入的分摊成本恒为 $O(1)$；有序数组的双指针让所有"原地压缩"操作降到线性；位图用一个 bit 顶一个布尔，把空间压到 1/8。**
-> 理论后盾：[DSA 2（向量）](../../DSA/DSA_2/)§6–12（扩容与分摊分析）、§23–25（位图与校验环）。
+> 本系列是 [DSA 14 章](../../dsa/dsa_1/)的刷题武器库。本篇核心思想一句话：**动态数组的"倍增扩容"让插入的分摊成本恒为 $O(1)$；有序数组的双指针让所有"原地压缩"操作降到线性；位图用一个 bit 顶一个布尔，把空间压到 1/8。**
+> 理论后盾：[DSA 2（向量）](../../dsa/dsa_2/)§6–12（扩容与分摊分析）、§23–25（位图与校验环）。
 
 ---
 
@@ -170,7 +170,7 @@ struct Bitmap {
 
 ### 4.2 LC 189 轮转数组（Medium）：三次反转
 
-[题解](../../LeetCode/LeetCode_189/)。把数组右移 $k$ 位，朴素做法是 $k$ 次整体搬移 $O(nk)$。三次反转 $O(n)$：
+[题解](../../leetcode/leetcode_189/)。把数组右移 $k$ 位，朴素做法是 $k$ 次整体搬移 $O(nk)$。三次反转 $O(n)$：
 
 ```cpp
 class Solution {
@@ -226,21 +226,21 @@ int main() {
 |------|------|------|---------|------|
 | LC 26 | 删除有序数组中的重复项 | Easy | uniquify 双指针 | [题](https://leetcode.cn/problems/remove-duplicates-from-sorted-array/) |
 | LC 27 | 移除元素 | Easy | 快慢指针原地移除 | [题](https://leetcode.cn/problems/remove-element/) |
-| LC 189 | 轮转数组 | Medium | 三次反转 | [题解](../../LeetCode/LeetCode_189/) |
+| LC 189 | 轮转数组 | Medium | 三次反转 | [题解](../../leetcode/leetcode_189/) |
 | LC 448 | 找到所有数组中消失的数字 | Easy | 原数组当位图 | [题](https://leetcode.cn/problems/find-all-numbers-disappeared-in-an-array/) |
-| LC 136 | 只出现一次的数字 | Easy | 位图视角：异或 | [题解](../../LeetCode/LeetCode_136/) |
-| LC 283 | 移动零 | Easy | 移除 + 尾部填零 | [题解](../../LeetCode/LeetCode_283/) |
+| LC 136 | 只出现一次的数字 | Easy | 位图视角：异或 | [题解](../../leetcode/leetcode_136/) |
+| LC 283 | 移动零 | Easy | 移除 + 尾部填零 | [题解](../../leetcode/leetcode_283/) |
 | 洛谷 P1059 | 明明的随机数 | 普及- | sort + uniquify | [题](https://www.luogu.com.cn/problem/P1059) |
-| 洛谷 P1177 | 【模板】排序 | 普及- | 排序后去重的底座（排序篇 [AT 21](../AT_21_sorting/) 详解） | [题](https://www.luogu.com.cn/problem/P1177) |
+| 洛谷 P1177 | 【模板】排序 | 普及- | 排序后去重的底座（排序篇 [AT 21](../at_21_sorting/) 详解） | [题](https://www.luogu.com.cn/problem/P1177) |
 
 ---
 
 ## 6. 与其他篇的联系
 
-- 理论：扩容与分摊分析见 [DSA 2 §6–8](../../DSA/DSA_2/)；位图与校验环（$O(1)$ 初始化位图的技巧）见 [DSA 2 §23–25](../../DSA/DSA_2/)；
-- 本系列：去重后的有序数组正是二分（[AT 02](../AT_02_binary_search/)）的输入；值域大的"去重"走哈希表（[AT 17](../AT_17_hash_table/)）；
+- 理论：扩容与分摊分析见 [DSA 2 §6–8](../../dsa/dsa_2/)；位图与校验环（$O(1)$ 初始化位图的技巧）见 [DSA 2 §23–25](../../dsa/dsa_2/)；
+- 本系列：去重后的有序数组正是二分（[AT 02](../at_02_binary_search/)）的输入；值域大的"去重"走哈希表（[AT 17](../at_17_hash_table/)）；
 - 既有专题文：[前缀和](../prefix_sum/)与[滑动窗口](../sliding_window/)都在 `vector` 骨架上加一层维护。
 
 ---
 
-*下一篇：[AT 02：二分查找与二分答案](../AT_02_binary_search/)——同一个 `while` 循环，查找和答案两种身份。*
+*下一篇：[AT 02：二分查找与二分答案](../at_02_binary_search/)——同一个 `while` 循环，查找和答案两种身份。*

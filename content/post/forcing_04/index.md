@@ -45,7 +45,7 @@ Diffusion Forcing（DF）的答案：**训练时给每个 token 独立采样噪�
 
 ## 2. 最小背景
 
-- **DDPM**（详见 [VG 01：扩散模型基础](../video_generation/VG_01_diffusion_basics/)）：前向过程逐步加高斯噪声
+- **DDPM**（详见 [VG 01：扩散模型基础](../video_generation/vg_01_diffusion_basics/)）：前向过程逐步加高斯噪声
 
 $$
 q(x^k \mid x^{k-1}) = \mathcal{N}\!\big(x^k;\ \sqrt{1-\beta_k}\, x^{k-1},\ \beta_k I\big),
@@ -303,11 +303,11 @@ Minecraft / DMLab（TECO 数据集，仅用约 10% 数据）上与两个**同架
 | [03 · Parallel Scheduled Sampling](../forcing_03/) | 同一个「训练-推理历史差异」问题的两种修补：PSS 用离散的历史替换，DF 用连续的噪声插值；DF 的稳定化 rollout（§4.6）因此天然覆盖任意「不完美历史」 |
 | [05 · History-Guided Video Diffusion](../forcing_05/) | 把逐帧独立噪声从因果 RNN 推广到**非因果 Transformer**（DFoT），并首次把噪声级变成采样期可调的 guidance 旋钮 |
 | [06 · CausVid](../forcing_06/) | DF 的因果 Transformer 实例化 + 蒸馏提速（附录 B.1 的预言成真）；DF 训练目标正是其教师-学生的公共底座 |
-| [VG 01 · 扩散基础](../video_generation/VG_01_diffusion_basics/) | Eq. 2.1–2.3 的 DDPM 推导细节 |
-| [VG 06 · VideoScene](../video_generation/VG_06_videoscene/) | 蒸馏提采样速度的谱系——DF 用 DDIM 100 步、后续工作沿此线压到少步 |
-| [WM 03 · Memory Forcing](../world_memory/WM_03_memory_forcing/) | 其 Chained Forward Training 直接运行在 DF 框架上（逐窗独立噪声级 $t \sim U(0, T_{noise})$）——「把模型自己的预测当带噪条件」正是 §4.6 稳定化的训练期版本 |
-| [WM 04 · RELIC](../world_memory/WM_04_relic/) | teacher forcing / diffusion forcing / self-forcing 三者构成的世界模型训练协议谱系，RELIC 把第三者做到实时 |
-| [WM 16 · FloWM](../world_memory/WM_16_flowm/) | DFoT（本篇思想的 Transformer 版）是其主基线：MNIST World 150 帧预测 MSE 0.2111 vs FloWM 0.0018（约 100 倍）——DF 系「窗口外即遗忘」的记忆短板在此被定量暴露 |
+| [VG 01 · 扩散基础](../video_generation/vg_01_diffusion_basics/) | Eq. 2.1–2.3 的 DDPM 推导细节 |
+| [VG 06 · VideoScene](../video_generation/vg_06_videoscene/) | 蒸馏提采样速度的谱系——DF 用 DDIM 100 步、后续工作沿此线压到少步 |
+| [WM 03 · Memory Forcing](../world_memory/wm_03_memory_forcing/) | 其 Chained Forward Training 直接运行在 DF 框架上（逐窗独立噪声级 $t \sim U(0, T_{noise})$）——「把模型自己的预测当带噪条件」正是 §4.6 稳定化的训练期版本 |
+| [WM 04 · RELIC](../world_memory/wm_04_relic/) | teacher forcing / diffusion forcing / self-forcing 三者构成的世界模型训练协议谱系，RELIC 把第三者做到实时 |
+| [WM 16 · FloWM](../world_memory/wm_16_flowm/) | DFoT（本篇思想的 Transformer 版）是其主基线：MNIST World 150 帧预测 MSE 0.2111 vs FloWM 0.0018（约 100 倍）——DF 系「窗口外即遗忘」的记忆短板在此被定量暴露 |
 
 ## 8. 局限与个人评价
 

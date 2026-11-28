@@ -15,7 +15,7 @@ description: "服装生成系列第十二篇（终篇）：不读新论文，把
 
 # GG 12：版图总结——表示谱系、任务矩阵与调不出来的 guidance
 
-> 📖 服装生成系列第十二篇·终篇（前篇：[GG 11：无版型对照](../GG_11_pattern_free_garmentdreamer/)）。GG 01–11 逐篇读完了 19 篇论文（2020–2026），这一篇不引入新论文——做三件事：把 19 篇放进**同一张表示×任务矩阵**看版图的形状（实验 1）；让**同一件版型走五条表示路线**，把"表示决定上限"从口号变成同一把尺子下的数字（实验 2）；把贯穿 GG 08/11 的 **guidance 代价**在同一个先验下统一结算（实验 3）。全系列 11 篇正文累计 **90 条勘误**（对论文的 + 对我们自己笔记的），本篇最后给它们的统计——勘误密度本身就是这个领域的读数。
+> 📖 服装生成系列第十二篇·终篇（前篇：[GG 11：无版型对照](../gg_11_pattern_free_garmentdreamer/)）。GG 01–11 逐篇读完了 19 篇论文（2020–2026），这一篇不引入新论文——做三件事：把 19 篇放进**同一张表示×任务矩阵**看版图的形状（实验 1）；让**同一件版型走五条表示路线**，把"表示决定上限"从口号变成同一把尺子下的数字（实验 2）；把贯穿 GG 08/11 的 **guidance 代价**在同一个先验下统一结算（实验 3）。全系列 11 篇正文累计 **90 条勘误**（对论文的 + 对我们自己笔记的），本篇最后给它们的统计——勘误密度本身就是这个领域的读数。
 
 ---
 
@@ -29,7 +29,7 @@ description: "服装生成系列第十二篇（终篇）：不读新论文，把
 
 ## 2. 所需背景最小集
 
-本篇是收束篇，背景 = 全系列。按需取用：表示编码的定义与四种版型编码（[GG 02](../GG_02_pattern_representations/)）、DSL 与 made-to-measure（[GG 05](../GG_05_garmentcode_data/)）、量化 token 化破坏闭合/缝合（[GG 07](../GG_07_text_to_pattern_ar_diffusion/)）、FSQ 潜空间与 CFG 模式压制（[GG 08](../GG_08_sewingldm_deep_dive/)）、栅格/隐式的组合泛化与可微网格化（[GG 09](../GG_09_representation_shifts/)）、UV↔布料测地（[GG 10](../GG_10_single_view_simulation_ready/)）、可展性与 SDS 机理（[GG 11](../GG_11_pattern_free_garmentdreamer/)）。扩散与 CFG 的幂指数几何见 [VG 01](../../video_generation/VG_01_diffusion_basics/)、SDS 推导见 [VG 02](../../video_generation/VG_02_video_3d_priors/)。
+本篇是收束篇，背景 = 全系列。按需取用：表示编码的定义与四种版型编码（[GG 02](../gg_02_pattern_representations/)）、DSL 与 made-to-measure（[GG 05](../gg_05_garmentcode_data/)）、量化 token 化破坏闭合/缝合（[GG 07](../gg_07_text_to_pattern_ar_diffusion/)）、FSQ 潜空间与 CFG 模式压制（[GG 08](../gg_08_sewingldm_deep_dive/)）、栅格/隐式的组合泛化与可微网格化（[GG 09](../gg_09_representation_shifts/)）、UV↔布料测地（[GG 10](../gg_10_single_view_simulation_ready/)）、可展性与 SDS 机理（[GG 11](../gg_11_pattern_free_garmentdreamer/)）。扩散与 CFG 的幂指数几何见 [VG 01](../../video_generation/vg_01_diffusion_basics/)、SDS 推导见 [VG 02](../../video_generation/vg_02_video_3d_priors/)。
 
 ## 3. 表示法详解：谱系总表与三个断层
 
@@ -56,7 +56,7 @@ Dress-1-to-3'25
 
 关键尺寸数字（均已对照原文/代码核实，散见各篇）：边向量从 NeuralTailor/DressCode/SewFormer 的 **4 维**（位移+Bezier 控制点）到 GarmentDiffusion 的 **13 维**（e3⊕c3⊕a3⊕s3⊕f1）再到 SewingLDM 的 **29 维**（19 连续+10 离散）；序列长度 DressCode 18,135 token vs SewingLDM 压缩后 **1,443 = 39 panel × 37 edge**（39 是语义 panel 类别数，GG 08 勘误：常被记反）；GarmentImage **16×16×34**（边类型 8 通道 = bottom/left 各一个 4 类 one-hot，GG 09 精确化）；FSQ codebook $5^6 = 15{,}625$；隐式系潜码 ISP $|z|=32$、DrapeNet 32、GarmentDreamer 的 UDF $\gamma$ 64。
 
-**三个断层**（贯穿系列的叙事线，[GG 02](../GG_02_pattern_representations/) 首次提出，这里收束）：
+**三个断层**（贯穿系列的叙事线，[GG 02](../gg_02_pattern_representations/) 首次提出，这里收束）：
 
 1. **向量→程序**：从"预测几何"到"生成规则"。边向量在分布内插值平滑（FSQ），但 valid-by-construction 归 DSL——闭合残差 $10^{-16}$ vs 量化 19/20 超差（GG 09 实验 3）；反过来 11.5 万样本对玩具 depth≤4 程序空间覆盖率仅 33%（GG 09），程序路线的泛化来自求值规则而非数据；
 2. **序列→栅格/隐式**：拓扑变化（1 panel→2 panel）在序列里要 presence flag 跳变（中间态不可解码），在 SDF 里经鞍点连续发生（相邻步 IoU≥0.978，GG 09 实验 2）；组合泛化同理由——缝合交互写成局部函数 φ(朝向对)（unseen 误差 0.0000）而非配对表 γ(O(P²))（unseen ≈ |γ|，GG 09 实验 1）；

@@ -17,7 +17,7 @@ paper_id: "2509.25161v1"
 # 滚动联合去噪如何抑制误差传播
 
 > **Forcing 系列 · 第 08 篇 · 长视频与上下文**
-> 阅读前提：[04 Diffusion Forcing](../forcing_04/)（逐帧噪声等级的祖先）、[06 CausVid](../forcing_06/) 与 [07 Self Forcing](../forcing_07/)（蒸馏与自生成历史，本篇的直接基线）；扩散与蒸馏基础见 [VG 01](../video_generation/VG_01_diffusion_basics/)。
+> 阅读前提：[04 Diffusion Forcing](../forcing_04/)（逐帧噪声等级的祖先）、[06 CausVid](../forcing_06/) 与 [07 Self Forcing](../forcing_07/)（蒸馏与自生成历史，本篇的直接基线）；扩散与蒸馏基础见 [VG 01](../video_generation/vg_01_diffusion_basics/)。
 >
 > 📂 **阅读方式**：正文只留主线；推导与数字标本收进折叠块（点击展开）。
 
@@ -145,7 +145,7 @@ $$
 | 4 放进去噪窗口内 | $i : i+T-1$ 内 | 生成帧被迫复刻全局上下文 → 塌缩成静态输出 |
 | 5 放窗口之后 | 超过 $i+T$ | 模型试图向错位的锚收敛 → 非自然运动 |
 
-方案 1 的本质：**承认 sink 是「位置无关的全局参照」**，把它钉在一个固定的小相对距离上，而不是保留真实时间距离。这与 [WM 05 WorldPlay](../world_memory/WM_05_worldplay/) 的 Temporal Reframing 是同一招——那边把检索来的记忆帧重赋固定小距离的 RoPE，对抗的同样是「RoPE 距离惩罚封印远处记忆」；WorldPlay 用它救空间记忆，这里用它救首帧锚。
+方案 1 的本质：**承认 sink 是「位置无关的全局参照」**，把它钉在一个固定的小相对距离上，而不是保留真实时间距离。这与 [WM 05 WorldPlay](../world_memory/wm_05_worldplay/) 的 Temporal Reframing 是同一招——那边把检索来的记忆帧重赋固定小距离的 RoPE，对抗的同样是「RoPE 距离惩罚封印远处记忆」；WorldPlay 用它救空间记忆，这里用它救首帧锚。
 
 另一个细节：用 $G_\theta^{\mathrm{KV}}$ 更新缓存时，注意力窗口只看近期帧、**排除全局上下文**——sink 只当锚用，不参与「当前帧该长什么样」的近邻推断。
 
@@ -233,7 +233,7 @@ $$
 | [07 Self Forcing](../forcing_07/) | 窗口联合去噪、放松帧间因果 | 逐帧严格因果、单帧去噪 | 同底座同蒸馏家族；RF 的训练里保留 SF 目标当正则（50/50 混合），曝光偏差治疗（自生成历史）原样继承 |
 | [09 LongLive](../forcing_09/)（下一篇） | 只训 5s 窗口、3000 步；sink = 最初 $L_{glo}$ 帧 | train-long–test-long，streaming long tuning 32 GPU-days；sink = 首 chunk | 同期平行工作，无继承关系；都用了 attention sink，但对「要不要在长序列上训练」给出相反答案 |
 | [10 Self-Forcing++](../forcing_10/) | 非重叠窗口算 DMD、单帧发射 | 长 rollout 上滑窗抽样片段做 DMD | 都在「窗口化 DMD」上做文章：RF 的窗口是**去噪窗口**（同一批帧的不同噪声态），SF++ 的窗口是**监督窗口**（长序列里抽 5s 片段） |
-| [WM 05 WorldPlay](../world_memory/WM_05_worldplay/) | sink 动态 RoPE：缓存 pre-RoPE key、固定小相对距离 | Temporal Reframing：检索帧重赋固定小距离位置编码 | 同一手术（对抗 RoPE 距离惩罚）；WorldPlay 救的是检索记忆，这里救的是首帧锚。提示切换上 WorldPlay 的 KV-recache 与 LongLive 同款 |
+| [WM 05 WorldPlay](../world_memory/wm_05_worldplay/) | sink 动态 RoPE：缓存 pre-RoPE key、固定小相对距离 | Temporal Reframing：检索帧重赋固定小距离位置编码 | 同一手术（对抗 RoPE 距离惩罚）；WorldPlay 救的是检索记忆，这里救的是首帧锚。提示切换上 WorldPlay 的 KV-recache 与 LongLive 同款 |
 
 本系列 08–12 这一组「长视频与上下文」的共同问题是：**当历史超出注意力窗口，模型还能依赖什么**——与 WM 系列的长程记忆问题同构（WM 04 RELIC 选择压缩 KV 换覆盖，这里选择首帧锚 + 滚动窗口）。
 

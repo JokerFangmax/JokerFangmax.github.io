@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §3.1-3.3 精读——向量空间与子空间的
 
 # 线性代数 05：向量空间、零空间与完全解
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §3.1–3.3。前置：[LA 04](../LA_04_lu_transpose_permutation/)（消元、$A=LU$）。本章是全书"第三个理解层次"的开篇——从数字、向量升级到**空间**。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §3.1–3.3。前置：[LA 04](../la_04_lu_transpose_permutation/)（消元、$A=LU$）。本章是全书"第三个理解层次"的开篇——从数字、向量升级到**空间**。
 
 ---
+
+{{< concept_flow title="方程 x+y=3 的全部解" >}}
+找一个特解 | (3, 0) 满足方程。
+找齐次解 | (t, −t) 满足 x+y=0。
+相加 | (3+t, −t) 给出全部解；自由度来自零空间。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -422,4 +428,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 06：无关、基、维数与四个基本子空间](../LA_06_independence_basis_dimension/)*
+*下一篇：[线性代数 06：无关、基、维数与四个基本子空间](../la_06_independence_basis_dimension/)*

@@ -12,7 +12,7 @@ description: "对齐杠杆（09）把 reward 用在训练时，本篇的搜索�
 
 # 视频生成 10：Video-T1——视频生成的测试时扩展
 
-> 📺 视频生成系列第 10 篇。前篇：[视频生成 09：DreamReward——3D 生成的人类偏好对齐](../VG_09_dreamreward_x/)。
+> 📺 视频生成系列第 10 篇。前篇：[视频生成 09：DreamReward——3D 生成的人类偏好对齐](../vg_09_dreamreward_x/)。
 > 论文：*Video-T1: Test-Time Scaling for Video Generation*（arXiv:2503.18942，ICCV 2025；Fangfu Liu 与 Hanyang Wang 共同一作（前者兼通讯），Yimo Cai、Kaiyan Zhang、Xiaohang Zhan、Yueqi Duan（通讯）；清华 & 腾讯）。
 > 「如何变好」的第二个杠杆：搜索。09 把 reward 信号写进训练损失（对齐），本篇把 reward 信号留到推理时用（选择）——同一个信号，两种花法，后果截然不同。
 
@@ -238,8 +238,14 @@ ToF 把搜索搬进生成过程。维护优先队列 $Q$，每步：
 
 ## 附录 A：toy 实验设定
 
-搜索 toy（numpy，seed 固定，蒙特卡洛 3000 次）：生成器 = $S=8$ 段路径，段贡献 $x_s\sim\mathcal N(0,\sigma_s^2)$，总方差归一为 1（世界结构 front/equal/back 由 $\{\sigma_s\}$ 的几何分布决定，$\rho_1=\sigma_1$ 为段 1 前缀与最终质量的相关）；verifier = $q+\varepsilon$，$\varepsilon\sim\mathcal N(0,\sigma_v)$，$n$ 个 verifier 平均时 $\sigma_v/\sqrt n$；偏置版观测 $q+\beta s$（$s\sim\mathcal N(0,1)$ 与质量无关）。Linear：$N$ 条完整路径取 argmax，代价 $8N$。ToF：段 1 生成 $2N$ 候选保 $N/2$、段 2 保 2、段 3 保 2、段 4–8 单路径（$b{=}1$）、末段按完整观测选 1，代价 $3N+14$；Δ 池展开 = 选中质量 − 段 1 全部 $2N$ 候选各自独立展开一次的最优质量（反事实参考，非上界——ToF 后期分支的实现在途选择可使其为正）。能力上限池：最终质量 $\min(q, 0.5)$。相对论文的简化：质量是一维标量（真实 VBench 16 维且 verifier 对各维敏感度不同）；段边界与分支数固定（论文自适应）；无 image-level alignment 的二值预筛；「帧代价」按节点数计（论文 NFE 按去噪步 × latent 长度）。
+搜索 toy（numpy，seed 固定，蒙特卡洛 3000 次）：生成器 = $S=8$ 段路径，段贡献 $x_s\sim\mathcal N(0,\sigma_s^2)$，总方差归一为 1（世界结构 front/equal/back 由 $\{\sigma_s\}$ 的几何分布决定，$\rho_1=\sigma_1$ 为段 1 前缀与最终质量的相关）；verifier = $q+\varepsilon$，$\varepsilon\sim\mathcal N(0,\sigma_v)$，$n$ 个 verifier 平均时 $\sigma_v/\sqrt n$；偏置版观测 $q+\beta s$（$s\sim\mathcal N(0,1)$ 与质量无关）。
+
+**完整采样。** Linear：$N$ 条完整路径取 argmax，代价 $8N$。
+
+**分支搜索。** ToF：段 1 生成 $2N$ 候选保 $N/2$、段 2 保 2、段 3 保 2、段 4–8 单路径（$b{=}1$）、末段按完整观测选 1，代价 $3N+14$；Δ 池展开 = 选中质量 − 段 1 全部 $2N$ 候选各自独立展开一次的最优质量（反事实参考，非上界——ToF 后期分支的实现在途选择可使其为正）。能力上限池：最终质量 $\min(q, 0.5)$。
+
+**适用边界。**质量是一维标量（真实 VBench 16 维且 verifier 对各维敏感度不同）；段边界与分支数固定（论文自适应）；无 image-level alignment 的二值预筛；「帧代价」按节点数计（论文 NFE 按去噪步 × latent 长度）。
 
 ---
 
-*下一篇：[视频生成 11：CFG-Ctrl——无分类器引导的控制论重构](../VG_11_cfg_ctrl/)（搜索杠杆把算力花在推理时，引导杠杆改的是采样动力学本身：CFG 从「条件分数减无条件分数」的加权差，被重构成一个控制器——固定 guidance scale 是增益恒定的 P 控制（过饱和 = 超调），换成滑模控制会在流形上收敛？引导三部的最后一部，从「花更多算力」回到「把每一步走对」）*
+*下一篇：[视频生成 11：CFG-Ctrl——无分类器引导的控制论重构](../vg_11_cfg_ctrl/)（搜索杠杆把算力花在推理时，引导杠杆改的是采样动力学本身：CFG 从「条件分数减无条件分数」的加权差，被重构成一个控制器——固定 guidance scale 是增益恒定的 P 控制（过饱和 = 超调），换成滑模控制会在流形上收敛？引导三部的最后一部，从「花更多算力」回到「把每一步走对」）*

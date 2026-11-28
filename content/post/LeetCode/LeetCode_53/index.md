@@ -182,7 +182,7 @@ for (int i = 1; i < n; i++) {
 
 - [LeetCode 152. 乘积最大子数组](https://leetcode.cn/problems/maximum-product-subarray/)：乘法版，负负得正迫使我们同时维护最小值
 - [LeetCode 918. 环形子数组的最大和](https://leetcode.cn/problems/maximum-sum-circular-subarray/)：环形版，"总和减最小子段"的转化很妙
-- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：同样是子数组和问题，但目标是"恰好等于 k"，要用前缀和 + 哈希（详见[我的题解](../LeetCode_560/)）
+- [LeetCode 560. 和为 K 的子数组](https://leetcode.cn/problems/subarray-sum-equals-k/)：同样是子数组和问题，但目标是"恰好等于 k"，要用前缀和 + 哈希（详见[我的题解](../leetcode_560/)）
 - [LeetCode 1186. 删除一次得到子数组最大和](https://leetcode.cn/problems/maximum-subarray-sum-with-one-deletion/)：多一维状态"是否已用过删除"
 
 **一句话总结**：Kadane 的全部内容是一条转移 $f(i) = \max(f(i-1), 0) + nums[i]$——"负前缀是包袱"这一个观察，把 $O(n^2)$ 的枚举压成一次线性扫描。

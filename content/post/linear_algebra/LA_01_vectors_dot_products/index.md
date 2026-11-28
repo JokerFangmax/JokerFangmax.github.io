@@ -16,6 +16,12 @@ description: "Strang 第 5 版 Ch1 精读——两个运算撑起的学科、Sch
 
 ---
 
+{{< concept_flow title="点积的几何读法" >}}
+给出向量 | v=(3, 0)，w=(2, 1)。
+计算点积 | v·w=3×2+0×1=6。
+换成投影长度 | 沿 v 的单位方向为 (1, 0)，w 在该方向的投影长度为 6/3=2。
+{{< /concept_flow >}}
+
 ## 1. 这一篇解决什么问题？
 
 Strang 在 Chapter 1 的第一句话就把整门课的底牌亮出来了：
@@ -105,9 +111,9 @@ $$
 
 | 概念 | 定义 | 例子 |
 |------|------|------|
-| **长度** | $\|v\| = \sqrt{v\cdot v}$ | $(1,2,3)$：$\|v\|=\sqrt{1+4+9}=\sqrt{14}$ |
+| **长度** | $\Vert v\Vert  = \sqrt{v\cdot v}$ | $(1,2,3)$：$\Vert v\Vert =\sqrt{1+4+9}=\sqrt{14}$ |
 | **垂直** | $v\cdot w = 0$（零向量垂直于一切） | $(1,3,2)\cdot(4,-4,4)=4-12+8=0$ |
-| **角度** | $\cos\theta = \dfrac{v\cdot w}{\|v\|\,\|w\|}$ | $(2,1),(1,2)$：$\cos\theta=\frac{4}{5}$，$\theta\approx 36.87°$ |
+| **角度** | $\cos\theta = \dfrac{v\cdot w}{\Vert v\Vert \,\Vert w\Vert }$ | $(2,1),(1,2)$：$\cos\theta=\frac{4}{5}$，$\theta\approx 36.87°$ |
 
 **单位向量**（unit vector）：$\|u\|=1$。任何非零向量除以自身长度即得同方向单位向量 $u = v/\|v\|$。与 $x$ 轴夹角 $\theta$ 的单位向量是 $(\cos\theta,\sin\theta)$——单位圆上的点。$n$ 维超立方体的体对角线向量 $(1,1,\dots,1)$ 长度为 $\sqrt{n}$：$n=4$ 时对角线长恰为 $2$，维度越高对角线越"长出"边长越多。
 
@@ -303,10 +309,10 @@ $$
 | $v\cdot w=0 \Rightarrow v,w$ 都非零 | ❌ | 零向量垂直于一切向量 |
 | $u\perp v,\ u\perp w \Rightarrow v\parallel w$（三维） | ❌ | $u=(1,1,1)$，$v=(1,-1,0)$，$w=(1,0,-1)$ 都垂直于 $u$ 但互不平行 |
 | $u\perp v,\ u\perp w \Rightarrow u\perp(v+2w)$ | ✅ | 分配律：$u\cdot(v+2w)=0+2\cdot0$ |
-| $u\perp v$ 且都是单位向量 $\Rightarrow \|u-v\|=\sqrt2$ | ✅ | Pythagoras：$1+1=2$ |
+| $u\perp v$ 且都是单位向量 $\Rightarrow \Vert u-v\Vert =\sqrt2$ | ✅ | Pythagoras：$1+1=2$ |
 | 组合 $cu+dv+ew$ 总能填满三维 | ❌ | $u,v,w$ 共面时只填平面（$C$ 的列） |
 | 斜率乘积 $=-1 \Rightarrow$ 垂直 | ✅ | $\frac{v_2}{v_1}\cdot\frac{w_2}{w_1}=-1 \Rightarrow v_1w_1+v_2w_2=0$（乘开移项即得） |
-| $\|v\|=5,\ \|w\|=3$ 时 $\|v-w\|\in[2,8]$、$v\cdot w\in[-15,15]$ | ✅ | 三角不等式 + Schwarz，两端都是共线情形 |
+| $\Vert v\Vert =5,\ \Vert w\Vert =3$ 时 $\Vert v-w\Vert \in[2,8]$、$v\cdot w\in[-15,15]$ | ✅ | 三角不等式 + Schwarz，两端都是共线情形 |
 | 常向量的循环差分为零 | ✅ | $C(c,c,c)=\mathbf 0$——"积分常数"的矩阵版 |
 
 ---
@@ -319,7 +325,7 @@ $$
 | **零向量 $\mathbf 0$ vs 数 $0$** | $\mathbf 0=(0,\dots,0)$ 是向量；方程组右端 $b=\mathbf 0$（齐次）与 $b\neq\mathbf 0$（非齐次）在 Ch 3 命运不同 |
 | **垂直 vs 无关** | 垂直是**度量**概念（要点积/长度），无关是**组合**概念（只看加法数乘）。垂直 ⟹ 无关（$v\cdot w=0$ 且 $w\neq0$ 时 $v\neq cw$），无关 ⟹̸ 垂直 |
 | **$A$ 可逆 vs $A$ 满列空间** | 本章语言：可逆 ⟺ 列独立 ⟺ 组合填满 $\mathbb R^n$ ⟺ $Ax=0$ 只有零解。四句话一件事，Ch 3 会给出完整等价链 |
-| **$\|v\|^2$ vs $v\cdot v$** | 相等，但写 $v\cdot v$ 时在想代数（可分配展开），写 $\|v\|^2$ 时在想几何（Pythagoras） |
+| **$\Vert v\Vert ^2$ vs $v\cdot v$** | 相等，但写 $v\cdot v$ 时在想代数（可分配展开），写 $\Vert v\Vert ^2$ 时在想几何（Pythagoras） |
 | **$x=(1,4,9)\to(1,3,5)$ 是差分不是导数** | 向后差分 $x_t-x_{t-1}=2t-1$，导数是 $2t$；离散与连续的偏差 $\approx1$，中心差分可消 |
 | **组合填平面 vs 方程有解** | 同一件事两副面孔："$b_1+b_2+b_3=0$ 才有解"（代数）="列的组合都在这个平面上"（几何）。Strang 全书的口头禅 |
 
@@ -393,9 +399,9 @@ $$
 | 出发点 | 买到什么 | 撤掉它失去什么 |
 |---|---|---|
 | 加法 + 数乘（两个运算） | 线性组合 $cv+dw$；矩阵乘向量的列图景 $Ax=x_1u+x_2v+x_3w$ | "组合能填多大地方"的问题消失——$C$ 的三列共面（$u+v+w^*=\mathbf 0$）、组合只填平面、$b=(1,3,5)$ 无解这一现场无从谈起（§4.2） |
-| 点积的分配律 $u\cdot(v+w)=u\cdot v+u\cdot w$ | 垂直对加法封闭（速查表：$u\perp v,\ u\perp w\Rightarrow u\perp(v+2w)$）；$\|v-w\|^2=v\cdot v-2v\cdot w+w\cdot w$ 的展开 | §3.1 "垂直 ⟺ 点积为零"的分量相消推导与 §3.4 余弦定理同时塌掉——点积与几何（长度/角度）脱钩 |
-| 点积的齐次性 $(cv)\cdot w=c(v\cdot w)$ | 单位化 $u=v/\|v\|$；余弦公式从单位向量情形推广到一般向量 | §3.2 的旋转论证只能停在单位圆上，$\cos\theta=\frac{v\cdot w}{\|v\|\|w\|}$ 无法落地 |
-| Schwarz 不等式 $|v\cdot w|\le\|v\|\|w\|$ | 三角不等式、几何平均 ≤ 算术平均（$v=(a,b),\ w=(b,a)$）、$\|v-w\|\in[2,8]$ 与 $v\cdot w\in[-15,15]$ 型估计 | 题 4 的双边估计失去来源；attention 点积的天然上界 $|q\cdot k|\le\|q\|\|k\|$（§7）消失 |
+| 点积的分配律 $u\cdot(v+w)=u\cdot v+u\cdot w$ | 垂直对加法封闭（速查表：$u\perp v,\ u\perp w\Rightarrow u\perp(v+2w)$）；$\Vert v-w\Vert ^2=v\cdot v-2v\cdot w+w\cdot w$ 的展开 | §3.1 "垂直 ⟺ 点积为零"的分量相消推导与 §3.4 余弦定理同时塌掉——点积与几何（长度/角度）脱钩 |
+| 点积的齐次性 $(cv)\cdot w=c(v\cdot w)$ | 单位化 $u=v/\Vert v\Vert $；余弦公式从单位向量情形推广到一般向量 | §3.2 的旋转论证只能停在单位圆上，$\cos\theta=\frac{v\cdot w}{\Vert v\Vert \Vert w\Vert }$ 无法落地 |
+| Schwarz 不等式 $\vert v\cdot w\vert \le\Vert v\Vert \Vert w\Vert $ | 三角不等式、几何平均 ≤ 算术平均（$v=(a,b),\ w=(b,a)$）、$\Vert v-w\Vert \in[2,8]$ 与 $v\cdot w\in[-15,15]$ 型估计 | 题 4 的双边估计失去来源；attention 点积的天然上界 $\vert q\cdot k\vert \le\Vert q\Vert \Vert k\Vert $（§7）消失 |
 | 独立/相关的判别（第三列是否落在前两列张成的平面上） | $A$ 可逆（$Ax=0$ 只有零解、组合填满）与 $C$ 奇异（$Cx=0$ 有无穷多解）一图分晓 | §4.3 对照表与"可逆性对结构扰动极其敏感"（$3\times3$ 中心差分可逆、$5\times5$ 奇异）的观察无从展开 |
 
 ---
@@ -412,4 +418,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 02：消元法——解 Ax=b 的核心算法](../LA_02_elimination/)*
+*下一篇：[线性代数 02：消元法——解 Ax=b 的核心算法](../la_02_elimination/)*

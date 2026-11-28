@@ -12,7 +12,7 @@ description: "VG 05 证明了视频扩散能当稀疏重建的先验机器，但
 
 # 视频生成 06：VideoScene——把视频扩散蒸馏成一步 3D 场景生成
 
-> 📺 视频生成系列第 6 篇。前篇：[视频生成 05：ReconX——用视频扩散重建任意稀疏视图场景](../VG_05_reconx/)。
+> 📺 视频生成系列第 6 篇。前篇：[视频生成 05：ReconX——用视频扩散重建任意稀疏视图场景](../vg_05_reconx/)。
 > 论文：*VideoScene: Distilling Video Diffusion Model to Generate 3D Scenes in One Step*（arXiv:2504.01956，CVPR 2025 **Highlight**，Hanyang Wang / Fangfu Liu 共同一作，Jiawei Chi，Yueqi Duan 通讯，清华大学）。
 > 本篇是"如何变好"阶段（对齐→搜索→引导）的第一站：**蒸馏**。VG 05 问"视频先验能不能重建场景"，本篇问"能不能快 60 倍地重建"。
 
@@ -127,8 +127,8 @@ $$
 | 要素 | 对应 |
 |---|---|
 | 状态（上下文） | 粗渲染潜变量 $x_0^r$ |
-| 动作 | 跳步时刻 $t\in[0,T']$，策略 $\pi_\psi(t\|x_0^r;\psi)$ |
-| 奖励 | $r(x_0^r,t)=-\mathcal{L}_{MSE}$，其中 $\mathcal{L}_{MSE}=\mathrm{stopgrad}\big(\|x_0^{pred}(t)-x_0\|_2^2\big)$（Eq.7–8） |
+| 动作 | 跳步时刻 $t\in[0,T']$，策略 $\pi_\psi(t\Vert x_0^r;\psi)$ |
+| 奖励 | $r(x_0^r,t)=-\mathcal{L}_{MSE}$，其中 $\mathcal{L}_{MSE}=\mathrm{stopgrad}\big(\Vert x_0^{pred}(t)-x_0\Vert _2^2\big)$（Eq.7–8） |
 | 学习 | 策略梯度最大化 $\mathcal{L}_{DDP}(\psi)=\mathbb{E}_{t\sim\pi_\psi}[r(x_0^r,t)]$（Eq.9） |
 
 $x_0^{pred}(t)$ 由学生模型去噪一步后反解（Eq.7）。两个工程细节见功力：① **stopgrad + 无梯度回传**——MSE 只更新策略网络，蒸馏主干完全不受扰动（策略是"观测者"不是"参与者"）；② **DDPNet 只在前 4000 步全量训练**——它是 4 层 2D CNN（~0.02 GB，对比主干 66 GB），参数少，早停防过拟合。
@@ -250,4 +250,4 @@ $x_0^{pred}(t)$ 由学生模型去噪一步后反解（Eq.7）。两个工程细
 
 ---
 
-*下一篇：[视频生成 07：LangScene-X——3D 场景的语言场](../VG_07_langscene_x/)（场景生成之后是场景理解：TriMap 分层引导生成 + 3D 语言场，让生成的世界不仅能看、还能"指哪问哪"——开放词汇的 3D 理解与编辑）*
+*下一篇：[视频生成 07：LangScene-X——3D 场景的语言场](../vg_07_langscene_x/)（场景生成之后是场景理解：TriMap 分层引导生成 + 3D 语言场，让生成的世界不仅能看、还能"指哪问哪"——开放词汇的 3D 理解与编辑）*

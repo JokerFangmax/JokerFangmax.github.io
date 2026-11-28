@@ -39,9 +39,9 @@ description: "物理仿真流体课堂笔记"
 
 设流体的材料坐标（material space）中的点记为 $X$，它在世界坐标（world space）中的位置记为
 
-$
+$$
 \mathbf{x} = \phi(X,t).
-$
+$$
 
 这里：
 
@@ -77,9 +77,9 @@ $
 
 对于不可压缩流体，课件给出的约束是：
 
-$
+$$
 \det F(X,t) = 1,
-$
+$$
 
 其中 $F = \nabla_X \phi(X,t)$ 是形变梯度。
 
@@ -112,15 +112,15 @@ $
 
 从 Lagrangian 角度，如果对
 
-$
+$$
 \det F(X,t) = 1
-$
+$$
 
 对时间求导，就能得到速度所满足的约束。课件给出的结论是：
 
-$
+$$
 \mathrm{tr}(\nabla_X \mathbf{v}\, F^{-1}) = 0.
-$
+$$
 
 这在 Lagrangian 坐标下是速度的不可压缩条件。
 
@@ -158,13 +158,13 @@ $
 
 两者可以通过 push-forward / pull-back 互相转换：
 
-$
+$$
 q^L(X,t) = q^E(\phi(X,t), t),
-$
+$$
 
-$
+$$
 q^E(x,t) = q^L(\psi(x,t), t).
-$
+$$
 
 ### 5.2 为什么数值流体更偏好 Eulerian？
 
@@ -184,9 +184,9 @@ $
 
 课件第 13 页推导了 **material derivative**：
 
-$
+$$
 \frac{Dq}{Dt} = \frac{\partial q}{\partial t} + \mathbf{u}\cdot\nabla q.
-$
+$$
 
 它表示的不是“固定在空间某点看到的变化率”，而是：
 
@@ -221,9 +221,9 @@ $
 
 课件第 18 页把 Lagrangian 的不可压缩约束转成了 Eulerian 形式，得到经典结果：
 
-$
+$$
 \nabla \cdot \mathbf{u} = 0.
-$
+$$
 
 这就是我们在流体模拟中最常看到的不可压缩条件。fileciteturn8file0
 
@@ -237,9 +237,9 @@ $
 
 所以
 
-$
+$$
 \nabla\cdot \mathbf{u}=0
-$
+$$
 
 就是不可压缩流体最核心的速度约束。
 
@@ -253,21 +253,21 @@ $
 
 课件第 20–21 页正式写出了不可压缩无粘流体的 **Euler equations**：
 
-$
+$$
 \frac{\partial \mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla \mathbf{u} + \frac{1}{\rho}\nabla p = \mathbf{g},
-$
+$$
 
 同时满足约束：
 
-$
+$$
 \nabla\cdot\mathbf{u}=0.
-$
+$$
 
 如果有自由表面，还会有边界条件：
 
-$
+$$
 p=0.
-$
+$$
 
 ### 8.1 每一项分别表示什么？
 
@@ -310,9 +310,9 @@ $
 
 课件第 23 页顺便提到，如果加上黏性项，就得到著名的 Navier–Stokes 方程：
 
-$
+$$
 \frac{\partial \mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla \mathbf{u} + \frac{1}{\rho}\nabla p = \mathbf{g} + \nu \Delta \mathbf{u}.
-$
+$$
 
 不过课件说明，在图形学里这个项常被忽略，因为数值耗散已经会带来类似的平滑作用。fileciteturn8file0
 
@@ -325,9 +325,9 @@ $
 
 课件第 24–25 页还提到边界条件。除自由表面的 $p=0$ 外，还有典型的 no-separation boundary：
 
-$
+$$
 \mathbf{u}\cdot\mathbf{n}=\mathbf{u}_{\text{solid}}\cdot\mathbf{n}.
-$
+$$
 
 这表示流体在法向上不能穿过固体边界；但若不再加切向约束，则对应的是 **free-slip** 边界。fileciteturn8file0
 
@@ -404,9 +404,9 @@ $
 
 把 Euler 方程改写成：
 
-$
+$$
 \frac{\partial \mathbf{u}}{\partial t} = -\mathbf{u}\cdot\nabla \mathbf{u} + \mathbf{g} - \frac{1}{\rho}\nabla p.
-$
+$$
 
 然后把右边拆成三类“力”：
 
@@ -460,9 +460,9 @@ $
 
 对于 advection 方程
 
-$
+$$
 \frac{Dq}{Dt}=0,
-$
+$$
 
 它的物理意思是：
 
@@ -545,15 +545,15 @@ $
 
 课件第 56–57 页讲外力项：
 
-$
+$$
 \frac{\partial \mathbf{u}}{\partial t} = \mathbf{g}.
-$
+$$
 
 因为 $g$ 是常量源项，所以离散后直接得到：
 
-$
+$$
 \mathbf{u} \leftarrow \mathbf{u} + h\mathbf{g}.
-$
+$$
 
 这一步非常简单，但意义上要分清：
 
@@ -574,11 +574,11 @@ $
 
 这一步对应的子问题是：
 
-$
+$$
 \frac{\partial \mathbf{u}}{\partial t} = -\frac{1}{\rho}\nabla p,
 \qquad
 \text{s.t. } \nabla\cdot\mathbf{u}=0
-$
+$$
 
 也就是说：
 
@@ -607,9 +607,9 @@ $
 
 对 MAC grid 上的边速度，课件给出类似如下离散式：
 
-$
+$$
 u^{n+1}_{i+1/2,j} = u_{i+1/2,j} - \frac{h}{\rho\Delta x}(p_{i+1,j} - p_{i,j}).
-$
+$$
 
 对 $v$ 分量同理。fileciteturn8file0
 
@@ -645,24 +645,24 @@ $
 
 既然新速度已经写成压力的函数，那么把它代入离散散度约束：
 
-$
+$$
 \nabla\cdot \mathbf{u}^{n+1} = 0
-$
+$$
 
 就得到一个只关于压力的线性系统。
 
 在一般流体单元情况下，最终得到的离散形式本质上就是一个泊松方程：
 
-$
+$$
 \frac{h}{\rho \Delta x^2}(4p_{i,j} - p_{i+1,j} - p_{i-1,j} - p_{i,j+1} - p_{i,j-1})
 = -\frac{1}{\Delta x}(u_{i+1/2,j}-u_{i-1/2,j}+v_{i,j+1/2}-v_{i,j-1/2}).
-$
+$$
 
 课件第 69 页明确指出，这正是
 
-$
+$$
 \frac{h}{\rho}\Delta p = \nabla\cdot \mathbf{u}
-$
+$$
 
 的离散化。fileciteturn8file0
 
@@ -693,9 +693,9 @@ $
 
 课件第 72–73 页把压力求解写成矩阵形式：
 
-$
+$$
 A p = b.
-$
+$$
 
 并指出：
 
@@ -760,15 +760,15 @@ $
 
 课件从流体的作用量出发：
 
-$
+$$
 A = \int \int_\Omega \left( \frac12 \rho |u|^2 + \rho g\cdot x \right) dX dt,
-$
+$$
 
 并加上约束 $\det F = 1$，引入乘子 $p(X,t)$。最后经过变分与分部积分，得到
 
-$
+$$
 \rho \dot{u} + \nabla_X p \cdot F^{-T} = \rho g,
-$
+$$
 
 再切换到 Eulerian 视角，变成我们熟悉的 Euler equations。fileciteturn8file0
 
@@ -813,9 +813,9 @@ $
 
 课件进一步指出，一个很好的选择是 **signed distance function (SDF)**：
 
-$
+$$
 \phi(x) = \pm \min_{y\in \partial\Omega} |x-y|.
-$
+$$
 
 它的优点是：
 
@@ -826,9 +826,9 @@ $
 
 课件第 100 页还指出 SDF 满足 Eikonal equation：
 
-$
+$$
 |\nabla \phi| = 1
-$
+$$
 
 （除了奇异点外）。fileciteturn8file0
 
@@ -848,9 +848,9 @@ $
 
 课件第 108 页指出，level set 本身也像其他 quantity 一样被流体携带：
 
-$
+$$
 \frac{D\phi}{Dt} = 0.
-$
+$$
 
 也就是说，你可以用和 advection 类似的方法来推进自由表面。
 

@@ -12,7 +12,7 @@ description: "VG 系列十二篇的第一遍导读：病-药链主线图、五�
 
 # VG 00：系列速览——三遍读法、公式卡片与跳读地图
 
-> 这个系列共十二篇精读（[01](../VG_01_diffusion_basics/)–[12](../VG_12_summary/)），合计六千余行、含完整推导与数值实验。本篇是**第一遍的导读**：不看推导也能把全系列的结构装进脑子。精读请直接从 [VG 01](../VG_01_diffusion_basics/) 开始，本篇随时可弃。
+> 这个系列共十二篇精读（[01](../vg_01_diffusion_basics/)–[12](../vg_12_summary/)），合计六千余行、含完整推导与数值实验。本篇是**第一遍的导读**：不看推导也能把全系列的结构装进脑子。精读请直接从 [VG 01](../vg_01_diffusion_basics/) 开始，本篇随时可弃。
 
 ---
 
@@ -26,7 +26,7 @@ description: "VG 系列十二篇的第一遍导读：病-药链主线图、五�
 | 第 2 遍 | 只跟**数字标本**：每条关键公式都配了 $\beta_t=0.02$ 的数值走查——拿计算器跟着算，先信数字再信符号 | 每篇约 30 分钟 |
 | 第 3 遍 | 按需打开折叠块啃推导：做习题时查、复现论文时查 | 按需 |
 
-折叠块清单（目前全在 [VG 01](../VG_01_diffusion_basics/)，共 8 个）的跳读分级：
+折叠块清单（目前全在 [VG 01](../vg_01_diffusion_basics/)，共 8 个）的跳读分级：
 
 | 折叠块 | 第一遍 | 优先级 |
 |---|---|---|
@@ -48,7 +48,7 @@ $$
 \to \text{DDIM/ODE：换参数化} \to \text{Flow Matching：换坐标} \to \text{CFG：让生成听话} \to \text{搬到视频与 3D}
 $$
 
-精读篇的链条继续向下（详见 [VG 12](../VG_12_summary/) 的地图）：
+精读篇的链条继续向下（详见 [VG 12](../vg_12_summary/) 的地图）：
 
 | 链节 | 病 | 药 | 新病 |
 |---|---|---|---|
@@ -59,13 +59,13 @@ $$
 | 10 | 训练时对齐有上限 | **搜索**：推理时 best-of-N / 树搜索 | 回报只有对数级 |
 | 11 | CFG 大 scale 崩 | **控制论重构**：CFG = P 控制，滑模进走廊 | 颤振有界 |
 
-[VG 12](../VG_12_summary/) 的终章结论一句话：**干预信号的调制方式决定收益形状与失控半径**——梯度无界而危险、选择安全而对数、切换折中而受走廊约束、压平高效而坍缩。
+[VG 12](../vg_12_summary/) 的终章结论一句话：**干预信号的调制方式决定收益形状与失控半径**——梯度无界而危险、选择安全而对数、切换折中而受走廊约束、压平高效而坍缩。
 
 ---
 
 ## 3. 五张公式卡片
 
-整个系列的技术地基收缩下来就五条（全部出自 [VG 01](../VG_01_diffusion_basics/)/[VG 02](../VG_02_video_3d_priors/)）。其余公式——包括 $\tilde\mu_t$、ELBO 各项、DDIM 的 $o(\sigma)$——都是这五条的推论，**不背，用模板推**。
+整个系列的技术地基收缩下来就五条（全部出自 [VG 01](../vg_01_diffusion_basics/)/[VG 02](../vg_02_video_3d_priors/)）。其余公式——包括 $\tilde\mu_t$、ELBO 各项、DDIM 的 $o(\sigma)$——都是这五条的推论，**不背，用模板推**。
 
 **卡片 1：前向闭式解（式 2.1/2.3）**
 
@@ -115,27 +115,27 @@ $$
 
 | # | 一句话 | 必懂一点 | 可跳过 |
 |---|---|---|---|
-| [01](../VG_01_diffusion_basics/) | DDPM → DDIM → FM → CFG，一套数学三种记法 | 病-药链的前半 + 五张卡片 | 全部折叠块、§5.3 toy 细节 |
-| [02](../VG_02_video_3d_priors/) | 视频扩散架构 × NeRF/3DGS × SDS，范式三件套 | 三句话：DiT=Transformer 造视频；3DGS=显式点云可光栅化；SDS=用 2D 扩散的 score 当 3D 的梯度 | 体积渲染方程推导、SDS 完整推导（第二遍） |
-| [03](../VG_03_unique3d/) | 单图→3D 网格；采样-重建 vs 先验蒸馏的分水岭 | 多视图扩散（4 视图注意力）+ 网格重建两阶段即可 | ISOMER 逐机制、12 条勘误 |
-| [04](../VG_04_make_your_3d/) | 主体驱动：照片+文本→「既是它又听话」的 3D | 分布调和：目标分布按视图维分解，两个模型各认领一半 | co-evolution 细节、toy 五方案 |
-| [05](../VG_05_reconx/) | 稀疏重建改写为生成：DUSt3R 点云当 3D 锚 | 病定问题→生成问题的改写思路；3D 锚定 vs 独立幻觉的对照 | dual cross-attention 公式、置信度加权推导 |
-| [06](../VG_06_videoscene/) | 视频扩散蒸馏成一步场景生成（60×） | leap flow：从粗 3D 场景渲染帧当起点，跳过低信息早期步 | bandit 选步公式、toy |
-| [07](../VG_07_langscene_x/) | 三模态视频扩散 + 量化纠错 + 3D 语言场 | TriMap 一次生成 RGB+法线+分割；VQ 码本=噪声信道纠错 | LQC 公式、训练四阶段 |
-| [08](../VG_08_physics3d/) | 视频先验蒸馏物理参数（杨氏模量、黏度） | Zener 模型直觉：弹簧+阻尼器；SDS 梯度也能辨识物理参数 | MPM 试探-修正格式、toy 参数辨识 |
-| [09](../VG_09_dreamreward_x/) | 3D 生成的偏好对齐（RLHF 搬进 3D） | BT 排名损失训 reward；DreamFL = SDS − λ·reward（KL 锚防 hack） | 数据管线、toy 倒 U 曲线 |
-| [10](../VG_10_video_t1/) | 测试时扩展：推理时搜索更好的生成 | best-of-N 与 Tree-of-Frames 的复杂度对比；回报 σ√(2lnN) 对数级 | 三技术件细节、toy 四实验 |
-| [11](../VG_11_cfg_ctrl/) | CFG 的控制论重构：滑模控制进走廊 | CFG = 增益恒定的 P 控制（代回即得）；大 scale 崩 = 超调 | Lyapunov 证明、相平面 toy |
-| [12](../VG_12_summary/) | 版图总结：四类干预 × 四种调制 | 「干预信号的形状决定一切」+ 16 组概念辨析表 | 作者轨迹、评估循环性清算 |
+| [01](../vg_01_diffusion_basics/) | DDPM → DDIM → FM → CFG，一套数学三种记法 | 病-药链的前半 + 五张卡片 | 全部折叠块、§5.3 toy 细节 |
+| [02](../vg_02_video_3d_priors/) | 视频扩散架构 × NeRF/3DGS × SDS，范式三件套 | 三句话：DiT=Transformer 造视频；3DGS=显式点云可光栅化；SDS=用 2D 扩散的 score 当 3D 的梯度 | 体积渲染方程推导、SDS 完整推导（第二遍） |
+| [03](../vg_03_unique3d/) | 单图→3D 网格；采样-重建 vs 先验蒸馏的分水岭 | 多视图扩散（4 视图注意力）+ 网格重建两阶段即可 | ISOMER 逐机制、12 条勘误 |
+| [04](../vg_04_make_your_3d/) | 主体驱动：照片+文本→「既是它又听话」的 3D | 分布调和：目标分布按视图维分解，两个模型各认领一半 | co-evolution 细节、toy 五方案 |
+| [05](../vg_05_reconx/) | 稀疏重建改写为生成：DUSt3R 点云当 3D 锚 | 病定问题→生成问题的改写思路；3D 锚定 vs 独立幻觉的对照 | dual cross-attention 公式、置信度加权推导 |
+| [06](../vg_06_videoscene/) | 视频扩散蒸馏成一步场景生成（60×） | leap flow：从粗 3D 场景渲染帧当起点，跳过低信息早期步 | bandit 选步公式、toy |
+| [07](../vg_07_langscene_x/) | 三模态视频扩散 + 量化纠错 + 3D 语言场 | TriMap 一次生成 RGB+法线+分割；VQ 码本=噪声信道纠错 | LQC 公式、训练四阶段 |
+| [08](../vg_08_physics3d/) | 视频先验蒸馏物理参数（杨氏模量、黏度） | Zener 模型直觉：弹簧+阻尼器；SDS 梯度也能辨识物理参数 | MPM 试探-修正格式、toy 参数辨识 |
+| [09](../vg_09_dreamreward_x/) | 3D 生成的偏好对齐（RLHF 搬进 3D） | BT 排名损失训 reward；DreamFL = SDS − λ·reward（KL 锚防 hack） | 数据管线、toy 倒 U 曲线 |
+| [10](../vg_10_video_t1/) | 测试时扩展：推理时搜索更好的生成 | best-of-N 与 Tree-of-Frames 的复杂度对比；回报 σ√(2lnN) 对数级 | 三技术件细节、toy 四实验 |
+| [11](../vg_11_cfg_ctrl/) | CFG 的控制论重构：滑模控制进走廊 | CFG = 增益恒定的 P 控制（代回即得）；大 scale 崩 = 超调 | Lyapunov 证明、相平面 toy |
+| [12](../vg_12_summary/) | 版图总结：四类干预 × 四种调制 | 「干预信号的形状决定一切」+ 16 组概念辨析表 | 作者轨迹、评估循环性清算 |
 
-另有两篇独立报告：[Latent Diffusion](../LatentDiffusion/)、[CogVideoX](../CogVideoX/)、[WAN-Video](../WAN-Video/)（底座论文阅读笔记，VG 02 的架构部分是它们的数学抽象）。
+另有两篇独立报告：[Stable Diffusion 系列（含 Latent Diffusion → SVD → DiT）](../stablediffusion/)、[CogVideoX](../cogvideox/)、[WAN-Video](../wan-video/)（底座论文阅读笔记，VG 02 的架构部分是它们的数学抽象）。
 
 ---
 
 ## 5. 自测与习题
 
-- **过关标准**：不看笔记把 §2 的病-药链讲一遍；对着空桌子解释「为什么是一千小步、不是一步」（[VG 01](../VG_01_diffusion_basics/) §2 开头）；
-- **习题自测**：VG 01 §8、VG 02 §7、VG 03 §10 各有一组章末习题，当带答案的自测卷用——已有解答陆续收进[习题解答](../../solutions/)栏目（如 [SOL 01：反向高斯的均值与方差](../../solutions/SOL_01_vg01_reverse_gaussian/)）；
+- **过关标准**：不看笔记把 §2 的病-药链讲一遍；对着空桌子解释「为什么是一千小步、不是一步」（[VG 01](../vg_01_diffusion_basics/) §2 开头）；
+- **习题自测**：VG 01 §8、VG 02 §7、VG 03 §10 各有一组章末习题，当带答案的自测卷用——已有解答陆续收进[习题解答](../../solutions/)栏目（如 [SOL 01：反向高斯的均值与方差](../../solutions/sol_01_vg01_reverse_gaussian/)）；
 - **代码优先**：如果写代码比读推导快，VG 01 §2.3 的四行训练循环、§5.3 的 CFG toy 亲手跑一遍，胜过再读三遍推导。
 
 ---
@@ -144,12 +144,12 @@ $$
 
 | 信号 | 回到 |
 |---|---|
-| 论文里见到 $\tilde\mu_t$ / ELBO / 变分下界 | [VG 01](../VG_01_diffusion_basics/) §1.3、§2.2–2.3 + 折叠块 |
-| 见到 SDS / score distillation | [VG 02](../VG_02_video_3d_priors/) §4 完整推导 |
-| 关心采样步数 / 一致性蒸馏 | [VG 01](../VG_01_diffusion_basics/) §3 + [VG 06](../VG_06_videoscene/) |
-| 关心引导与控制 | [VG 01](../VG_01_diffusion_basics/) §5 + [VG 11](../VG_11_cfg_ctrl/) |
+| 论文里见到 $\tilde\mu_t$ / ELBO / 变分下界 | [VG 01](../vg_01_diffusion_basics/) §1.3、§2.2–2.3 + 折叠块 |
+| 见到 SDS / score distillation | [VG 02](../vg_02_video_3d_priors/) §4 完整推导 |
+| 关心采样步数 / 一致性蒸馏 | [VG 01](../vg_01_diffusion_basics/) §3 + [VG 06](../vg_06_videoscene/) |
+| 关心引导与控制 | [VG 01](../vg_01_diffusion_basics/) §5 + [VG 11](../vg_11_cfg_ctrl/) |
 | 要复现某篇的实验 | 该篇 toy 实验节（每篇都有线性世界的最小标本） |
 
 ---
 
-*本篇为系列导读。正文从 [VG 01：扩散模型基础](../VG_01_diffusion_basics/) 开始；全系列目录见 [VG 12 附录 A](../VG_12_summary/)。*
+*本篇为系列导读。正文从 [VG 01：扩散模型基础](../vg_01_diffusion_basics/) 开始；全系列目录见 [VG 12 附录 A](../vg_12_summary/)。*

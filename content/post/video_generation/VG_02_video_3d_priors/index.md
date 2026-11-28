@@ -14,10 +14,16 @@ description: "3D VAE 与 DiT 的数学图景、NeRF 体积渲染与 3DGS 光栅�
 
 # VG 02：视频扩散与 3D 先验——架构、渲染与蒸馏
 
-> 📖 本系列精读 [Hanyang Wang](https://hanyang-21.github.io) 的 9 篇论文。本篇是第二篇背景地基（前篇：[VG 01：DDPM → Flow Matching → CFG](../VG_01_diffusion_basics/)）。
-> 工程视角的姊妹篇：本栏目 [WAN-Video](../WAN-Video/)（Wan 报告精读，覆盖数据/训练/推理工程的完整版）、[CogVideoX](../CogVideoX/)。
+> 📖 本系列精读 [Hanyang Wang](https://hanyang-21.github.io) 的 9 篇论文。本篇是第二篇背景地基（前篇：[VG 01：DDPM → Flow Matching → CFG](../vg_01_diffusion_basics/)）。
+> 工程视角的姊妹篇：本栏目 [WAN-Video](../wan-video/)（Wan 报告精读，覆盖数据/训练/推理工程的完整版）、[CogVideoX](../cogvideox/)。
 
 ---
+
+{{< concept_flow title="SDS 蒸馏：梯度回到 3D 参数" >}}
+渲染当前场景 | 给定相机，从可优化的 3D 表示渲染图像。
+查询扩散先验 | 给图像加噪，让冻结的去噪器提供与条件相关的更新信号。
+反传到场景 | 梯度经渲染器更新 3D 参数；它不是把一张生成图直接粘成三维物体。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -90,10 +96,10 @@ $$
 
 | 损失 | 形式 | 管什么 | 不加会怎样 |
 |---|---|---|---|
-| 重建 | $\|\mathcal D(\mathcal E(x))-x\|$ | 编了还能解回原视频 | 压缩根本不成立 |
+| 重建 | $\Vert \mathcal D(\mathcal E(x))-x\Vert $ | 编了还能解回原视频 | 压缩根本不成立 |
 | 感知（LPIPS） | 深度特征间的距离 | 只罚「看得见」的失真，放过「看不见」的 | 逐像素都对，但看着糊 |
 | GAN | 判别器分真假 | 逼出高频细节与纹理 | 输出向「平均图」靠拢、发糊 |
-| KL | $\mathrm{KL}\big(q(z\mid x)\,\|\,\mathcal N(0,\mathbf I)\big)$ | 把隐空间**拉向标准正态**：各通道的数值范围拉平、通道之间不串味 | 隐空间分布歪斜、浓淡不齐，扩散难做 |
+| KL | $\mathrm{KL}\big(q(z\mid x)\,\Vert \,\mathcal N(0,\mathbf I)\big)$ | 把隐空间**拉向标准正态**：各通道的数值范围拉平、通道之间不串味 | 隐空间分布歪斜、浓淡不齐，扩散难做 |
 
 （$q(z\mid x)$ = 编码器对单张图 $x$ 输出的隐变量分布；「标准正态」就是 VG 01 里 $\varepsilon$ 服从的那个分布。）KL 这行最容易被误读成「只是为了让隐空间可以采样」——它同时是在**给扩散机制整形数据**：(a) 里需要的「拉平浓淡」正是它干的；GAN 项则反着拉（保住细节纹理，防止拉平过程把纹理抹掉），两者对抗着落成「浓淡均匀 + 细节还在」的隐空间。
 
@@ -428,14 +434,31 @@ t ∈ [0.02, 0.20]（低噪声）: μ₁ = +1.98 ± 0.33 —— 闭式 score 下
 | VG 09 DreamReward-X | §4.3（蒸馏信号换成偏好） |
 | VG 12 总结 | §4.3 的蒸馏家族表是核心素材 |
 
-课程版前置：本篇 §2 的三部件（VAE / DiT / 时间注意力）是 SD3 工程栈（[MITS.6184 第 6 篇](../../MITS6184/MITS6184_6/)：U-Net → DiT → VAE）在视频侧的延伸——3D VAE 把压缩搬进时间维，时间注意力是视频扩散唯一的新部件。
+课程版前置：本篇 §2 的三部件（VAE / DiT / 时间注意力）是 SD3 工程栈（[MITS.6184 第 6 篇](../../mits6184/mits6184_6/)：U-Net → DiT → VAE）在视频侧的延伸——3D VAE 把压缩搬进时间维，时间注意力是视频扩散唯一的新部件。
 
 ---
 
 ## 7. 习题
 
-**题 1**：补全 §4.2 第二步表中的 ②③④ 行：证明 $\nabla_{x_t}\log p_\phi(x_t\mid c) = -\frac{\mathbb E[\varepsilon\mid x_t,c]}{\sqrt{1-\bar\alpha_t}}$。
-*提示*：② 写 $p_\phi(x_t\mid c) = \int p(x_t\mid x_0)\,p_\phi(x_0\mid c)\,dx_0$，其中 $p(x_t\mid x_0) = \mathcal{N}(\sqrt{\bar\alpha_t}x_0, (1-\bar\alpha_t)\mathbf{I})$；用 $\nabla\log\int = \mathbb{E}[\nabla\log\text{被积式}]$（对后验 $p_\phi(x_0\mid x_t,c)$ 取期望）。③ 里层梯度 $\nabla_{x_t}\log p(x_t\mid x_0) = -\frac{x_t - \sqrt{\bar\alpha_t}x_0}{1-\bar\alpha_t}$（高斯二次式求梯度），代入后线性拆期望、取出 $\mathbb E[x_t\mid x_t]=x_t$。④ 分子用条件期望版恒等式 $x_t-\sqrt{\bar\alpha_t}\,\mathbb E[x_0\mid x_t,c]=\sqrt{1-\bar\alpha_t}\,\mathbb E[\varepsilon\mid x_t,c]$（VG 01 §4.3 折叠块），约去一个 $\sqrt{1-\bar\alpha_t}$；最后的「≈」一步换 $\mathbb E[\varepsilon\mid x_t,c]\to\varepsilon_\phi(x_t,t,c)$ 用的是「MSE 回归收敛到条件均值」（VG 01 §2.2/§2.4）。
+**题 1：从高斯加噪推导 score 与噪声预测的关系。** 补全 §4.2 第二步表中的 ②③④ 行。
+
+1. **写出边缘密度：** $p_\phi(x_t\mid c)=\int p(x_t\mid x_0)p_\phi(x_0\mid c)\,dx_0$，其中 $p(x_t\mid x_0)=\mathcal N(\sqrt{\bar\alpha_t}x_0,(1-\bar\alpha_t)I)$。
+2. **对边缘密度求梯度：** 在允许交换微分与积分的条件下，边缘 score 等于条件 score 的后验平均。因此
+
+$$
+\nabla_{x_t}\log p_\phi(x_t\mid c)
+=-\frac{x_t-\sqrt{\bar\alpha_t}\,\mathbb E[x_0\mid x_t,c]}{1-\bar\alpha_t}.
+$$
+
+3. **换成噪声的条件均值：** 将 $x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\varepsilon$ 对 $x_t,c$ 取条件期望，代回上式可得
+
+$$
+\nabla_{x_t}\log p_\phi(x_t\mid c)
+=-\frac{\mathbb E[\varepsilon\mid x_t,c]}{\sqrt{1-\bar\alpha_t}}.
+$$
+
+最后才用网络预测 $\varepsilon_\phi(x_t,t,c)$ 近似条件均值；这依赖噪声 MSE 回归的最优解性质，并不是前面的代数恒等式。以上公式要求加噪方差非零。
+
 
 **题 2**：证明 §5 的断言：对高斯先验 $\mathcal{N}(\mu_c, \sigma^2\mathbf{I})$，$\mathbb{E}[\varepsilon - \varepsilon_\phi(x_t)] = \sqrt{\bar\alpha_t}\sqrt{1-\bar\alpha_t}(\mu_c - \mu)/v_t$，从而 SDS 的期望更新强度 $\propto \bar\alpha_t$（高噪声死区的来源）。
 *提示*：$\varepsilon_\phi(x_t) = \sqrt{1-\bar\alpha_t}(x_t - \sqrt{\bar\alpha_t}\mu_c)/v_t$，代入 $x_t$ 的表达式分两步取期望：先对 $\varepsilon$（$x_t$ 线性依赖它），再乘回 $w(t)$。
@@ -451,4 +474,4 @@ t ∈ [0.02, 0.20]（低噪声）: μ₁ = +1.98 ± 0.33 —— 闭式 score 下
 
 ---
 
-*下一篇：[VG 03：Unique3D——单图到高质量 3D 网格](../VG_03_unique3d/)（多视图扩散 + 法线扩散 + ISOMER 网格重建的完整 pipeline；SDS 路线 vs 前馈路线的正面交锋）*
+*下一篇：[VG 03：Unique3D——单图到高质量 3D 网格](../vg_03_unique3d/)（多视图扩散 + 法线扩散 + ISOMER 网格重建的完整 pipeline；SDS 路线 vs 前馈路线的正面交锋）*

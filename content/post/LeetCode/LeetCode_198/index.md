@@ -174,6 +174,6 @@ return prev1;
 - [LeetCode 213. 打家劫舍 II](https://leetcode.cn/problems/house-robber-ii/)：环形，拆两次线性 DP
 - [LeetCode 337. 打家劫舍 III](https://leetcode.cn/problems/house-robber-iii/)：树形版，状态变成「偷/不偷当前子树根」
 - [LeetCode 740. 删除并获得点数](https://leetcode.cn/problems/delete-and-earn-points/)：把「值相邻」转化为下标相邻，化归为本题
-- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：另一类经典 DP（完全背包），见本系列 [LeetCode 322 题解](../LeetCode_322/)
+- [LeetCode 322. 零钱兑换](https://leetcode.cn/problems/coin-change/)：另一类经典 DP（完全背包），见本系列 [LeetCode 322 题解](../leetcode_322/)
 
 **一句话总结**：打家劫舍是「选或不选」型 DP 的原型——$dp[i] = \max(dp[i-1],\, dp[i-2] + nums[i])$，相邻约束变成下标偏移，两个滚动变量收工。

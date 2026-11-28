@@ -62,7 +62,7 @@ addNum(3) 后数据为 [1,2,3]，中位数为 2。
 | 无序数组 + 每次查询 `nth_element` | $O(1)$ | $O(n)$ | 查询太慢 |
 | 有序数组 + 二分插入 | $O(\log n)$ 查找 + $O(n)$ 搬移 | $O(1)$ | 插入太慢 |
 
-$5 \times 10^4$ 次调用时两种都是 $O(n^2)$ 总量级（约 $2.5 \times 10^9$ 次元素搬移/比较），危险。根源和[LeetCode 239](../LeetCode_239/) 一样：**每次操作都从全局视角重算，而数据其实只变了一个元素**。
+$5 \times 10^4$ 次调用时两种都是 $O(n^2)$ 总量级（约 $2.5 \times 10^9$ 次元素搬移/比较），危险。根源和[LeetCode 239](../leetcode_239/) 一样：**每次操作都从全局视角重算，而数据其实只变了一个元素**。
 
 ### 2.2 中位数到底需要哪些信息
 
@@ -196,6 +196,6 @@ void insert(int x) {                 // 不变量：lo.size() - hi.size() ∈ {0
 - [LeetCode 502. IPO](https://leetcode.cn/problems/ipo/)：双堆按序配对（小根堆做候选池、大根堆取当前最优）
 - [LeetCode 703. 数据流中的第 K 大元素](https://leetcode.cn/problems/kth-largest-element-in-a-stream/)：固定容量单堆，对顶堆的退化版
 - [LeetCode 295 剑指 Offer 41 同款](https://leetcode.cn/problems/shu-ju-liu-zhong-de-zhong-wei-shu-lcof/)：中文站同题，数据范围更小
-- [LeetCode 215. 数组中的第K个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/)：离线一次性版本，见[本系列](../LeetCode_215/)
+- [LeetCode 215. 数组中的第K个最大元素](https://leetcode.cn/problems/kth-largest-element-in-an-array/)：离线一次性版本，见[本系列](../leetcode_215/)
 
 **一句话总结**：对顶堆把数据劈成两半、各配一个方向相反的堆——**中位数不关心全序，只关心分界线两侧的两个局部最值**，$O(\log n)$ 插入、$O(1)$ 查询。

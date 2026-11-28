@@ -156,7 +156,7 @@ for (int r = 0; r < n; r++) {
 
 - [LeetCode 119. 杨辉三角 II](https://leetcode.cn/problems/pascals-triangle-ii/)：只要第 $k$ 行，$O(k)$ 空间滚动数组（从右往左刷）
 - [LeetCode 120. 三角形最小路径和](https://leetcode.cn/problems/triangle/)：同一张表，从「填值」变成「取 min 的路径 DP」
-- [LeetCode 198. 打家劫舍](https://leetcode.cn/problems/house-robber/)：转移方程从「左上+右上」变成「max(不选, 选)」，见本系列 [LeetCode 198 题解](../LeetCode_198/)
+- [LeetCode 198. 打家劫舍](https://leetcode.cn/problems/house-robber/)：转移方程从「左上+右上」变成「max(不选, 选)」，见本系列 [LeetCode 198 题解](../leetcode_198/)
 - [LeetCode 1922. 素数个数统计](https://leetcode.cn/problems/count-good-numbers/)：组合计数思想的另一种应用
 
 **一句话总结**：杨辉三角是最纯粹的动态规划——转移方程写在定义里，$\binom{r}{c} = \binom{r-1}{c-1} + \binom{r-1}{c}$，识别它、按行填表，剩下的只是小心边界。

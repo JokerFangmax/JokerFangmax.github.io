@@ -12,7 +12,7 @@ description: "「生成什么」四部曲收官，进入「如何变好」的第
 
 # 视频生成 09：DreamReward——3D 生成的人类偏好对齐
 
-> 📺 视频生成系列第 9 篇。前篇：[视频生成 08：Physics3D——视频扩散教会 3D 高斯懂物理](../VG_08_physics3d/)。
+> 📺 视频生成系列第 9 篇。前篇：[视频生成 08：Physics3D——视频扩散教会 3D 高斯懂物理](../vg_08_physics3d/)。
 > 论文：*DreamReward: Text-to-3D Generation with Human Preference*（arXiv:2403.14613，ECCV 2024，Junliang Ye 与 Fangfu Liu 共同一作，清华 & 生数科技）；TPAMI 2025 扩展版 *DreamReward-X*（Fangfu Liu、Junliang Ye、Yikai Wang、Hanyang Wang、Zhengyi Wang、Jun Zhu、Yueqi Duan）。
 > 系列从「生成什么」（03–08：对象→场景→语义→物理）转入「如何变好」：对齐（09）→ 搜索（10）→ 引导（11）三个正交杠杆。第一杠杆：让人类偏好直接进训练循环。
 
@@ -238,8 +238,14 @@ TPAMI 扩展版（Fangfu Liu、Junliang Ye、Yikai Wang、Hanyang Wang 等）的
 
 ## 附录 A：toy 实验设定
 
-偏好对齐 toy（numpy，seed 固定）：$x\in\mathbb{R}^4$；资产云 $X\sim\mathcal{N}(0,I_4)$（800 项）；真实偏好 $h(x)=-\|x-x^*\|^2+1.5e^{-3\|x-x_b\|^2}$，$x^*=(1.5,1.5,0,0)$（距云心 2.12σ）、$x_b=(-1.5,1.5,0,0)$（局部凸起，代理容量装不下）；先验 $p(x)=-\|x\|^2/2$（SDS 锚）。标注：25k 随机对，$P(i\succ j)=\sigma(1.5(h_i-h_j))$。Reward3D 抽象：8 维随机 ReLU 特征（含线性跳连）上的 BT logistic 损失，衰减学习率 GD 3000 步（全量 / 10% 两个规模）；分布内 corr($h,\hat r$)=0.969（>2σ 的 340 项上 0.941）。优化：带步长范数上限（0.1）的梯度上升，lr 0.1，400 步；reward 梯度用数值差分。各行目标：A $\nabla p$；B $\nabla\hat r$；C $\nabla(p+\hat r)$；C′ $\nabla(p+3\hat r)$；D 自 C 终点起 $\nabla\hat r$ 400 步；E 同 C 但 $\hat r$ 用 10% 对训练；F $\nabla h$。相对论文的简化：偏好是静态已知函数（现实里只能通过标注间接观测）；优化对象是 4 维向量而非 NeRF；SDS 锚抽象为二次势（真实 SDS 的锚是「扩散模型自己会生成什么」，随优化漂移）。
+偏好对齐 toy（numpy，seed 固定）：$x\in\mathbb{R}^4$；资产云 $X\sim\mathcal{N}(0,I_4)$（800 项）；真实偏好 $h(x)=-\|x-x^*\|^2+1.5e^{-3\|x-x_b\|^2}$，$x^*=(1.5,1.5,0,0)$（距云心 2.12σ）、$x_b=(-1.5,1.5,0,0)$（局部凸起，代理容量装不下）；先验 $p(x)=-\|x\|^2/2$（SDS 锚）。
+
+**偏好数据。**25k 随机对，$P(i\succ j)=\sigma(1.5(h_i-h_j))$。Reward3D 抽象：8 维随机 ReLU 特征（含线性跳连）上的 BT logistic 损失，衰减学习率 GD 3000 步（全量 / 10% 两个规模）；分布内 corr($h,\hat r$)=0.969（>2σ 的 340 项上 0.941）。
+
+**优化设置。**带步长范数上限（0.1）的梯度上升，lr 0.1，400 步；reward 梯度用数值差分。各行目标：A $\nabla p$；B $\nabla\hat r$；C $\nabla(p+\hat r)$；C′ $\nabla(p+3\hat r)$；D 自 C 终点起 $\nabla\hat r$ 400 步；E 同 C 但 $\hat r$ 用 10% 对训练；F $\nabla h$。
+
+**适用边界。**偏好是静态已知函数（现实里只能通过标注间接观测）；优化对象是 4 维向量而非 NeRF；SDS 锚抽象为二次势（真实 SDS 的锚是「扩散模型自己会生成什么」，随优化漂移）。
 
 ---
 
-*下一篇：[视频生成 10：Video-T1——视频生成的测试时扩展](../VG_10_video_t1/)（对齐杠杆把 reward 用在训练时，搜索杠杆把它搬到推理时：一次生成花更多算力，用 verifier 在噪声候选里挑最好的。线性搜索、树搜索、reward 引导——LLM 的测试时扩展范式移植到视频生成，与 RL 系列的 RLVR/测试时搜索正面汇合）*
+*下一篇：[视频生成 10：Video-T1——视频生成的测试时扩展](../vg_10_video_t1/)（对齐杠杆把 reward 用在训练时，搜索杠杆把它搬到推理时：一次生成花更多算力，用 verifier 在噪声候选里挑最好的。线性搜索、树搜索、reward 引导——LLM 的测试时扩展范式移植到视频生成，与 RL 系列的 RLVR/测试时搜索正面汇合）*

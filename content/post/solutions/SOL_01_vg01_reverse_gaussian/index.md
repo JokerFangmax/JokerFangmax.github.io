@@ -13,7 +13,7 @@ description: "DDPM 反向条件分布 q(x_{t-1}|x_t,x_0) 均值与方差公式�
 
 # SOL 01：VG 01 习题 1——反向高斯的均值与方差
 
-> 出处：[VG 01：扩散模型基础](../../video_generation/VG_01_diffusion_basics/) §8 习题 1（正文 §2.2 直接使用其结论）  
+> 出处：[VG 01：扩散模型基础](../../video_generation/vg_01_diffusion_basics/) §8 习题 1（正文 §2.2 直接使用其结论）\
 > 依赖：VG 01 §2.1（前向过程与闭式解 (2.1)）、一维高斯的配方 (complete the square)  
 > 结论预览：$\tilde\mu_t=\frac{\sqrt{\bar\alpha_{t-1}}\beta_t}{1-\bar\alpha_t}x_0+\frac{\sqrt{\alpha_t}(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}x_t$，$\tilde\beta_t=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\beta_t$
 
@@ -437,4 +437,4 @@ $$
 
 ---
 
-*栏目导航：[习题解答](../../solutions/)* | *本题出处：[VG 01 §8](../../video_generation/VG_01_diffusion_basics/)*
+*栏目导航：[习题解答](../../solutions/)* | *本题出处：[VG 01 §8](../../video_generation/vg_01_diffusion_basics/)*

@@ -12,7 +12,7 @@ description: "VG 05/06 让视频扩散学会了「重建场景」，LangScene-X�
 
 # 视频生成 07：LangScene-X——稀疏视图的 3D 语言场与离散量化压缩
 
-> 📺 视频生成系列第 7 篇。前篇：[视频生成 06：VideoScene——把视频扩散蒸馏成一步 3D 场景生成](../VG_06_videoscene/)。
+> 📺 视频生成系列第 7 篇。前篇：[视频生成 06：VideoScene——把视频扩散蒸馏成一步 3D 场景生成](../vg_06_videoscene/)。
 > 论文：*LangScene-X: Reconstruct Generalizable 3D Language-Embedded Scenes with TriMap Video Diffusion*（arXiv:2507.02813，ICCV 2025，Fangfu Liu 一作，Hao Li / Jiawei Chi / Hanyang Wang / Minghui Yang / Fudong Wang，Yueqi Duan 通讯，清华 & NTU & 蚂蚁）。
 > 系列的「生成什么」阶段走到第三站：03/04 生成**对象**，05/06 重建**场景**，本篇给场景装上**语义**——重建出来的世界不仅要能看，还要能「指哪问哪」。
 
@@ -287,4 +287,4 @@ LQC 相对连续自编码器的优势，可以抽成一句话：**渲染通道�
 
 ---
 
-*下一篇：[视频生成 08：Physics3D——视频扩散教会 3D 高斯懂物理](../VG_08_physics3d/)（模态清单的下一格：颜色、形状、语义之外，物体还该有物理属性——杨氏模量、泊松比、黏弹性。视频扩散先验 + 可微仿真，让生成的世界不仅能看、能问，还能推、能摔）*
+*下一篇：[视频生成 08：Physics3D——视频扩散教会 3D 高斯懂物理](../vg_08_physics3d/)（模态清单的下一格：颜色、形状、语义之外，物体还该有物理属性——杨氏模量、泊松比、黏弹性。视频扩散先验 + 可微仿真，让生成的世界不仅能看、能问，还能推、能摔）*

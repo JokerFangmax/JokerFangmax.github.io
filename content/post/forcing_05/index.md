@@ -43,7 +43,7 @@ paper_id: "2502.06764v2"
 
 ## 2. 最小背景
 
-- **CFG**（详见 [VG 01](../video_generation/VG_01_diffusion_basics/)）：联合训练条件/无条件分数，采样时用加权分数
+- **CFG**（详见 [VG 01](../video_generation/vg_01_diffusion_basics/)）：联合训练条件/无条件分数，采样时用加权分数
 
 $$
 \nabla \log p^k(x) + \omega \big( \nabla \log p^k(x \mid c) - \nabla \log p^k(x) \big), \qquad \omega \ge 1,
@@ -236,7 +236,7 @@ $$
 - 80k 步微调的训练损失已低于 640k 步从头训练；40k 步时与从头训 405k 步相当（约 **10× 提速**）；FVD 上微调版 4.7 略逊于从头 4.3——论文归因于 EMA（0.9999）让采样权重受最近数万步影响，属暂态；
 - EMA 不可省：80k 步时无 EMA 的 FVD 为 7.3 vs 有 EMA 的 4.7。
 
-这条路线意味着**现有视频基础模型可以低成本升级出 history guidance 能力**——论文明确把「微调大模型 + HG」列为未来方向（[06](../forcing_06/) CausVid 的蒸馏路线是另一条，见 [VG 06](../video_generation/VG_06_videoscene/) 的蒸馏谱系）。
+这条路线意味着**现有视频基础模型可以低成本升级出 history guidance 能力**——论文明确把「微调大模型 + HG」列为未来方向（[06](../forcing_06/) CausVid 的蒸馏路线是另一条，见 [VG 06](../video_generation/vg_06_videoscene/) 的蒸馏谱系）。
 
 </details>
 
@@ -304,11 +304,11 @@ Kinetics-600 基准（FVD，同架构管线内对比）：
 | [04 · Diffusion Forcing](../forcing_04/) | 直接前驱：噪声即 masking、逐帧独立噪声、ELBO 与稳定化技巧全部继承；本篇的贡献是**非因果、无状态**版本 + 把噪声级变成 guidance 旋钮。注意「用了 Diffusion Forcing ≠ 用了因果注意力」——比较架构时必须保留这个区分 |
 | [06 · CausVid](../forcing_06/) | 因果方向的姐妹篇（论文原文点名）：DF 思想 + 因果 Transformer + KV cache 实时化；本篇附录 A.6 指出两者不冲突，且非因果 DFoT 也能靠「未来全噪」实现因果采样 |
 | [03 · Parallel Scheduled Sampling](../forcing_03/) | 历史条件的「不完美化」谱系：PSS 离散替换、DF 连续加噪、本篇把加噪再升级为可调引导 |
-| [WM 03 · Memory Forcing](../world_memory/WM_03_memory_forcing/) | 训练协议同族：Hybrid Training / Chained Forward Training 都运行在 DF 式逐窗独立噪声上（「把模型预测当带噪条件」）；本篇则把同类操作全部搬到**采样期**——一个改训练分布、一个改采样分数，互补而非替代 |
-| [WM 04 · RELIC](../world_memory/WM_04_relic/) | teacher / diffusion / self-forcing 谱系中的蒸馏端；本篇的「FS → DFoT 12.5% 成本微调」是同一「复用预训练全序列模型」思想的非蒸馏版 |
-| [WM 16 · FloWM](../world_memory/WM_16_flowm/) | DFoT 是其主基线：MNIST World 150 帧预测 MSE 0.2111 vs FloWM 0.0018（约 100 倍）——本篇的「窗口内历史」在出窗即遗忘的记忆任务上的短板被定量放大 |
-| [VG 01 · 扩散基础](../video_generation/VG_01_diffusion_basics/) | CFG 与分数匹配的基础 |
-| [VG 06 · VideoScene](../video_generation/VG_06_videoscene/) | 蒸馏与采样加速谱系；本篇微调路线与 CausVid 蒸馏路线是「让大模型获得 DF 能力」的两条平行路径 |
+| [WM 03 · Memory Forcing](../world_memory/wm_03_memory_forcing/) | 训练协议同族：Hybrid Training / Chained Forward Training 都运行在 DF 式逐窗独立噪声上（「把模型预测当带噪条件」）；本篇则把同类操作全部搬到**采样期**——一个改训练分布、一个改采样分数，互补而非替代 |
+| [WM 04 · RELIC](../world_memory/wm_04_relic/) | teacher / diffusion / self-forcing 谱系中的蒸馏端；本篇的「FS → DFoT 12.5% 成本微调」是同一「复用预训练全序列模型」思想的非蒸馏版 |
+| [WM 16 · FloWM](../world_memory/wm_16_flowm/) | DFoT 是其主基线：MNIST World 150 帧预测 MSE 0.2111 vs FloWM 0.0018（约 100 倍）——本篇的「窗口内历史」在出窗即遗忘的记忆任务上的短板被定量放大 |
+| [VG 01 · 扩散基础](../video_generation/vg_01_diffusion_basics/) | CFG 与分数匹配的基础 |
+| [VG 06 · VideoScene](../video_generation/vg_06_videoscene/) | 蒸馏与采样加速谱系；本篇微调路线与 CausVid 蒸馏路线是「让大模型获得 DF 能力」的两条平行路径 |
 
 ## 8. 局限与个人评价
 

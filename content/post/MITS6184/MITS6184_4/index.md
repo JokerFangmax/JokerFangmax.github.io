@@ -33,7 +33,7 @@ description: "从 score function、denoising score matching 到 DDPM 的噪声�
 
 ---
 
-# 1. 从“向量场”到“score function”
+## 1. 从“向量场”到“score function”
 
 在前面的 flow 视角里，我们主要关心的是向量场 $u_t(x)$。  
 它告诉我们：
@@ -42,18 +42,18 @@ description: "从 score function、denoising score matching 到 DDPM 的噪声�
 
 而在 score matching 视角里，我们关心的是另一个对象：
 
-$
+$$
 \nabla \log p_t(x)
-$
+$$
 
 这就是 **score function**。
 
 它看起来只是一个数学定义，但直觉上很好理解。  
 因为 $\log p_t(x)$ 表示当前位置的对数概率密度，所以它的梯度
 
-$
+$$
 \nabla \log p_t(x)
-$
+$$
 
 就表示：
 
@@ -72,15 +72,15 @@ $
 
 ---
 
-# 2. 我们真正想学的，是随时间变化的 marginal score
+## 2. 我们真正想学的，是随时间变化的 marginal score
 
 和 Flow Matching 一样，我们这里仍然有一条概率路径 $p_t$。
 
 所以在时刻 $t$，最理想的目标其实是学习这条边缘路径的 score：
 
-$
+$$
 \nabla \log p_t(x)
-$
+$$
 
 讲义里把它叫做 **marginal score function**。
 
@@ -92,7 +92,7 @@ $
 
 ---
 
-# 3. 但问题来了：marginal score 一般并不好直接算
+## 3. 但问题来了：marginal score 一般并不好直接算
 
 虽然目标看起来很清楚，但现实里有一个老问题：
 
@@ -108,14 +108,14 @@ $
 
 ---
 
-# 4. 和 Flow Matching 一样，先看 conditional score
+## 4. 和 Flow Matching 一样，先看 conditional score
 
 解决办法也和前一篇非常类似。  
 我们先看更 tractable 的对象：**conditional score**
 
-$
+$$
 \nabla \log p_t(x|z)
-$
+$$
 
 它的含义是：
 
@@ -123,7 +123,7 @@ $
 
 于是，讲义里定义了两个训练目标：
 
-## 4.1 理想但不可直接计算的 score matching loss
+### 4.1 理想但不可直接计算的 score matching loss
 
 $$
 L_{\text{SM}}(\theta)=
@@ -137,7 +137,7 @@ $$
 
 ---
 
-## 4.2 可计算的 conditional / denoising score matching loss
+### 4.2 可计算的 conditional / denoising score matching loss
 
 $$
 L_{\text{CSM}}(\theta)=
@@ -156,15 +156,15 @@ $$
 
 ---
 
-# 5. 最关键的结论：这两个 loss 只差一个常数
+## 5. 最关键的结论：这两个 loss 只差一个常数
 
 这一步和 Flow Matching 的味道几乎一模一样。
 
 讲义给出的核心定理是：
 
-$
+$$
 L_{\text{SM}}(\theta)=L_{\text{CSM}}(\theta)+C
-$
+$$
 
 其中 $C$ 与模型参数 $\theta$ 无关。  
 因此它们的梯度相同，最优解也一致。
@@ -185,13 +185,13 @@ $
 
 ---
 
-# 6. 高斯概率路径下，conditional score 长什么样？
+## 6. 高斯概率路径下，conditional score 长什么样？
 
 现在进入最常见也最重要的情况：
 
-$
+$$
 p_t(x|z)=\mathcal N(\alpha_t z,\beta_t^2 I)
-$
+$$
 
 也就是说，在时刻 $t$：
 
@@ -200,17 +200,17 @@ $
 
 因此我们可以写：
 
-$
+$$
 x = \alpha_t z + \beta_t \epsilon,\qquad \epsilon\sim\mathcal N(0,I)
-$
+$$
 
 对于这个高斯分布，它的 conditional score 可以直接求出来：
 
-$
+$$
 \nabla \log p_t(x|z)
 =
 -\frac{x-\alpha_t z}{\beta_t^2}
-$
+$$
 
 这个式子特别重要，因为它一下就把 score 和“加噪残差”联系起来了。
 
@@ -226,19 +226,19 @@ $
 
 ---
 
-# 7. 把上式代进去，就得到 denoising score matching
+## 7. 把上式代进去，就得到 denoising score matching
 
 把
 
-$
+$$
 \nabla \log p_t(x|z)
 =
 -\frac{x-\alpha_t z}{\beta_t^2}
-$
+$$
 
 代入 conditional score matching loss，有：
 
-$
+$$
 L_{\text{CSM}}(\theta)
 =
 \mathbb{E}_{t,z,x\sim p_t(\cdot|z)}
@@ -247,23 +247,23 @@ L_{\text{CSM}}(\theta)
 s_t^\theta(x)+\frac{x-\alpha_t z}{\beta_t^2}
 \right\|^2
 \right]
-$
+$$
 
 再利用
 
-$
+$$
 x=\alpha_t z+\beta_t\epsilon
-$
+$$
 
 可得：
 
-$
+$$
 x-\alpha_t z=\beta_t\epsilon
-$
+$$
 
 于是 loss 可以改写成
 
-$
+$$
 L_{\text{CSM}}(\theta)
 =
 \mathbb{E}_{t,z,\epsilon}
@@ -272,7 +272,7 @@ L_{\text{CSM}}(\theta)
 s_t^\theta(\alpha_t z+\beta_t\epsilon)+\frac{\epsilon}{\beta_t}
 \right\|^2
 \right]
-$
+$$
 
 这就是讲义里说的 **denoising score matching** 形式。
 
@@ -283,15 +283,15 @@ $
 
 ---
 
-# 8. 这时就已经能看出：score network 其实在“预测噪声”
+## 8. 这时就已经能看出：score network 其实在“预测噪声”
 
 观察上面的目标：
 
-$
+$$
 s_t^\theta(\alpha_t z+\beta_t\epsilon)
 \approx
 -\frac{\epsilon}{\beta_t}
-$
+$$
 
 可以发现：
 
@@ -314,15 +314,15 @@ $
 
 ---
 
-# 9. 为什么后来大家更喜欢直接预测噪声？
+## 9. 为什么后来大家更喜欢直接预测噪声？
 
 虽然上面的 denoising score matching 已经很好了，但它还存在一个数值问题：
 
-$
+$$
 \left\|
 s_t^\theta(\alpha_t z+\beta_t\epsilon)+\frac{\epsilon}{\beta_t}
 \right\|^2
-$
+$$
 
 这里有一个 $\frac{1}{\beta_t}$ 因子。  
 当 $\beta_t$ 很小时，也就是噪声很弱、接近干净数据时，这个系数会变得很大，训练容易数值不稳定。
@@ -332,22 +332,22 @@ $
 
 也就是说，不再让网络输出 score $s_t^\theta(x)$，而是直接定义：
 
-$
+$$
 -\beta_t s_t^\theta(x)=\epsilon_t^\theta(x)
-$
+$$
 
 这里 $\epsilon_t^\theta(x)$ 就是噪声预测网络。
 
 这样一来，训练目标就变成了最熟悉的 DDPM 形式：
 
-$
+$$
 L_{\text{DDPM}}(\theta)
 =
 \mathbb{E}_{t,z,\epsilon}
 \left[
 \|\epsilon_t^\theta(\alpha_t z+\beta_t\epsilon)-\epsilon\|^2
 \right]
-$
+$$
 
 这个式子一下就清爽很多了：
 
@@ -359,7 +359,7 @@ $
 
 ---
 
-# 10. 所以 DDPM 到底在学什么？
+## 10. 所以 DDPM 到底在学什么？
 
 很多人第一次看 DDPM 会有一种错觉：
 
@@ -383,21 +383,21 @@ $
 
 ---
 
-# 11. score、vector field、noise predictor 三者的关系
+## 11. score、vector field、noise predictor 三者的关系
 
 到这里，其实可以把前面几篇的内容连起来了。
 
 在概率路径框架下，我们会遇到三种常见对象：
 
-## 11.1 向量场 $u_t(x)$
+### 11.1 向量场 $u_t(x)$
 
 它定义 ODE / SDE 的动力学方向。
 
-## 11.2 score $ \nabla \log p_t(x) $
+### 11.2 score $ \nabla \log p_t(x) $
 
 它是分布在当前位置的概率密度上升方向。
 
-## 11.3 noise predictor $ \epsilon_t^\theta(x) $
+### 11.3 noise predictor $ \epsilon_t^\theta(x) $
 
 它是高斯概率路径下对 score 的一个重参数化。
 
@@ -418,14 +418,14 @@ $
 
 ---
 
-# 12. 学到 score 之后，怎么拿来采样？
+## 12. 学到 score 之后，怎么拿来采样？
 
 光训练还不够，我们还得采样。
 
 讲义在这一节最后总结说：  
 如果我们知道 marginal vector field $u_t^{\text{target}}(x)$ 和 marginal score $\nabla \log p_t(x)$，那么对任意 diffusion coefficient $\sigma_t\ge 0$，下面这个 SDE 的轨迹都会遵循概率路径：
 
-$
+$$
 dX_t =
 \left[
 u_t^{\text{target}}(X_t)
@@ -434,7 +434,7 @@ u_t^{\text{target}}(X_t)
 \right]dt
 +
 \sigma_t dW_t
-$
+$$
 
 这句话很重要，因为它告诉我们：
 
@@ -446,7 +446,7 @@ $
 
 ---
 
-# 13. 为什么“预测噪声”这件事这么自然？
+## 13. 为什么“预测噪声”这件事这么自然？
 
 如果只从实现角度看，预测噪声好像只是一个经验技巧。  
 但从现在的推导回头看，它其实一点也不神秘。
@@ -465,7 +465,7 @@ $
 
 ---
 
-# 14. 本章小结
+## 14. 本章小结
 
 这一篇最核心的内容可以总结成下面几条：
 
@@ -510,7 +510,7 @@ $
 
 ---
 
-# 15. 下一篇要讲什么？
+## 15. 下一篇要讲什么？
 
 到这里，扩散模型为什么要预测噪声已经清楚了。  
 接下来就很自然会问：

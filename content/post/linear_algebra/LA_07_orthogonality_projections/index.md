@@ -12,9 +12,15 @@ description: "Strang 第 5 版 §4.1-4.2 精读——正交子空间与正交补
 
 # 线性代数 07：正交性与投影
 
-> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §4.1–4.2。前置：[LA 06](../LA_06_independence_basis_dimension/)（四个基本子空间、FTLA Part 1、维数公式 $r,\ r,\ n-r,\ m-r$）。
+> 📖 本篇覆盖 Strang《Introduction to Linear Algebra》第 5 版 §4.1–4.2。前置：[LA 06](../la_06_independence_basis_dimension/)（四个基本子空间、FTLA Part 1、维数公式 $r,\ r,\ n-r,\ m-r$）。
 
 ---
+
+{{< concept_flow title="把 b=(3, 2) 投影到 x 轴" >}}
+目标子空间 | 所有形如 (t, 0) 的向量。
+最近点 | 投影 p=(3, 0)。
+正交残差 | e=b−p=(0, 2)，垂直于目标子空间；这是最小二乘的几何条件。
+{{< /concept_flow >}}
 
 ## 1. 这一篇解决什么问题？
 
@@ -458,4 +464,4 @@ $$
 
 ---
 
-*下一篇：[线性代数 08：最小二乘与 Gram-Schmidt](../LA_08_least_squares_gram_schmidt/)*
+*下一篇：[线性代数 08：最小二乘与 Gram-Schmidt](../la_08_least_squares_gram_schmidt/)*

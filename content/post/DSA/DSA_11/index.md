@@ -23,6 +23,12 @@ description: "DSA CHAP11"
 
 ---
 
+{{< concept_flow title="Dijkstra 松弛：非负边权下更新距离" >}}
+当前候选 | 到 B 的已知距离为 10；到 A 的距离为 3。
+经过 A 尝试 | 边 A → B 权重为 4，新路线长度为 3 + 4 = 7。
+更新候选 | 将 B 的距离改为 7；按最小暂定距离确定下一个节点。
+{{< /concept_flow >}}
+
 ## 1. 从“图遍历”到“图应用”
 
 上一章我们已经学过图的两类基础遍历：
@@ -166,7 +172,7 @@ O(n \cdot (n + e))
 
 课件第 4～5 页给出了判定关节点的核心直觉。fileciteturn13file0
 
-## 4.1 DFS 树中的叶节点绝不可能是关节点
+### 4.1 DFS 树中的叶节点绝不可能是关节点
 
 课件第 3 页已先提示这一点：fileciteturn13file0
 
@@ -183,7 +189,7 @@ O(n \cdot (n + e))
 
 ---
 
-## 4.2 根节点的判定条件
+### 4.2 根节点的判定条件
 
 课件第 4 页指出：fileciteturn13file0
 
@@ -202,7 +208,7 @@ DFS 树根节点 `r` 成为关节点，当且仅当它至少有 **两棵子树**
 
 ---
 
-## 4.3 一般内部节点的判定条件
+### 4.3 一般内部节点的判定条件
 
 课件第 4 页进一步给出内部节点 `v` 的条件：fileciteturn13file0
 
@@ -320,7 +326,7 @@ hca(u) \ge dTime(v)
 
 课件第 7～9 页给出了代码框架。fileciteturn13file0
 
-## 6.1 用 `fTime` 暂存 `hca`
+### 6.1 用 `fTime` 暂存 `hca`
 
 课件第 7 页写了一个宏：fileciteturn13file0
 
@@ -339,7 +345,7 @@ hca(u) \ge dTime(v)
 
 ---
 
-## 6.2 栈 `S` 的作用
+### 6.2 栈 `S` 的作用
 
 课件第 7 页中算法签名为：fileciteturn13file0
 
@@ -363,7 +369,7 @@ S.push(v);
 
 ---
 
-## 6.3 遇到未发现孩子 `u`
+### 6.3 遇到未发现孩子 `u`
 
 课件第 8 页给出 `UNDISCOVERED` 分支：fileciteturn13file0
 
@@ -400,7 +406,7 @@ while ( u != S.pop() );
 
 ---
 
-## 6.4 遇到后向边
+### 6.4 遇到后向边
 
 课件第 9 页给出 `DISCOVERED` 分支：fileciteturn13file0
 
@@ -425,7 +431,7 @@ u == parent(v)
 
 ---
 
-## 6.5 复杂度
+### 6.5 复杂度
 
 课件第 10 页总结：fileciteturn13file0
 
@@ -479,7 +485,7 @@ O(n + e)
 
 ---
 
-## 8.1 Bag 视角
+### 8.1 Bag 视角
 
 课件第 18 页指出：fileciteturn13file0
 
@@ -503,7 +509,7 @@ O(n + e)
 
 ---
 
-## 8.2 PFS 统一框架
+### 8.2 PFS 统一框架
 
 课件第 19～20 页给出统一模板：fileciteturn13file0
 
@@ -536,7 +542,7 @@ void Graph<Tv, Te>::pfs( Rank s, PU prioUpdater ) {
 
 ---
 
-## 8.3 PFS 每轮到底做了什么
+### 8.3 PFS 每轮到底做了什么
 
 每一轮循环做两件事：
 
@@ -562,7 +568,7 @@ prioUpdater(this, s, w)
 
 ---
 
-## 8.4 复杂度
+### 8.4 复杂度
 
 课件第 21 页分析：fileciteturn13file0
 
@@ -613,7 +619,7 @@ O((e+n)\log n)
 
 ---
 
-## 9.1 SSSP 与 APSP
+### 9.1 SSSP 与 APSP
 
 课件第 24 页区分两类问题：fileciteturn13file0
 
@@ -633,7 +639,7 @@ O((e+n)\log n)
 
 ---
 
-## 9.2 无权图为什么 BFS 就够了
+### 9.2 无权图为什么 BFS 就够了
 
 课件第 24 页也特别指出：fileciteturn13file0
 
@@ -648,7 +654,7 @@ O((e+n)\log n)
 
 ## 10. Dijkstra 的核心性质
 
-## 10.1 最短路径的前缀仍是最短路径
+### 10.1 最短路径的前缀仍是最短路径
 
 课件第 27 页给出最重要的结构性质：fileciteturn13file0
 
@@ -664,7 +670,7 @@ O((e+n)\log n)
 
 ---
 
-## 10.2 为什么要求边权非负
+### 10.2 为什么要求边权非负
 
 课件第 28 页明确强调：fileciteturn13file0
 
@@ -837,7 +843,7 @@ N = (V, E)
 
 ---
 
-## 15.1 边权可以为负吗
+### 15.1 边权可以为负吗
 
 课件第 47 页讨论了一个容易忽略的问题：fileciteturn13file0
 
@@ -859,7 +865,7 @@ MST 中边权：
 
 ## 16. Prim 算法：极短跨边
 
-## 16.1 Cut Property
+### 16.1 Cut Property
 
 课件第 50 页给出 Prim 正确性的核心依据：fileciteturn13file0
 
@@ -878,7 +884,7 @@ MST 中边权：
 
 ---
 
-## 16.2 Prim 的递增构造
+### 16.2 Prim 的递增构造
 
 课件第 52 页总结 Prim 思路：fileciteturn13file0
 
@@ -895,7 +901,7 @@ MST 中边权：
 
 ---
 
-## 16.3 Prim 如何嵌入 PFS
+### 16.3 Prim 如何嵌入 PFS
 
 课件第 61～62 页说明 Prim 与 PFS 的统一：fileciteturn13file0
 
@@ -935,7 +941,7 @@ template <typename Tv, typename Te> struct PrimPU {
 
 ## 17. Kruskal 算法：从小到大挑边
 
-## 17.1 贪心原则
+### 17.1 贪心原则
 
 课件第 64～65 页给出 Kruskal 的思路：fileciteturn13file0
 
@@ -952,7 +958,7 @@ template <typename Tv, typename Te> struct PrimPU {
 
 ---
 
-## 17.2 为什么 Kruskal 是对的
+### 17.2 为什么 Kruskal 是对的
 
 课件第 66 页指出：fileciteturn13file0
 
@@ -970,7 +976,7 @@ template <typename Tv, typename Te> struct PrimPU {
 
 课件第 67～75 页把 Kruskal 与并查集联系起来：fileciteturn13file0
 
-## 18.1 Union-Find 问题
+### 18.1 Union-Find 问题
 
 课件第 68 页定义：
 
@@ -988,7 +994,7 @@ Kruskal 正好需要它来回答：
 
 ---
 
-## 18.2 Quick-Find
+### 18.2 Quick-Find
 
 课件第 69 页先给出 `Quick-Find`：fileciteturn13file0
 
@@ -1005,7 +1011,7 @@ union(i,j): 扫描全部元素，把 jGroup 改成 iGroup
 
 ---
 
-## 18.3 Quick-Union
+### 18.3 Quick-Union
 
 课件第 72～73 页进一步改成 parent forest：fileciteturn13file0
 
@@ -1020,7 +1026,7 @@ union(i,j): 扫描全部元素，把 jGroup 改成 iGroup
 
 ---
 
-## 18.4 加权合并 + 路径压缩
+### 18.4 加权合并 + 路径压缩
 
 课件第 74～75 页给出两大经典优化：fileciteturn13file0
 
@@ -1060,7 +1066,7 @@ O(e \log n)
 若采用 `O(n^2)` 版 Dijkstra，则总成本为：
 
 \[
-n 	imes O(n^2) = O(n^3)
+n \times O(n^2) = O(n^3)
 \]
 
 这已经是一个有效方案。
@@ -1080,7 +1086,7 @@ n 	imes O(n^2) = O(n^3)
 
 ---
 
-## 19.1 图矩阵到最短路矩阵
+### 19.1 图矩阵到最短路矩阵
 
 课件第 77 页还提示了一个关键观察：fileciteturn13file0
 
@@ -1180,7 +1186,7 @@ for k in range(0, n)
 
 ---
 
-## 22.1 三重循环的含义
+### 22.1 三重循环的含义
 
 ### 最外层 `k`
 
@@ -1202,7 +1208,7 @@ for k in range(0, n)
 
 ---
 
-## 22.2 复杂度
+### 22.2 复杂度
 
 三重循环显然给出总时间：
 
@@ -1221,7 +1227,7 @@ O(n^2)
 
 ---
 
-## 22.3 Floyd–Warshall 的优点与适用场景
+### 22.3 Floyd–Warshall 的优点与适用场景
 
 可以把 FW 的优势概括为：
 
@@ -1250,7 +1256,7 @@ O(n^2)
 
 ---
 
-## 23.1 第一条主线：DFS 不只是遍历工具，也是结构分析工具
+### 23.1 第一条主线：DFS 不只是遍历工具，也是结构分析工具
 
 通过 `dTime` 与 `hca / low-link`，DFS 能回答：
 
@@ -1262,7 +1268,7 @@ O(n^2)
 
 ---
 
-## 23.2 第二条主线：很多图算法都可以看成 PFS
+### 23.2 第二条主线：很多图算法都可以看成 PFS
 
 PFS 告诉我们：
 
@@ -1280,7 +1286,7 @@ PFS 告诉我们：
 
 ---
 
-## 23.3 第三条主线：MST 与最短路虽然都在“选边”，但目标完全不同
+### 23.3 第三条主线：MST 与最短路虽然都在“选边”，但目标完全不同
 
 - Dijkstra / SPT：
   - 从源点到每个点 individually 最短
@@ -1292,7 +1298,7 @@ PFS 告诉我们：
 
 ---
 
-## 23.4 第四条主线：局部贪心 + 全局安全性
+### 23.4 第四条主线：局部贪心 + 全局安全性
 
 这一章几乎所有经典算法都在体现一种模式：
 

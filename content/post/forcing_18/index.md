@@ -44,7 +44,7 @@ paper_id: "2602.10095v1"
 
 ## 2. 最小背景
 
-- **扩散与流匹配**：RF 调度 $x_t = (1-t)x_0 + t\epsilon$、速度目标、时间加权 MSE——记号见 [VG 01：扩散基础](../video_generation/VG_01_diffusion_basics/)。
+- **扩散与流匹配**：RF 调度 $x_t = (1-t)x_0 + t\epsilon$、速度目标、时间加权 MSE——记号见 [VG 01：扩散基础](../video_generation/vg_01_diffusion_basics/)。
 - **因果扩散**：帧内双向 + 帧间因果的注意力 + KV cache，支持流式生成——见 [06: CausVid](../forcing_06/)。本篇探测底座是把 WAN-2.1 T2V-1.3B 用 teacher forcing 转成帧级自回归后的模型。
 - **TF 与 DF 的错配**：TF 训练-推理错配、DF 用合成噪声但仍不匹配 rollout 误差——见 [01](../forcing_01/)/[04](../forcing_04/)。本篇的编码器训练用 TF，且给出第三种错配：DF「训练时噪声化 ground truth、推理时依赖干净 rollout」的条件分布差。
 - **AR-Diffusion 混合架构**：图像域 Fluid 等「AR 出粗布局 + 扩散细化」、视频域 MarDini / VideoMAR「AR 模块产上下文表征 + 扩散模块生成」。SCD 的差异：不是把 AR 和扩散**拼成两个模型**，而是从「因果计算可分离」这一实证规律出发拆分**同一个**因果扩散器的职责。
@@ -231,7 +231,7 @@ VBench（832×480，batch 1，单卡 H100 80GB，首帧额外计算已计入吞�
 | [20: Self Gradient Forcing](../forcing_20/) / [21: SGF+](../forcing_21/)（前向标注：系列后两篇，尚未展开） | 职责分离视角的呼应：SCD 拆「时间推理 vs 渲染」的**计算**，20/21 拆「上下文写入 vs 去噪」的**梯度**——同一直觉（一个因果块里混着两种职责）在计算图与梯度图上的两个版本 |
 | [07: Self Forcing](../forcing_07/) | SCD 微调阶段的 rollout 蒸馏直接沿用其框架；且 SCD 的探测为 SF 的「结构第一步就定了」提供了中层特征证据 |
 | [04: Diffusion Forcing](../forcing_04/) | 探测在 DF 训练的 3D UNet 上复现规律二；§1 的「DF 仍不匹配 rollout」是 SCD 改用接口腐蚀的动机 |
-| [VG 06](../video_generation/VG_06_videoscene/) / [VG 01](../video_generation/VG_01_diffusion_basics/) | 少步蒸馏动机与扩散记号前置 |
+| [VG 06](../video_generation/vg_06_videoscene/) / [VG 01](../video_generation/vg_01_diffusion_basics/) | 少步蒸馏动机与扩散记号前置 |
 
 外部坐标：图像域 DDT（解耦扩散 Transformer）、早期/晚融合与分解式视频架构（ViViT、TSM 等）是「可分离性」讨论的先声；SCD 把它推进到「时间因果性 vs 去噪」这一对职责上。
 
@@ -246,7 +246,7 @@ VBench（832×480，batch 1，单卡 H100 80GB，首帧额外计算已计入吞�
 
 - **证据链的成色是全文最强项**：每条规律都配了「观察 + 因果干预（skip-layer / frame-diagonal 微调）+ 跨架构复现（UNet/DF、SF 学生）」三段式，比多数「发现稀疏性然后剪枝」的工作扎实；
 - leave-one-out 的结论（最早最晚层最要紧）与朴素拆分直觉相反，前 25 + (5+5) 的层分解是整篇最实用的工程发现——任何想拆预训练 DiT 的人都该先做这个探测；
-- 没有讨论的一点：接口 $c_i$ 成为**信息瓶颈**——所有历史必须压缩进 $H/p \times W/p$ 个 token 的单帧宽度先验。长视野下实体记忆、全局一致性能否都塞进这条接口，论文只在 300 帧的 Minecraft 上验证过长视野；这正是 [19](../forcing_19/)（持久记忆）与 [WM 系列的记忆设计](../world_memory/WM_01_why_memory/)要回答的问题；
+- 没有讨论的一点：接口 $c_i$ 成为**信息瓶颈**——所有历史必须压缩进 $H/p \times W/p$ 个 token 的单帧宽度先验。长视野下实体记忆、全局一致性能否都塞进这条接口，论文只在 300 帧的 Minecraft 上验证过长视野；这正是 [19](../forcing_19/)（持久记忆）与 [WM 系列的记忆设计](../world_memory/wm_01_why_memory/)要回答的问题；
 - 语义分偏低（79.60 vs SF 80.30）被一句「架构错位不可避免」带过——编码器吃高噪声当前帧、推理吃纯噪声的训练-推理输入分布差（§4.5 的重参数化在推理侧其实又引入了一个小错配）值得单独消融。
 
 *下一篇 [Forcing 19：Sparse Forcing](../forcing_19/) 沿第五部分继续：不拆架构，而是让稀疏注意力与持久记忆一起原生训练——「哪些跨帧连接值得保留」从探测问题变成可学习的问题。*
