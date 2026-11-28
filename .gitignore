@@ -10,3 +10,6 @@ public/
 REPO_STRUCTURE.md
 tmp/
 *.pyc
+
+# Local pre-review archives (contain uncommitted work)
+/backups/
