@@ -1,0 +1,1110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Python 设计模式完全指南 | 23 种经典模式 · 图文详解</title><meta name="description" content="包含23种GoF经典设计模式、16张真正的矢量结构图、Python代码示例与对比表。"/><style>
+:root {--bg:#f4f6fa;--paper:#fff;--ink:#202d42;--muted:#65748b;--line:#e1e8f1;--blue:#2563eb;--teal:#0d9488;--code:#f5f7fa;}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','Segoe UI',sans-serif;color:var(--ink);background:var(--bg);line-height:1.82;font-size:16px;text-rendering:optimizeLegibility}
+a{color:#145cb9;text-decoration:none}a:hover{text-decoration:underline}::selection{background:#c4defd}
+.progress{height:4px;position:fixed;left:0;top:0;width:0;background:linear-gradient(90deg,#3b82f6,#10b981);z-index:200}
+.shell{display:grid;grid-template-columns:260px minmax(0,960px);gap:28px;max-width:1310px;margin:0 auto;padding:24px 22px 70px;align-items:start}
+.sidebar{position:sticky;top:22px;max-height:calc(100vh - 42px);overflow-y:auto;background:#fff;border:1px solid var(--line);padding:22px 18px;border-radius:18px;scrollbar-width:thin;box-shadow:0 5px 20px #1b3a5a08}
+.brand{font-size:20px;font-weight:850;margin:0 0 4px}.brand span{color:var(--blue)}.brand-sub{font-size:12px;color:var(--muted);margin-bottom:16px}
+.toc-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8794a8;font-weight:700;margin:16px 0 7px}.sidebar a{display:block;padding:6px 11px;border-radius:8px;font-size:12.5px;line-height:1.5;color:#56637b}.sidebar a:hover{background:#eef5ff;color:#1e58af;text-decoration:none}.sidebar .toc-h2{font-weight:750;color:#334865;margin-top:6px}.sidebar .toc-h3{padding-left:22px}.sidebar a.active{background:#e8f0ff;color:#1d57bc}
+.paper{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 50px #24395609;overflow:hidden}.hero{background:radial-gradient(circle at 95% 10%,#d5ecfb 0,#eaf4ff 33%,transparent 50%),linear-gradient(112deg,#edf4ff,#f8fbff);padding:48px 54px 40px;border-bottom:1px solid #dde6f2}.eyebrow{font-size:12px;letter-spacing:.11em;font-weight:800;color:#3663ac}.hero h1{font-size:31px;line-height:1.38;letter-spacing:-.02em;margin:12px 0 15px}.hero p{max-width:660px;font-size:16px;color:#566780;margin:0 0 24px}.statline{display:flex;gap:9px;flex-wrap:wrap}.pill{border:1px solid #cbdaf0;background:#fff8;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:650;color:#33557c}
+.article{padding:8px 54px 64px;min-width:0}.article h1{display:none}.article h2{font-size:25px;line-height:1.4;letter-spacing:-.01em;margin:55px 0 18px;border-bottom:1px solid var(--line);padding-bottom:12px;scroll-margin-top:32px}.article h3{font-size:20px;line-height:1.45;margin:37px 0 17px;padding-left:14px;border-left:4px solid var(--blue);scroll-margin-top:30px}.article p{margin:15px 0}.article strong{color:#192e4d}.article ul,.article ol{padding-left:23px}.article li{margin:6px 0}.article blockquote{margin:23px 0;padding:13px 18px;border-left:4px solid #60a5fa;background:#f1f7ff;border-radius:0 9px 9px 0;color:#40556f}.article blockquote p{margin:6px 0}.article hr{border:0;border-top:1px solid var(--line);margin:36px 0}.article code:not(pre code){font:0.87em 'SFMono-Regular',Consolas,'Liberation Mono',monospace;padding:2px 5px;border-radius:5px;background:#eef3f9;color:#24528e}.article table{width:100%;border-collapse:separate;border-spacing:0;margin:21px 0;border:1px solid #d9e1ec;border-radius:11px;overflow:hidden;font-size:14px;line-height:1.6}.article th{background:#eef4fb;color:#304a6f;text-align:left;font-weight:750}.article th,.article td{padding:10px 12px;border-bottom:1px solid #e6ecf3;vertical-align:top}.article tr:last-child td{border-bottom:0}.article tbody tr:nth-child(even){background:#fbfcfe}
+.diagram{margin:26px 0 24px;padding:14px 14px 10px;background:#f8fafc;border:1px solid #dce7f2;border-radius:14px;overflow:hidden}.diagram svg{width:100%;height:auto;display:block;max-height:520px}.diagram figcaption{text-align:center;font-size:13px;color:#64748b;margin:10px 8px 5px;line-height:1.6}
+.codewrap{margin:20px 0 23px;border:1px solid #d8e0ec;border-radius:12px;overflow:hidden;background:#f8fafc}.codetop{display:flex;align-items:center;justify-content:space-between;background:#edf2f8;color:#60728b;padding:6px 14px;border-bottom:1px solid #dfe7f1}.code-lang{font-size:11px;font-weight:800;letter-spacing:.09em}.copy{border:1px solid #d3dce9;border-radius:6px;background:white;color:#596c84;font-size:11px;padding:3px 9px;cursor:pointer}.copy:hover{background:#f3f6fb}.codewrap pre{overflow:auto;max-width:100%;padding:16px 20px;margin:0;font:13px/1.7 'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;tab-size:4}.codewrap pre code{white-space:pre}.codewrap .k,.codewrap .kn,.codewrap .kd{color:#1756a9;font-weight:700}.codewrap .s,.codewrap .s1,.codewrap .s2{color:#14775e}.codewrap .c1,.codewrap .cm{color:#8191a4;font-style:italic}.codewrap .nf,.codewrap .nc{color:#7e43b7}.codewrap .mi,.codewrap .mf{color:#ac501e}
+.footer{border-top:1px solid var(--line);margin-top:54px;padding-top:20px;text-align:center;color:#728297;font-size:13px}
+@media(max-width:1120px){.shell{grid-template-columns:215px minmax(0,1fr);gap:15px;padding:14px}.sidebar{padding:16px 12px}.article{padding:8px 32px 50px}.hero{padding:35px 32px 29px}}
+@media(max-width:760px){.shell{display:block;padding:0}.sidebar{display:none}.paper{border:0;border-radius:0}.article{padding:7px 20px 38px}.hero{padding:28px 20px 27px}.hero h1{font-size:24px}.article h2{font-size:23px}.article h3{font-size:19px}.article{font-size:15px}.diagram{padding:7px 5px}.diagram figcaption{font-size:12px}.article table{font-size:12px}.article th,.article td{padding:8px}.codewrap pre{font-size:12px;padding:13px 11px}}
+@media print{body{background:white}.shell{display:block;padding:0;max-width:none}.sidebar,.progress,.copy{display:none!important}.paper{border:0;box-shadow:none}.hero{background:#f3f7fe!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.article{padding:16px 35px}.diagram,.codewrap,table{break-inside:avoid}.article h2,.article h3{break-after:avoid}.codewrap pre{white-space:pre-wrap;overflow:visible}}
+</style></head>
+<body><div class="progress" id="progress"></div><div class="shell"><aside class="sidebar"><div class="brand">Design<span>Patterns</span></div><div class="brand-sub">Python 实战 · 图文学习指南</div><div class="toc-title">文章目录</div><a class="toc-h2" href="#sec-2" title="一、设计模式到底解决什么问题？">一、设计模式到底解决什么问题？</a>
+<a class="toc-h2" href="#sec-3" title="二、结构型模式（7 种）">二、结构型模式（7 种）</a>
+<a class="toc-h3" href="#sec-4" title="1. 适配器模式（Adapter）">1. 适配器模式（Adapter）</a>
+<a class="toc-h3" href="#sec-5" title="2. 装饰器模式（Decorator）">2. 装饰器模式（Decorator）</a>
+<a class="toc-h3" href="#sec-6" title="3. 代理模式（Proxy）">3. 代理模式（Proxy）</a>
+<a class="toc-h3" href="#sec-7" title="4. 外观模式（Facade）">4. 外观模式（Facade）</a>
+<a class="toc-h3" href="#sec-8" title="5. 桥接模式（Bridge）">5. 桥接模式（Bridge）</a>
+<a class="toc-h3" href="#sec-9" title="6. 组合模式（Composite）">6. 组合模式（Composite）</a>
+<a class="toc-h3" href="#sec-10" title="7. 享元模式（Flyweight）">7. 享元模式（Flyweight）</a>
+<a class="toc-h2" href="#sec-11" title="三、创建型模式（5 种）">三、创建型模式（5 种）</a>
+<a class="toc-h3" href="#sec-12" title="8. 工厂方法模式（Factory Method）">8. 工厂方法模式（Factory Method）</a>
+<a class="toc-h3" href="#sec-13" title="9. 抽象工厂模式（Abstract Factory）">9. 抽象工厂模式（Abstract Factory）</a>
+<a class="toc-h3" href="#sec-14" title="10. 建造者模式（Builder）">10. 建造者模式（Builder）</a>
+<a class="toc-h3" href="#sec-15" title="11. 单例模式（Singleton）">11. 单例模式（Singleton）</a>
+<a class="toc-h3" href="#sec-16" title="12. 原型模式（Prototype）">12. 原型模式（Prototype）</a>
+<a class="toc-h2" href="#sec-17" title="四、行为型模式（11 种）">四、行为型模式（11 种）</a>
+<a class="toc-h3" href="#sec-18" title="13. 策略模式（Strategy）">13. 策略模式（Strategy）</a>
+<a class="toc-h3" href="#sec-19" title="14. 观察者模式（Observer）">14. 观察者模式（Observer）</a>
+<a class="toc-h3" href="#sec-20" title="15. 模板方法模式（Template Method）">15. 模板方法模式（Template Method）</a>
+<a class="toc-h3" href="#sec-21" title="16. 命令模式（Command）">16. 命令模式（Command）</a>
+<a class="toc-h3" href="#sec-22" title="17. 状态模式（State）">17. 状态模式（State）</a>
+<a class="toc-h3" href="#sec-23" title="18. 责任链模式（Chain of Responsibility）">18. 责任链模式（Chain of Responsibility）</a>
+<a class="toc-h3" href="#sec-24" title="19. 迭代器模式（Iterator）">19. 迭代器模式（Iterator）</a>
+<a class="toc-h3" href="#sec-25" title="20. 中介者模式（Mediator）">20. 中介者模式（Mediator）</a>
+<a class="toc-h3" href="#sec-26" title="21. 备忘录模式（Memento）">21. 备忘录模式（Memento）</a>
+<a class="toc-h3" href="#sec-27" title="22. 访问者模式（Visitor）">22. 访问者模式（Visitor）</a>
+<a class="toc-h3" href="#sec-28" title="23. 解释器模式（Interpreter）">23. 解释器模式（Interpreter）</a>
+<a class="toc-h2" href="#sec-29" title="五、最容易混淆的模式：放在一起比较">五、最容易混淆的模式：放在一起比较</a>
+<a class="toc-h3" href="#sec-30" title="5.1 适配器 vs 装饰器 vs 代理 vs 外观">5.1 适配器 vs 装饰器 vs 代理 vs 外观</a>
+<a class="toc-h3" href="#sec-31" title="5.2 策略 vs 模板方法 vs 状态">5.2 策略 vs 模板方法 vs 状态</a>
+<a class="toc-h3" href="#sec-32" title="5.3 工厂 vs 策略">5.3 工厂 vs 策略</a>
+<a class="toc-h3" href="#sec-33" title="5.4 组合 vs 装饰器">5.4 组合 vs 装饰器</a>
+<a class="toc-h2" href="#sec-34" title="六、在实际机器学习项目中如何组合使用？">六、在实际机器学习项目中如何组合使用？</a>
+<a class="toc-h2" href="#sec-35" title="七、Python 开发中不必照搬 GoF 类图">七、Python 开发中不必照搬 GoF 类图</a>
+<a class="toc-h2" href="#sec-36" title="八、设计模式选型速查表">八、设计模式选型速查表</a>
+<a class="toc-h2" href="#sec-37" title="九、真正重要的设计原则">九、真正重要的设计原则</a>
+<a class="toc-h2" href="#sec-38" title="十、推荐学习路线">十、推荐学习路线</a>
+<a class="toc-h2" href="#sec-39" title="十一、总结">十一、总结</a></aside><main class="paper"><header class="hero"><div class="eyebrow">PYTHON · SOFTWARE ARCHITECTURE</div><h1>设计模式完全指南：<br/>23 种经典模式与图文实战</h1><p>为什么需要每一种模式？它解决什么问题？结合完整代码、真实矢量图与机器学习工程场景，系统理解软件设计。</p><div class="statline"><span class="pill">23 种经典模式</span><span class="pill">16 张高清原生图示</span><span class="pill">Python 可运行示例</span><span class="pill">离线可阅读</span></div></header><article class="article"><h1 id="sec-1">Python 设计模式完全指南：23 种经典模式、真实图解与工程实例</h1>
+<blockquote>
+<p><strong>阅读定位：</strong> 从“为什么需要这个模式”出发，用 Python 示例解释设计意图，而不是死记类图。文章含 <strong>16 张实际绘制的高清图例</strong>，不是 Mermaid 源码或字符画。</p>
+<p><strong>适用对象：</strong> 希望提高 Python 面向对象设计能力，或正在阅读 PyTorch、Transformers、Diffusers 等大型框架源码的读者。</p>
+</blockquote>
+<h2 id="sec-2">一、设计模式到底解决什么问题？</h2>
+<p>设计模式（Design Pattern）是针对软件设计中反复出现的问题总结出的可复用思路。它不是某个语言特性，也不是要求我们一律采用复杂继承结构的规则。</p>
+<p>例如：旧模型只有 <code>predict(tokens)</code>，但项目统一调用 <code>generate(prompt)</code>，就需要<strong>适配器</strong>；模型已经能正常推理，但还想增加日志和缓存，则可使用<strong>装饰器</strong>。两者看起来都要“包一层”，却在解决完全不同的问题。</p>
+<p>GoF（四人帮）提出的 <strong>23 种经典设计模式</strong>通常分为以下三类。</p>
+<figure class="diagram"><svg aria-label="23 种设计模式三大分类" height="445" role="img" viewbox="0 0 1200 445" width="1200" xmlns="http://www.w3.org/2000/svg"><title>23 种设计模式三大分类</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="445" rx="16" width="1200"></rect><text fill="#172334" font-size="27" font-weight="700" text-anchor="middle" x="600" y="45">GoF 23 种设计模式</text><text fill="#55657a" font-size="15" font-weight="400" text-anchor="middle" x="600" y="77">按照「创建对象 / 组合对象 / 协调行为」三个维度分类</text><rect fill="#2563eb" fill-opacity=".055" height="310" rx="15" stroke="#2563eb" stroke-opacity=".65" stroke-width="2" width="360" x="36" y="105"></rect><text fill="#2563eb" font-size="22" font-weight="700" text-anchor="middle" x="216" y="145">创建型 · 5 种</text><text fill="#55657a" font-size="15" font-weight="400" text-anchor="middle" x="216" y="173">对象怎么创建？</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="72" y="195"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="216" y="213">工厂方法</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="72" y="224"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="216" y="242">抽象工厂</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="72" y="253"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="216" y="271">建造者</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="72" y="282"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="216" y="300">单例</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="72" y="311"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="216" y="329">原型</text><rect fill="#0d9488" fill-opacity=".055" height="310" rx="15" stroke="#0d9488" stroke-opacity=".65" stroke-width="2" width="360" x="418" y="105"></rect><text fill="#0d9488" font-size="22" font-weight="700" text-anchor="middle" x="598" y="145">结构型 · 7 种</text><text fill="#55657a" font-size="15" font-weight="400" text-anchor="middle" x="598" y="173">对象怎么组合？</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="195"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="213">适配器</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="224"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="242">装饰器</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="253"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="271">代理</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="282"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="300">外观</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="311"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="329">桥接</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="340"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="358">组合</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="454" y="369"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="598" y="387">享元</text><rect fill="#d97706" fill-opacity=".055" height="310" rx="15" stroke="#d97706" stroke-opacity=".65" stroke-width="2" width="360" x="800" y="105"></rect><text fill="#d97706" font-size="22" font-weight="700" text-anchor="middle" x="980" y="145">行为型 · 11 种</text><text fill="#55657a" font-size="15" font-weight="400" text-anchor="middle" x="980" y="173">对象怎么协作？</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="836" y="195"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="980" y="213">策略、观察者</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="836" y="224"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="980" y="242">模板方法、命令</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="836" y="253"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="980" y="271">状态、责任链</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="836" y="282"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="980" y="300">迭代器、中介者</text><rect fill="white" height="26" rx="6" stroke="#dfe7f1" width="288" x="836" y="311"></rect><text fill="#172334" font-size="15" font-weight="400" text-anchor="middle" x="980" y="329">备忘录、访问者、解释器</text></svg><figcaption>图 1：23 种经典设计模式的分类。创建型解决“谁创建”；结构型解决“怎么连接”；行为型解决“怎么协作”。</figcaption></figure>
+
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th style="text-align:right">数量</th>
+<th>主要关注</th>
+<th>代表模式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>创建型</td>
+<td style="text-align:right">5</td>
+<td>如何创建、配置或复制对象</td>
+<td>工厂方法、抽象工厂、建造者</td>
+</tr>
+<tr>
+<td>结构型</td>
+<td style="text-align:right">7</td>
+<td>如何组合已有对象、统一接口</td>
+<td>适配器、装饰器、代理、外观</td>
+</tr>
+<tr>
+<td>行为型</td>
+<td style="text-align:right">11</td>
+<td>如何组织算法、事件和状态</td>
+<td>策略、观察者、状态、责任链</td>
+</tr>
+</tbody>
+</table>
+<p><strong>学习建议：</strong> 先把适配器、装饰器、代理、外观、策略和工厂方法区分清楚，再学习其余模式，效率更高。</p>
+<hr/>
+<h2 id="sec-3">二、结构型模式（7 种）</h2>
+<p>结构型设计模式关注：<strong>已有类的功能并没有错，如何把它们合理地接在一起，而不是不断修改旧代码？</strong></p>
+<h3 id="sec-4">1. 适配器模式（Adapter）</h3>
+<p><strong>一句话：</strong> 把已有接口转换成调用方期望的接口。</p>
+<p><strong>问题场景：</strong> 新的模型框架规定所有模型都要实现 <code>generate(prompt: str) -&gt; str</code>，但第三方旧模型只能调用 <code>predict(tokens: list[str]) -&gt; list[str]</code>。直接修改第三方源码容易破坏兼容性，因此应该在外面增加转换层。</p>
+<figure class="diagram"><svg aria-label="适配器模式图" height="305" role="img" viewbox="0 0 1100 305" width="1100" xmlns="http://www.w3.org/2000/svg"><title>适配器模式图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="305" rx="16" width="1100"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="550" y="45">适配器模式：把「不兼容的接口」转换成「统一接口」</text><rect fill="#55657a" fill-opacity=".085" height="115" rx="12" stroke="#55657a" stroke-width="1.6" width="280" x="45" y="105"></rect><text font-size="20" font-weight="700" text-anchor="middle" x="185.0" y="157.5">业务调用方</text><text class="muted" font-size="14" text-anchor="middle" x="185.0" y="183.5">generate(prompt)</text><rect fill="#2563eb" fill-opacity=".085" height="135" rx="12" stroke="#2563eb" stroke-width="1.6" width="286" x="407" y="95"></rect><text font-size="20" font-weight="700" text-anchor="middle" x="550.0" y="157.5">ModelAdapter</text><text class="muted" font-size="14" text-anchor="middle" x="550.0" y="183.5">参数与返回值转换</text><rect fill="#0d9488" fill-opacity=".085" height="115" rx="12" stroke="#0d9488" stroke-width="1.6" width="280" x="773" y="105"></rect><text font-size="20" font-weight="700" text-anchor="middle" x="913.0" y="157.5">LegacyModel</text><text class="muted" font-size="14" text-anchor="middle" x="913.0" y="183.5">predict(tokens)</text><path d="M325 162 L397 162" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M693 162 L763 162" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#172334" font-size="14" font-weight="400" text-anchor="middle" x="362" y="143">统一调用</text><text fill="#172334" font-size="14" font-weight="400" text-anchor="middle" x="733" y="143">转换后调用</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="550" y="274">业务代码与旧模型都无需修改，新增一个接口转换层即可完成兼容。</text></svg><figcaption>图 2：适配器同时转换方法名称、输入参数和输出数据格式。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Protocol</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TextGenerator</span><span class="p">(</span><span class="n">Protocol</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LegacyModel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="n">tokens</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"generated"</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">]</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ModelAdapter</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">legacy_model</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">legacy_model</span> <span class="o">=</span> <span class="n">legacy_model</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="n">tokens</span> <span class="o">=</span> <span class="n">prompt</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>                  <span class="c1"># 输入转换</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">legacy_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">tokens</span><span class="p">)</span>  <span class="c1"># 旧接口</span>
+        <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>                 <span class="c1"># 输出转换</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run_model</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">TextGenerator</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"Hello world"</span><span class="p">))</span>
+
+<span class="n">run_model</span><span class="p">(</span><span class="n">ModelAdapter</span><span class="p">(</span><span class="n">LegacyModel</span><span class="p">()))</span>
+<span class="c1"># Hello world generated text</span>
+</code></pre></div>
+<p><strong>逐步理解：</strong> <code>run_model()</code> 只依赖 <code>generate()</code>；<code>LegacyModel</code> 完全不用动；唯一了解新旧接口差异的是 <code>ModelAdapter</code>。<code>Protocol</code> 表示结构化接口要求，不强制适配器显式继承它。</p>
+<p><strong>适合：</strong> 第三方 API 对接、旧版本迁移、模型推理接口统一、数据集格式适配。</p>
+<p><strong>不适合：</strong> 如果只是想记录日志或增加缓存，那主要是装饰器，而不是适配器。</p>
+<h3 id="sec-5">2. 装饰器模式（Decorator）</h3>
+<p><strong>一句话：</strong> 在不修改原对象的情况下，通过逐层包装添加功能。</p>
+<p><strong>问题场景：</strong> <code>BaseModel.generate()</code> 已经可用，但业务需要日志、缓存、调用计时等功能。把这些逻辑全部放入模型会让其职责越来越混乱；为每个组合都创建新的模型子类也不现实。</p>
+<figure class="diagram"><svg aria-label="装饰器嵌套结构图" height="442" role="img" viewbox="0 0 1100 442" width="1100" xmlns="http://www.w3.org/2000/svg"><title>装饰器嵌套结构图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="442" rx="16" width="1100"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="550" y="43">装饰器模式：像套娃一样，逐层包装同一接口</text><rect fill="#55657a" fill-opacity=".085" height="62" rx="12" stroke="#55657a" stroke-width="1.6" width="400" x="350" y="80"></rect><text font-size="18" font-weight="650" text-anchor="middle" x="550.0" y="117.0">业务代码：model.generate(prompt)</text><path d="M550 144 L550 174" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#dceafe" height="218" rx="17" stroke="#2563eb" stroke-width="2" width="810" x="145" y="178"></rect><text fill="#2563eb" font-size="19" font-weight="700" text-anchor="middle" x="550" y="205">LoggingDecorator · 记录输入与输出</text><rect fill="#d7f4ec" height="150" rx="15" stroke="#0d9488" stroke-width="2" width="670" x="215" y="226"></rect><text fill="#0d9488" font-size="19" font-weight="700" text-anchor="middle" x="550" y="252">CacheDecorator · 查询与写入缓存</text><rect fill="white" height="72" rx="12" stroke="#7c3aed" stroke-width="2" width="450" x="325" y="280"></rect><text fill="#7c3aed" font-size="21" font-weight="700" text-anchor="middle" x="550" y="322">BaseModel · 原始推理逻辑</text></svg><figcaption>图 3：包装层共享同一个 generate() 接口；外层负责记录日志，中间层负责缓存，最内层才是真实推理。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">BaseModel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"真实模型推理"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">prompt</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CacheDecorator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">prompt</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"命中缓存"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">prompt</span><span class="p">]</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cache</span><span class="p">[</span><span class="n">prompt</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LoggingDecorator</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">model</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">prompt</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"输入:"</span><span class="p">,</span> <span class="n">prompt</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"输出:"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LoggingDecorator</span><span class="p">(</span><span class="n">CacheDecorator</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">()))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span>   <span class="c1"># 第一次：真实推理</span>
+<span class="n">model</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span>   <span class="c1"># 第二次：命中缓存</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 每一层都持有另一个实现相同接口的对象，执行 <code>self.model.generate()</code> 时调用会向内部传递；调用前后则可以加入额外逻辑。不同包装层可以自由排列，但<strong>排列顺序可能改变语义</strong>，例如日志包在缓存外面会记录每次调用。</p>
+<p><strong>与 Python 的 <code>@decorator</code>：</strong> 函数装饰器语法 <code>@logger</code> 实质上相当于 <code>func = logger(func)</code>，同样能在不修改原函数的情况下扩展行为。不过 GoF 装饰器模式强调对象组合；两者相关但不完全等同。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">wraps</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">logger</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
+    <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"开始"</span><span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"结束"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">wrapper</span>
+
+<span class="nd">@logger</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"模型训练中"</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>适合：</strong> 日志、缓存、监控、重试、权限检查。注意包装不等于绝对透明：保留对象类型、异常语义和方法签名有时需要额外工作。</p>
+<h3 id="sec-6">3. 代理模式（Proxy）</h3>
+<p><strong>一句话：</strong> 用代理对象控制真实对象的访问方式。</p>
+<p><strong>问题场景：</strong> 程序启动时不一定马上用到一个庞大的模型，希望第一次推理时才加载权重。</p>
+<figure class="diagram"><svg aria-label="代理模式与延迟加载" height="312" role="img" viewbox="0 0 1060 312" width="1060" xmlns="http://www.w3.org/2000/svg"><title>代理模式与延迟加载</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="312" rx="16" width="1060"></rect><text fill="#172334" font-size="22" font-weight="700" text-anchor="middle" x="530" y="43">代理模式：控制真实对象何时被创建和访问</text><rect fill="#55657a" fill-opacity=".085" height="100" rx="12" stroke="#55657a" stroke-width="1.6" width="220" x="38" y="98"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="148.0" y="143.0">调用方</text><text class="muted" font-size="14" text-anchor="middle" x="148.0" y="169.0">predict(x)</text><rect fill="#2563eb" fill-opacity=".085" height="120" rx="12" stroke="#2563eb" stroke-width="1.6" width="356" x="336" y="89"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="514.0" y="144.0">LazyModelProxy</text><text class="muted" font-size="14" text-anchor="middle" x="514.0" y="170.0">首次调用时加载模型</text><rect fill="#0d9488" fill-opacity=".085" height="100" rx="12" stroke="#0d9488" stroke-width="1.6" width="240" x="778" y="98"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="898.0" y="143.0">BigModel</text><text class="muted" font-size="14" text-anchor="middle" x="898.0" y="169.0">真正执行推理</text><path d="M260 149 L325 149" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M696 149 L766 149" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#172334" font-size="14" font-weight="400" text-anchor="middle" x="731" y="127">按需访问</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="530" y="263">第一次：创建 BigModel → 推理；以后：复用 BigModel → 推理</text></svg><figcaption>图 4：调用方只接触代理，代理决定真实模型何时初始化。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">BigModel</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"正在加载大模型..."</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">LazyModelProxy</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">real_model</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">real_model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">real_model</span> <span class="o">=</span> <span class="n">BigModel</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">real_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">LazyModelProxy</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"程序启动完成"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>  <span class="c1"># 首次调用才加载模型</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mi">20</span><span class="p">))</span>  <span class="c1"># 复用已有模型</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 代理和真实对象暴露相近的接口，但代理先做控制逻辑，再决定是否访问真实对象。</p>
+<p><strong>适合：</strong> 延迟加载、远程调用、权限校验、访问限流。与装饰器最大的差别是：<strong>代理主要控制访问，装饰器主要叠加行为</strong>；实际工程中也可能重合。</p>
+<h3 id="sec-7">4. 外观模式（Facade）</h3>
+<p><strong>一句话：</strong> 把多个复杂的子系统封装成对外简单、稳定的入口。</p>
+<p><strong>问题场景：</strong> 一个视频预测请求需依次解码视频、编码特征、运行世界模型、渲染结果。调用方不应承担完整的编排逻辑。</p>
+<figure class="diagram"><svg aria-label="外观模式 Pipeline 图" height="380" role="img" viewbox="0 0 1140 380" width="1140" xmlns="http://www.w3.org/2000/svg"><title>外观模式 Pipeline 图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="380" rx="16" width="1140"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="570" y="43">外观模式：复杂子系统，对外提供一个简单入口</text><rect fill="#55657a" fill-opacity=".085" height="92" rx="12" stroke="#55657a" stroke-width="1.6" width="210" x="37" y="140"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="142.0" y="181.0">业务代码</text><text class="muted" font-size="14" text-anchor="middle" x="142.0" y="207.0">pipeline.generate()</text><rect fill="#2563eb" fill-opacity=".085" height="110" rx="12" stroke="#2563eb" stroke-width="1.6" width="260" x="316" y="131"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="446.0" y="181.0">VideoPipeline</text><text class="muted" font-size="14" text-anchor="middle" x="446.0" y="207.0">统一调用入口</text><path d="M247 186 L303 186" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#0d9488" fill-opacity=".085" height="88" rx="12" stroke="#0d9488" stroke-width="1.6" width="104" x="642" y="140"></rect><text font-size="15" font-weight="650" text-anchor="middle" x="694.0" y="190.0">Decoder</text><rect fill="#0d9488" fill-opacity=".085" height="88" rx="12" stroke="#0d9488" stroke-width="1.6" width="104" x="763" y="140"></rect><text font-size="15" font-weight="650" text-anchor="middle" x="815.0" y="190.0">Encoder</text><path d="M746 184 L756 184" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#0d9488" fill-opacity=".085" height="88" rx="12" stroke="#0d9488" stroke-width="1.6" width="104" x="884" y="140"></rect><text font-size="15" font-weight="650" text-anchor="middle" x="936.0" y="190.0">WorldModel</text><path d="M867 184 L877 184" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#0d9488" fill-opacity=".085" height="88" rx="12" stroke="#0d9488" stroke-width="1.6" width="104" x="1005" y="140"></rect><text font-size="15" font-weight="650" text-anchor="middle" x="1057.0" y="190.0">Renderer</text><path d="M988 184 L998 184" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M576 186 L631 186" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#55657a" font-size="17" font-weight="400" text-anchor="middle" x="863" y="285">解码 → 编码 → 预测 → 渲染</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="570" y="343">调用方只需要了解 Pipeline，无需逐步调用所有内部模块。</text></svg><figcaption>图 5：业务方只调用 pipeline.generate() ，而具体子系统的依赖和执行次序交给 Pipeline 管理。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">VideoPipeline</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">decoder</span><span class="p">,</span> <span class="n">encoder</span><span class="p">,</span> <span class="n">world_model</span><span class="p">,</span> <span class="n">renderer</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span> <span class="o">=</span> <span class="n">decoder</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span> <span class="o">=</span> <span class="n">encoder</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">world_model</span> <span class="o">=</span> <span class="n">world_model</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">renderer</span> <span class="o">=</span> <span class="n">renderer</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">generate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">video</span><span class="p">):</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">decoder</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
+        <span class="n">features</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">encoder</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+        <span class="n">prediction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">world_model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">features</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">renderer</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">prediction</span><span class="p">)</span>
+
+<span class="c1"># 调用者不必了解中间的四个处理步骤：</span>
+<span class="c1"># output = pipeline.generate(video)</span>
+</code></pre></div>
+<p><strong>与适配器的差异：</strong> 适配器的主要问题是接口不兼容；外观的主要问题是接口太多、调用路径太复杂。外观不要求底层接口有任何问题。</p>
+<p><strong>适合：</strong> SDK、Pipeline、复杂初始化流程、多服务协调入口。</p>
+<h3 id="sec-8">5. 桥接模式（Bridge）</h3>
+<p><strong>一句话：</strong> 将两个独立变化的维度分开，通过对象组合自由搭配。</p>
+<p><strong>问题场景：</strong> 通知分为普通和紧急两种级别，发送方式则有邮件、短信、App。用继承创建所有组合，类别数会随着两个维度相乘而增长。</p>
+<figure class="diagram"><svg aria-label="桥接模式两个独立维度" height="350" role="img" viewbox="0 0 1110 350" width="1110" xmlns="http://www.w3.org/2000/svg"><title>桥接模式两个独立维度</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="350" rx="16" width="1110"></rect><text fill="#172334" font-size="24" font-weight="700" text-anchor="middle" x="555" y="42">桥接模式：两个变化维度独立扩展</text><rect fill="#2563eb" fill-opacity=".085" height="72" rx="12" stroke="#2563eb" stroke-width="1.6" width="320" x="390" y="82"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="550.0" y="113.0">Notification</text><text class="muted" font-size="14" text-anchor="middle" x="550.0" y="139.0">通知内容与级别</text><path d="M550 155 V188 H215 V208" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M550 188 H875 V208" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#2563eb" fill-opacity=".085" height="83" rx="12" stroke="#2563eb" stroke-width="1.6" width="305" x="64" y="211"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="216.5" y="247.5">普通通知 / 紧急通知</text><text class="muted" font-size="14" text-anchor="middle" x="216.5" y="273.5">变化维度 A</text><rect fill="#0d9488" fill-opacity=".085" height="83" rx="12" stroke="#0d9488" stroke-width="1.6" width="310" x="735" y="211"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="890.0" y="247.5">Email / SMS / App</text><text class="muted" font-size="14" text-anchor="middle" x="890.0" y="273.5">变化维度 B</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="555" y="327">组合「通知类型」和「发送渠道」，无需为每种组合编写新类。</text></svg><figcaption>图 6：把“通知类型”和“发送渠道”视为两个可分别扩展的维度。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">EmailSender</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"邮件:"</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">SMSSender</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"短信:"</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Notification</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sender</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sender</span> <span class="o">=</span> <span class="n">sender</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sender</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">UrgentNotification</span><span class="p">(</span><span class="n">Notification</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">notify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">sender</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"[紧急] "</span> <span class="o">+</span> <span class="n">message</span><span class="p">)</span>
+
+<span class="n">notice</span> <span class="o">=</span> <span class="n">UrgentNotification</span><span class="p">(</span><span class="n">EmailSender</span><span class="p">())</span>
+<span class="n">notice</span><span class="o">.</span><span class="n">notify</span><span class="p">(</span><span class="s2">"服务器异常"</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 通知类不继承具体发送器，而是通过 <code>self.sender</code> 与其组合。新增 Slack 发送器时不需要创建每一种 <code>XxxSlackNotification</code> 子类。</p>
+<p><strong>适合：</strong> 图形类型 × 渲染后端、通知类型 × 发送渠道、设备控制 × 传输协议等。</p>
+<h3 id="sec-9">6. 组合模式（Composite）</h3>
+<p><strong>一句话：</strong> 单个对象和一组对象都使用相同接口，形成树形递归结构。</p>
+<p><strong>问题场景：</strong> 文件可以获取大小，文件夹也可以获取大小，而且文件夹可以继续包含文件和子文件夹。</p>
+<figure class="diagram"><svg aria-label="组合模式文件树" height="420" role="img" viewbox="0 0 1080 420" width="1080" xmlns="http://www.w3.org/2000/svg"><title>组合模式文件树</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="420" rx="16" width="1080"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="540" y="39">组合模式：叶节点与容器节点具有统一接口</text><rect fill="#2563eb" fill-opacity=".085" height="73" rx="12" stroke="#2563eb" stroke-width="1.6" width="274" x="404" y="78"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="541.0" y="109.5">Folder: project</text><text class="muted" font-size="14" text-anchor="middle" x="541.0" y="135.5">size()</text><rect fill="#0d9488" fill-opacity=".085" height="73" rx="12" stroke="#0d9488" stroke-width="1.6" width="232" x="50" y="215"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="166.0" y="246.5">File: main.py</text><text class="muted" font-size="14" text-anchor="middle" x="166.0" y="272.5">size() → 100</text><rect fill="#0d9488" fill-opacity=".085" height="73" rx="12" stroke="#0d9488" stroke-width="1.6" width="230" x="324" y="215"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="439.0" y="246.5">File: config.py</text><text class="muted" font-size="14" text-anchor="middle" x="439.0" y="272.5">size() → 50</text><rect fill="#2563eb" fill-opacity=".085" height="73" rx="12" stroke="#2563eb" stroke-width="1.6" width="340" x="690" y="215"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="860.0" y="246.5">Folder: dataset</text><text class="muted" font-size="14" text-anchor="middle" x="860.0" y="272.5">size() → 1500</text><path d="M541 151 V178 H166 V205" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M541 151 V178 H439 V205" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M541 151 V178 H860 V205" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="195" x="650" y="332"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="747.5" y="360.0">train.csv</text><text class="muted" font-size="14" text-anchor="middle" x="747.5" y="386.0">1000</text><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="195" x="861" y="332"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="958.5" y="360.0">test.csv</text><text class="muted" font-size="14" text-anchor="middle" x="958.5" y="386.0">500</text><path d="M860 288 V304 H747 V321" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M860 288 V304 H958 V321" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path></svg><figcaption>图 7：File 是叶节点，Folder 是容器节点，二者都能调用 size() 。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">File</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_size</span> <span class="o">=</span> <span class="n">size</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_size</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Folder</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">children</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">children</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">size</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">size</span><span class="p">()</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">children</span><span class="p">)</span>
+
+<span class="n">root</span> <span class="o">=</span> <span class="n">Folder</span><span class="p">(</span><span class="s2">"project"</span><span class="p">)</span>
+<span class="n">root</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">File</span><span class="p">(</span><span class="s2">"main.py"</span><span class="p">,</span> <span class="mi">100</span><span class="p">))</span>
+<span class="n">root</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">File</span><span class="p">(</span><span class="s2">"config.py"</span><span class="p">,</span> <span class="mi">50</span><span class="p">))</span>
+
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">Folder</span><span class="p">(</span><span class="s2">"dataset"</span><span class="p">)</span>
+<span class="n">dataset</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">File</span><span class="p">(</span><span class="s2">"train.csv"</span><span class="p">,</span> <span class="mi">1000</span><span class="p">))</span>
+<span class="n">dataset</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">File</span><span class="p">(</span><span class="s2">"test.csv"</span><span class="p">,</span> <span class="mi">500</span><span class="p">))</span>
+<span class="n">root</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>  <span class="c1"># 1650</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>Folder.size()</code> 并不关心子节点是 <code>File</code> 还是 <code>Folder</code>，递归地调用统一的 <code>size()</code> 即可。</p>
+<p><strong>适合：</strong> UI 组件树、文件系统、抽象语法树、场景树。与装饰器不同，组合模式强调“一对多的树形聚合”，装饰器通常是一层套一层的链。</p>
+<h3 id="sec-10">7. 享元模式（Flyweight）</h3>
+<p><strong>一句话：</strong> 把大量对象重复出现的部分共享，避免每个对象都独立存储。</p>
+<p><strong>问题场景：</strong> 在文本渲染系统中，一万个字符可能拥有完全相同的字体、字号、颜色，只有字符内容与位置不同。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
+
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">TextStyle</span><span class="p">:</span>
+    <span class="n">font</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">size</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">color</span><span class="p">:</span> <span class="nb">str</span>
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Glyph</span><span class="p">:</span>
+    <span class="n">char</span><span class="p">:</span> <span class="nb">str</span>
+    <span class="n">x</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">y</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">style</span><span class="p">:</span> <span class="n">TextStyle</span>
+
+<span class="n">shared_style</span> <span class="o">=</span> <span class="n">TextStyle</span><span class="p">(</span><span class="s2">"Arial"</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"black"</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">Glyph</span><span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">shared_style</span><span class="p">)</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">Glyph</span><span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">shared_style</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">style</span> <span class="ow">is</span> <span class="n">b</span><span class="o">.</span><span class="n">style</span><span class="p">)</span>  <span class="c1"># True</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 把字体样式当作内部可共享状态，把位置等变化数据当作外部状态。共享对象应尽可能保持不可变，避免一个使用者的修改影响其他使用者。</p>
+<p><strong>适合：</strong> 大规模字符渲染、地图瓦片、游戏对象、重复图元。</p>
+<hr/>
+<h2 id="sec-11">三、创建型模式（5 种）</h2>
+<p>创建型模式解决：<strong>谁负责实例化对象？如何屏蔽复杂创建细节？如何保证对象成组、按步骤或通过复制构造？</strong></p>
+<h3 id="sec-12">8. 工厂方法模式（Factory Method）</h3>
+<p><strong>一句话：</strong> 在基类中声明创建对象的接口，把具体创建哪种产品交给子类。</p>
+<p>初学者还经常遇到“简单工厂”，两者要区分：简单工厂是常用设计习惯，不在经典 23 种之内。</p>
+<figure class="diagram"><svg aria-label="简单工厂与工厂方法比较" height="410" role="img" viewbox="0 0 1120 410" width="1120" xmlns="http://www.w3.org/2000/svg"><title>简单工厂与工厂方法比较</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="410" rx="16" width="1120"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="560" y="40">简单工厂 vs 工厂方法：创建责任放在哪里？</text><rect fill="#2563eb" fill-opacity=".085" height="83" rx="12" stroke="#2563eb" stroke-width="1.6" width="420" x="75" y="85"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="285.0" y="121.5">简单工厂</text><text class="muted" font-size="14" text-anchor="middle" x="285.0" y="147.5">create_loader(type)</text><rect fill="#7c3aed" fill-opacity=".085" height="83" rx="12" stroke="#7c3aed" stroke-width="1.6" width="420" x="625" y="85"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="835.0" y="121.5">创建者基类</text><text class="muted" font-size="14" text-anchor="middle" x="835.0" y="147.5">create_loader() 抽象接口</text><path d="M285 170 V220" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M835 170 V211 H728 V221" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M835 211 H947 V221" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#2563eb" fill-opacity=".085" height="90" rx="12" stroke="#2563eb" stroke-width="1.6" width="385" x="93" y="237"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="285.5" y="277.0">if type → CSV / JSON</text><text class="muted" font-size="14" text-anchor="middle" x="285.5" y="303.0">集中分支选择</text><rect fill="#0d9488" fill-opacity=".085" height="90" rx="12" stroke="#0d9488" stroke-width="1.6" width="246" x="572" y="237"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="695.0" y="277.0">CSVPipeline</text><text class="muted" font-size="14" text-anchor="middle" x="695.0" y="303.0">创建 CSVLoader</text><rect fill="#0d9488" fill-opacity=".085" height="90" rx="12" stroke="#0d9488" stroke-width="1.6" width="246" x="845" y="237"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="968.0" y="277.0">JSONPipeline</text><text class="muted" font-size="14" text-anchor="middle" x="968.0" y="303.0">创建 JSONLoader</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="280" y="373">一个函数管理所有类型</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="832" y="373">每个子类决定创建什么对象</text></svg><figcaption>图 8：简单工厂用集中分支创建对象；工厂方法让不同创建者子类负责各自的对象。</figcaption></figure>
+
+<p><strong>简单工厂：</strong></p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">CSVLoader</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"CSV 数据"</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">JSONLoader</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"JSON 数据"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_loader</span><span class="p">(</span><span class="n">format_type</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">format_type</span> <span class="o">==</span> <span class="s2">"csv"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">CSVLoader</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">format_type</span> <span class="o">==</span> <span class="s2">"json"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">JSONLoader</span><span class="p">()</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"不支持的数据格式"</span><span class="p">)</span>
+
+<span class="n">loader</span> <span class="o">=</span> <span class="n">create_loader</span><span class="p">(</span><span class="s2">"csv"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">loader</span><span class="o">.</span><span class="n">load</span><span class="p">())</span>
+</code></pre></div>
+<p><strong>工厂方法：</strong></p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DataPipeline</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_loader</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">loader</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_loader</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"处理数据:"</span><span class="p">,</span> <span class="n">loader</span><span class="o">.</span><span class="n">load</span><span class="p">())</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CSVPipeline</span><span class="p">(</span><span class="n">DataPipeline</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_loader</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">CSVLoader</span><span class="p">()</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">JSONPipeline</span><span class="p">(</span><span class="n">DataPipeline</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_loader</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">JSONLoader</span><span class="p">()</span>
+
+<span class="n">CSVPipeline</span><span class="p">()</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>为什么这样做：</strong> <code>DataPipeline.run()</code> 保留稳定的处理流程，但将“生产哪一种 Loader”的决定推迟到具体子类。新增一个处理分支时，不必修改基类中的复杂 <code>if-else</code>。</p>
+<p><strong>取舍：</strong> 如果只有两三个简单对象，工厂函数已经足够；当创建流程和子类扩展很重要时，再考虑经典工厂方法。</p>
+<h3 id="sec-13">9. 抽象工厂模式（Abstract Factory）</h3>
+<p><strong>一句话：</strong> 创建一整套相互匹配的产品，而不是只创建一个对象。</p>
+<p><strong>问题场景：</strong> UI 有 Windows 和 macOS 两种风格，每种风格都要同时创建按钮和输入框。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">WindowsFactory</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_button</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Windows Button"</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_input</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Windows Input"</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MacFactory</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_button</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Mac Button"</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_input</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="s2">"Mac Input"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">build_ui</span><span class="p">(</span><span class="n">factory</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">factory</span><span class="o">.</span><span class="n">create_button</span><span class="p">())</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">factory</span><span class="o">.</span><span class="n">create_input</span><span class="p">())</span>
+
+<span class="n">build_ui</span><span class="p">(</span><span class="n">MacFactory</span><span class="p">())</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>MacFactory</code> 一次负责同一风格下的多个产品，避免生成不兼容的组件组合。严格的 GoF 写法还会声明抽象工厂接口、按钮接口、输入框接口，此处为了突出思想而简化。</p>
+<p><strong>适合：</strong> 多平台 UI、多云平台配套资源、数据库驱动家族等。</p>
+<h3 id="sec-14">10. 建造者模式（Builder）</h3>
+<p><strong>一句话：</strong> 分阶段构建复杂对象，把组装过程与最终对象分离。</p>
+<p><strong>问题场景：</strong> 训练配置包含不同优化器、学习率、batch size 等设置，而且部分步骤需要按顺序执行或验证。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">TrainingConfig</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.001</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="mi">32</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span> <span class="o">=</span> <span class="s2">"Adam"</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ConfigBuilder</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">TrainingConfig</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_lr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">lr</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">learning_rate</span> <span class="o">=</span> <span class="n">lr</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_batch_size</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">size</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_optimizer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optimizer</span>
+        <span class="k">return</span> <span class="bp">self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">config</span> <span class="o">=</span> <span class="n">TrainingConfig</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+<span class="n">config</span> <span class="o">=</span> <span class="p">(</span><span class="n">ConfigBuilder</span><span class="p">()</span>
+          <span class="o">.</span><span class="n">set_lr</span><span class="p">(</span><span class="mf">0.0001</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">set_batch_size</span><span class="p">(</span><span class="mi">16</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">set_optimizer</span><span class="p">(</span><span class="s2">"SGD"</span><span class="p">)</span>
+          <span class="o">.</span><span class="n">build</span><span class="p">())</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 每个 <code>set_xxx()</code> 返回 <code>self</code>，所以可以链式调用。<code>build()</code> 将完成的对象交出去，并重置内部待构建对象，避免后续修改污染已构建结果。</p>
+<p><strong>取舍：</strong> 对简单配置，Python 的关键字参数或 <code>@dataclass</code> 往往更合适；只有对象创建本身足够复杂时，Builder 才真正有价值。</p>
+<h3 id="sec-15">11. 单例模式（Singleton）</h3>
+<p><strong>一句话：</strong> 在约定作用域里保证只有一个共享实例。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">ConfigManager</span><span class="p">:</span>
+    <span class="n">_instance</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_instance</span>
+
+<span class="n">config1</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">()</span>
+<span class="n">config2</span> <span class="o">=</span> <span class="n">ConfigManager</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">config1</span> <span class="ow">is</span> <span class="n">config2</span><span class="p">)</span>  <span class="c1"># True</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>__new__()</code> 负责创建对象，重复调用时返回同一实例；而 <code>__init__()</code> 负责初始化对象，两者是不同阶段。</p>
+<p><strong>注意：</strong> 这只是教学版本，不保证线程安全，也没有解决继承、重复初始化等边界问题。Python 模块本身就有导入缓存机制，很多全局配置不必专门创建 Singleton 类。全局状态会增加测试难度，切勿滥用。</p>
+<h3 id="sec-16">12. 原型模式（Prototype）</h3>
+<p><strong>一句话：</strong> 根据现有对象复制出新的对象，避免从头重建。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
+
+<span class="n">base_config</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"optimizer"</span><span class="p">:</span> <span class="s2">"Adam"</span><span class="p">,</span>
+    <span class="s2">"model"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"layers"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"hidden_size"</span><span class="p">:</span> <span class="mi">768</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">new_config</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">base_config</span><span class="p">)</span>
+<span class="n">new_config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"layers"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">24</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">base_config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"layers"</span><span class="p">])</span>  <span class="c1"># 12</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">new_config</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"layers"</span><span class="p">])</span>   <span class="c1"># 24</span>
+</code></pre></div>
+<p><strong>浅拷贝 vs 深拷贝：</strong> <code>copy.copy()</code> 创建外层新对象，但内部可变对象通常仍共享；<code>copy.deepcopy()</code> 会递归复制可复制的内部对象。</p>
+<p><strong>注意：</strong> 真实 GPU 大模型、文件句柄、锁、外部连接等不一定适合深拷贝。在机器学习中，复制完整模型可能显著增加内存使用。</p>
+<hr/>
+<h2 id="sec-17">四、行为型模式（11 种）</h2>
+<p>行为型模式关注：<strong>算法如何切换、对象如何通知彼此、状态如何流转、处理流程如何扩展？</strong></p>
+<h3 id="sec-18">13. 策略模式（Strategy）</h3>
+<p><strong>一句话：</strong> 把可相互替换的算法封装为统一接口，让调用方只关心结果。</p>
+<p><strong>问题场景：</strong> 购物车会根据用户类型采用不同优惠算法；持续在 <code>checkout()</code> 中增加 <code>if-else</code> 会让它承担越来越多的折扣细节。</p>
+<figure class="diagram"><svg aria-label="策略模式算法选择结构图" height="356" role="img" viewbox="0 0 1110 356" width="1110" xmlns="http://www.w3.org/2000/svg"><title>策略模式算法选择结构图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="356" rx="16" width="1110"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="555" y="42">策略模式：同一个调用接口，切换不同算法</text><rect fill="#55657a" fill-opacity=".085" height="91" rx="12" stroke="#55657a" stroke-width="1.6" width="250" x="47" y="130"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="172.0" y="170.5">ShoppingCart</text><text class="muted" font-size="14" text-anchor="middle" x="172.0" y="196.5">checkout(price)</text><rect fill="#2563eb" fill-opacity=".085" height="116" rx="12" stroke="#2563eb" stroke-width="1.6" width="270" x="390" y="118"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="525.0" y="171.0">Strategy</text><text class="muted" font-size="14" text-anchor="middle" x="525.0" y="197.0">calculate(price)</text><path d="M297 175 L377 175" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="286" x="784" y="76"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="927.0" y="115.0">NormalStrategy</text><path d="M660 176 H724 V108 H774" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="286" x="784" y="159"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="927.0" y="198.0">StudentStrategy</text><path d="M660 176 H724 V191 H774" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="286" x="784" y="242"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="927.0" y="281.0">VIPStrategy</text><path d="M660 176 H724 V274 H774" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="555" y="328">算法独立封装，可在运行时替换，而调用方无需改变。</text></svg><figcaption>图 9：购物车只依赖抽象的 calculate() 能力，实际策略可动态替换。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">NormalStrategy</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">price</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">price</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">StudentStrategy</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">price</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">price</span> <span class="o">*</span> <span class="mf">0.9</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">VIPStrategy</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">calculate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">price</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">price</span> <span class="o">*</span> <span class="mf">0.8</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ShoppingCart</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">strategy</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">strategy</span> <span class="o">=</span> <span class="n">strategy</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">price</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">strategy</span><span class="o">.</span><span class="n">calculate</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+
+<span class="n">cart</span> <span class="o">=</span> <span class="n">ShoppingCart</span><span class="p">(</span><span class="n">StudentStrategy</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cart</span><span class="o">.</span><span class="n">checkout</span><span class="p">(</span><span class="mi">100</span><span class="p">))</span>  <span class="c1"># 90.0</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>ShoppingCart</code> 永远调用 <code>strategy.calculate()</code>，但外部传入的策略对象决定具体算法。系统仍需要在某处选择策略，不过算法实现与调用逻辑已经解耦。</p>
+<p><strong>Python 的简化写法：</strong> 简单策略直接传入函数即可，没必要创建大量类。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">student</span><span class="p">(</span><span class="n">price</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">price</span> <span class="o">*</span> <span class="mf">0.9</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">checkout</span><span class="p">(</span><span class="n">price</span><span class="p">,</span> <span class="n">strategy</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">strategy</span><span class="p">(</span><span class="n">price</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">checkout</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="n">student</span><span class="p">))</span>  <span class="c1"># 90.0</span>
+</code></pre></div>
+<p><strong>适合：</strong> 采样算法、损失函数、数据增强策略、优化规则、搜索策略。</p>
+<h3 id="sec-19">14. 观察者模式（Observer）</h3>
+<p><strong>一句话：</strong> 对象发生事件时，通知所有订阅者，而不必直接依赖每个订阅者的实现。</p>
+<figure class="diagram"><svg aria-label="观察者模式事件通知" height="390" role="img" viewbox="0 0 1100 390" width="1100" xmlns="http://www.w3.org/2000/svg"><title>观察者模式事件通知</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="390" rx="16" width="1100"></rect><text fill="#172334" font-size="24" font-weight="700" text-anchor="middle" x="550" y="43">观察者模式：一个事件触发多个订阅者</text><rect fill="#2563eb" fill-opacity=".085" height="90" rx="12" stroke="#2563eb" stroke-width="1.6" width="330" x="387" y="88"></rect><text font-size="20" font-weight="700" text-anchor="middle" x="552.0" y="128.0">Order</text><text class="muted" font-size="14" text-anchor="middle" x="552.0" y="154.0">pay() 触发通知</text><path d="M552 178 V216" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#7c3aed" fill-opacity=".085" height="66" rx="12" stroke="#7c3aed" stroke-width="1.6" width="315" x="395" y="226"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="552.5" y="254.0">notify()</text><text class="muted" font-size="14" text-anchor="middle" x="552.5" y="280.0">遍历观察者列表</text><rect fill="#0d9488" fill-opacity=".085" height="58" rx="12" stroke="#0d9488" stroke-width="1.6" width="270" x="35" y="312"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="170.0" y="347.0">库存更新</text><rect fill="#0d9488" fill-opacity=".085" height="58" rx="12" stroke="#0d9488" stroke-width="1.6" width="270" x="413" y="312"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="548.0" y="347.0">邮件通知</text><rect fill="#0d9488" fill-opacity=".085" height="58" rx="12" stroke="#0d9488" stroke-width="1.6" width="270" x="791" y="312"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="926.0" y="347.0">日志记录</text><path d="M552 292 V303 H170 V307" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M552 292 V303 H548 V307" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M552 292 V303 H926 V307" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path></svg><figcaption>图 10：一个订单支付事件可以同时触发库存更新、邮件通知和日志。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observers</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">subscribe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">observer</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">observers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">observer</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">pay</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"订单支付成功"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">observer</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">observers</span><span class="p">:</span>
+            <span class="n">observer</span><span class="p">()</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_inventory</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"更新库存"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">send_email</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"发送邮件"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_log</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"记录日志"</span><span class="p">)</span>
+
+<span class="n">order</span> <span class="o">=</span> <span class="n">Order</span><span class="p">()</span>
+<span class="n">order</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">update_inventory</span><span class="p">)</span>
+<span class="n">order</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">send_email</span><span class="p">)</span>
+<span class="n">order</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="n">write_log</span><span class="p">)</span>
+<span class="n">order</span><span class="o">.</span><span class="n">pay</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>Order</code> 只维护一个观察者列表，在 <code>pay()</code> 时进行通知。新增积分系统时注册一个新的观察者即可，订单模块不需要引入积分模块的类。</p>
+<p><strong>适合：</strong> GUI 事件、训练 Callback、监控告警、状态变更通知。</p>
+<p><strong>容易混淆：</strong> 发布订阅模式可能进一步引入事件总线或消息代理，使发送者甚至不知道订阅者列表；两者相关但不完全等同。</p>
+<h3 id="sec-20">15. 模板方法模式（Template Method）</h3>
+<p><strong>一句话：</strong> 父类定义固定的算法骨架，让子类填充其中变化的步骤。</p>
+<figure class="diagram"><svg aria-label="模板方法算法骨架" height="348" role="img" viewbox="0 0 1100 348" width="1100" xmlns="http://www.w3.org/2000/svg"><title>模板方法算法骨架</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="348" rx="16" width="1100"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="550" y="43">模板方法：固定主流程，开放局部步骤</text><rect fill="#2563eb" fill-opacity=".085" height="88" rx="12" stroke="#2563eb" stroke-width="1.6" width="294" x="64" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="211.0" y="155.0">prepare_data()</text><text class="muted" font-size="14" text-anchor="middle" x="211.0" y="181.0">父类定义</text><rect fill="#d97706" fill-opacity=".085" height="88" rx="12" stroke="#d97706" stroke-width="1.6" width="294" x="413" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="560.0" y="155.0">train_epoch()</text><text class="muted" font-size="14" text-anchor="middle" x="560.0" y="181.0">可重写</text><path d="M361 161 L401 161" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#2563eb" fill-opacity=".085" height="88" rx="12" stroke="#2563eb" stroke-width="1.6" width="294" x="762" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="909.0" y="155.0">save_model()</text><text class="muted" font-size="14" text-anchor="middle" x="909.0" y="181.0">父类定义</text><path d="M710 161 L750 161" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#d97706" fill-opacity=".085" height="62" rx="12" stroke="#d97706" stroke-width="1.6" width="392" x="355" y="252"></rect><text font-size="15" font-weight="700" text-anchor="middle" x="551.0" y="278.0">子类：CNNTrainer / TransformerTrainer</text><text class="muted" font-size="14" text-anchor="middle" x="551.0" y="304.0">自定义 train_epoch()</text><path d="M550 205 L550 240" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path></svg><figcaption>图 11：准备数据和保存模型由父类统一处理，不同 Trainer 自定义每个 epoch 的训练方式。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Trainer</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">prepare_data</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">train_epoch</span><span class="p">(</span><span class="n">epoch</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">save_model</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">prepare_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"准备数据"</span><span class="p">)</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epoch</span><span class="p">):</span>
+        <span class="k">pass</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_model</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"保存模型"</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CNNTrainer</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epoch</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"训练 CNN: Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">TransformerTrainer</span><span class="p">(</span><span class="n">Trainer</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">train_epoch</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">epoch</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"训练 Transformer: Epoch </span><span class="si">{</span><span class="n">epoch</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">TransformerTrainer</span><span class="p">()</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>train()</code> 固定执行顺序，<code>train_epoch()</code> 是留给子类的可扩展点。模板方法的重点是<strong>算法骨架不变</strong>，而策略模式重点是<strong>整体算法或独立行为可替换</strong>。</p>
+<h3 id="sec-21">16. 命令模式（Command）</h3>
+<p><strong>一句话：</strong> 把操作封装成带统一方法的对象，方便管理执行历史、撤销、排队和重试。</p>
+<figure class="diagram"><svg aria-label="命令模式架构图" height="308" role="img" viewbox="0 0 1100 308" width="1100" xmlns="http://www.w3.org/2000/svg"><title>命令模式架构图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="308" rx="16" width="1100"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="550" y="44">命令模式：把操作包装为可执行、可撤销的对象</text><rect fill="#55657a" fill-opacity=".085" height="96" rx="12" stroke="#55657a" stroke-width="1.6" width="230" x="47" y="100"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="162.0" y="143.0">用户操作</text><text class="muted" font-size="14" text-anchor="middle" x="162.0" y="169.0">写入 / 撤销</text><rect fill="#2563eb" fill-opacity=".085" height="96" rx="12" stroke="#2563eb" stroke-width="1.6" width="265" x="342" y="100"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="474.5" y="143.0">CommandManager</text><text class="muted" font-size="14" text-anchor="middle" x="474.5" y="169.0">命令历史</text><rect fill="#7c3aed" fill-opacity=".085" height="96" rx="12" stroke="#7c3aed" stroke-width="1.6" width="195" x="665" y="100"></rect><text font-size="16" font-weight="700" text-anchor="middle" x="762.5" y="143.0">AppendCommand</text><text class="muted" font-size="14" text-anchor="middle" x="762.5" y="169.0">execute() / undo()</text><rect fill="#0d9488" fill-opacity=".085" height="96" rx="12" stroke="#0d9488" stroke-width="1.6" width="155" x="915" y="100"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="992.5" y="143.0">Document</text><text class="muted" font-size="14" text-anchor="middle" x="992.5" y="169.0">text</text><path d="M277 148 L332 148" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M607 148 L655 148" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M860 148 L905 148" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="550" y="269">命令管理器不需要理解具体操作，只需要管理统一的命令接口。</text></svg><figcaption>图 12：命令管理器管理操作对象，而不需要理解操作如何修改具体文档。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Document</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="s2">""</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AppendCommand</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">document</span><span class="p">,</span> <span class="n">content</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">document</span> <span class="o">=</span> <span class="n">document</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">content</span> <span class="o">=</span> <span class="n">content</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">previous_text</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">previous_text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">text</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">text</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">content</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">undo</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">previous_text</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"命令尚未执行"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">document</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">previous_text</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CommandManager</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">command</span><span class="p">):</span>
+        <span class="n">command</span><span class="o">.</span><span class="n">execute</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">undo</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">history</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span><span class="o">.</span><span class="n">undo</span><span class="p">()</span>
+
+<span class="n">doc</span> <span class="o">=</span> <span class="n">Document</span><span class="p">()</span>
+<span class="n">manager</span> <span class="o">=</span> <span class="n">CommandManager</span><span class="p">()</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">AppendCommand</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s2">"Hello"</span><span class="p">))</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">AppendCommand</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s2">" World"</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># Hello World</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">undo</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># Hello</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 操作成为拥有 <code>execute()</code>、<code>undo()</code> 方法的对象。统一管理操作历史比把撤销细节散落在编辑器各处更容易扩展。</p>
+<p><strong>适合：</strong> 编辑器撤销、作业队列、任务调度、机器人动作队列。</p>
+<h3 id="sec-22">17. 状态模式（State）</h3>
+<p><strong>一句话：</strong> 对象的当前状态决定它能执行什么操作，以及如何转移到下个状态。</p>
+<figure class="diagram"><svg aria-label="状态模式文章发布状态" height="320" role="img" viewbox="0 0 1100 320" width="1100" xmlns="http://www.w3.org/2000/svg"><title>状态模式文章发布状态</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="320" rx="16" width="1100"></rect><text fill="#172334" font-size="24" font-weight="700" text-anchor="middle" x="550" y="43">状态模式：状态转换决定可执行的行为</text><rect fill="#55657a" fill-opacity=".085" height="92" rx="12" stroke="#55657a" stroke-width="1.6" width="240" x="72" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="192.0" y="157.0">Draft</text><text class="muted" font-size="14" text-anchor="middle" x="192.0" y="183.0">草稿：submit()</text><rect fill="#2563eb" fill-opacity=".085" height="92" rx="12" stroke="#2563eb" stroke-width="1.6" width="240" x="430" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="550.0" y="157.0">Reviewing</text><text class="muted" font-size="14" text-anchor="middle" x="550.0" y="183.0">审核中：publish()</text><rect fill="#0d9488" fill-opacity=".085" height="92" rx="12" stroke="#0d9488" stroke-width="1.6" width="240" x="788" y="116"></rect><text font-size="19" font-weight="700" text-anchor="middle" x="908.0" y="157.0">Published</text><text class="muted" font-size="14" text-anchor="middle" x="908.0" y="183.0">已发布</text><path d="M312 162 L418 162" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M670 162 L776 162" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#172334" font-size="14" font-weight="400" text-anchor="middle" x="364" y="137">submit</text><text fill="#172334" font-size="14" font-weight="400" text-anchor="middle" x="724" y="137">publish</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="550" y="273">状态迁移受业务规则约束；不是任意时刻都能调用任意操作。</text></svg><figcaption>图 13：行为约束与状态转换规则围绕当前状态组织，而不是分散在庞大的条件判断中。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">DraftState</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">article</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"提交审核"</span><span class="p">)</span>
+        <span class="n">article</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">ReviewState</span><span class="p">()</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ReviewState</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">article</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"文章发布成功"</span><span class="p">)</span>
+        <span class="n">article</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">PublishedState</span><span class="p">()</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PublishedState</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Article</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="n">DraftState</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="s2">"submit"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"当前状态不能提交"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="p">,</span> <span class="s2">"publish"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"当前状态不能发布"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<span class="n">article</span> <span class="o">=</span> <span class="n">Article</span><span class="p">()</span>
+<span class="n">article</span><span class="o">.</span><span class="n">submit</span><span class="p">()</span>
+<span class="n">article</span><span class="o">.</span><span class="n">publish</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>说明：</strong> 示例为了简洁用 <code>hasattr()</code> 判断支持的操作；正式项目通常让所有状态实现公共接口，并显式处理不合法的状态转换。</p>
+<p><strong>与策略模式的区别：</strong> 策略通常由调用方选择“用哪个算法”；状态则由对象内部状态及转换规则决定“现在允许做什么”。</p>
+<h3 id="sec-23">18. 责任链模式（Chain of Responsibility）</h3>
+<p><strong>一句话：</strong> 让请求依次经过多个处理器，每层只处理自身负责的规则。</p>
+<figure class="diagram"><svg aria-label="责任链多个处理节点图" height="438" role="img" viewbox="0 0 1100 438" width="1100" xmlns="http://www.w3.org/2000/svg"><title>责任链多个处理节点图</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="438" rx="16" width="1100"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="550" y="44">责任链模式：请求依次通过多个检查节点</text><rect fill="#2563eb" fill-opacity=".085" height="83" rx="12" stroke="#2563eb" stroke-width="1.6" width="300" x="50" y="122"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="200.0" y="158.5">认证 Auth</text><text class="muted" font-size="14" text-anchor="middle" x="200.0" y="184.5">失败则拒绝 / 成功则继续</text><rect fill="#2563eb" fill-opacity=".085" height="83" rx="12" stroke="#2563eb" stroke-width="1.6" width="300" x="389" y="122"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="539.0" y="158.5">参数校验</text><text class="muted" font-size="14" text-anchor="middle" x="539.0" y="184.5">失败则拒绝 / 成功则继续</text><rect fill="#2563eb" fill-opacity=".085" height="83" rx="12" stroke="#2563eb" stroke-width="1.6" width="300" x="728" y="122"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="878.0" y="158.5">权限校验</text><text class="muted" font-size="14" text-anchor="middle" x="878.0" y="184.5">失败则拒绝 / 成功则继续</text><path d="M350 163 L376 163" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M689 163 L715 163" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#0d9488" fill-opacity=".085" height="66" rx="12" stroke="#0d9488" stroke-width="1.6" width="300" x="402" y="322"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="552.0" y="350.0">请求通过</text><text class="muted" font-size="14" text-anchor="middle" x="552.0" y="376.0">所有节点通过</text><path d="M878 205 V248 H553 V311" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#d97706" fill-opacity=".085" height="56" rx="12" stroke="#d97706" stroke-width="1.6" width="270" x="45" y="256"></rect><text font-size="16" font-weight="650" text-anchor="middle" x="180.0" y="290.0">认证失败 → 拒绝</text><rect fill="#d97706" fill-opacity=".085" height="56" rx="12" stroke="#d97706" stroke-width="1.6" width="290" x="391" y="256"></rect><text font-size="16" font-weight="650" text-anchor="middle" x="536.0" y="290.0">参数错误 → 拒绝</text><rect fill="#d97706" fill-opacity=".085" height="56" rx="12" stroke="#d97706" stroke-width="1.6" width="300" x="736" y="256"></rect><text font-size="16" font-weight="650" text-anchor="middle" x="886.0" y="290.0">权限不足 → 拒绝</text><path d="M200 205 L200 244" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M539 205 L539 244" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M878 205 L878 244" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="550" y="407">可按顺序扩展处理器；每一层只负责自己对应的检查逻辑。</text></svg><figcaption>图 14：认证、参数、权限三层顺序校验；任何一层失败都可以终止处理。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Handler</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">next_handler</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">next_handler</span> <span class="o">=</span> <span class="n">next_handler</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">next_handler</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">next_handler</span><span class="o">.</span><span class="n">handle</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"请求通过"</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AuthHandler</span><span class="p">(</span><span class="n">Handler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">request</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"token"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"认证失败"</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">handle</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ParameterHandler</span><span class="p">(</span><span class="n">Handler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="s2">"data"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">request</span><span class="p">:</span>
+            <span class="k">return</span> <span class="s2">"参数错误"</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">handle</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PermissionHandler</span><span class="p">(</span><span class="n">Handler</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">handle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">request</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"admin"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="s2">"权限不足"</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">handle</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+
+<span class="n">chain</span> <span class="o">=</span> <span class="n">AuthHandler</span><span class="p">(</span><span class="n">ParameterHandler</span><span class="p">(</span><span class="n">PermissionHandler</span><span class="p">()))</span>
+<span class="n">request</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"token"</span><span class="p">:</span> <span class="s2">"abc"</span><span class="p">,</span> <span class="s2">"data"</span><span class="p">:</span> <span class="s2">"hello"</span><span class="p">,</span> <span class="s2">"admin"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">chain</span><span class="o">.</span><span class="n">handle</span><span class="p">(</span><span class="n">request</span><span class="p">))</span>  <span class="c1"># 请求通过</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> 每一层先判断当前请求；若不能继续则直接返回，若通过则交给 <code>next_handler</code>。处理器可独立增减，但要注意<strong>顺序会影响结果</strong>。</p>
+<p><strong>适合：</strong> Web 中间件、鉴权、审批流程、请求过滤。</p>
+<h3 id="sec-24">19. 迭代器模式（Iterator）</h3>
+<p><strong>一句话：</strong> 提供统一的集合遍历方式，不暴露内部的存储与读取细节。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">BatchDataset</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">batch_size</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="n">data</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">):</span>
+            <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">]</span>
+
+<span class="n">dataset</span> <span class="o">=</span> <span class="n">BatchDataset</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)),</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">batch</span> <span class="ow">in</span> <span class="n">dataset</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="p">)</span>
+<span class="c1"># [0, 1, 2]</span>
+<span class="c1"># [3, 4, 5]</span>
+<span class="c1"># [6, 7, 8]</span>
+<span class="c1"># [9]</span>
+</code></pre></div>
+<p><strong>原理：</strong> <code>for</code> 会通过 <code>iter(obj)</code> 获取迭代器，再重复调用 <code>next()</code>，直到抛出 <code>StopIteration</code>。Python 的生成器 <code>yield</code> 自动支持这个协议。</p>
+<p><strong>与 PyTorch：</strong> <code>DataLoader</code> 提供可迭代的批量数据，而映射式 <code>Dataset</code> 通常通过 <code>__getitem__()</code> 暴露按索引访问。不要把两者的职责混为一谈。</p>
+<h3 id="sec-25">20. 中介者模式（Mediator）</h3>
+<p><strong>一句话：</strong> 多个对象通过一个协调者交互，避免每个对象直接连接所有其他对象。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">ChatRoom</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">users</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">join</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">user</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sender</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">users</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">user</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">sender</span><span class="p">:</span>
+                <span class="n">user</span><span class="o">.</span><span class="n">receive</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">room</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="n">name</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">room</span> <span class="o">=</span> <span class="n">room</span>
+        <span class="n">room</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">room</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">receive</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="nb">print</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="s2">"收到:"</span><span class="p">,</span> <span class="n">message</span><span class="p">)</span>
+
+<span class="n">room</span> <span class="o">=</span> <span class="n">ChatRoom</span><span class="p">()</span>
+<span class="n">alice</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="s2">"Alice"</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+<span class="n">bob</span> <span class="o">=</span> <span class="n">User</span><span class="p">(</span><span class="s2">"Bob"</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+<span class="n">alice</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">)</span>   <span class="c1"># Bob 收到: Hello</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> Alice 不持有 Bob 的引用，所有通信都交给聊天室中介。适合交互规则复杂的多组件协作系统，如 GUI 对话框或聊天服务。</p>
+<h3 id="sec-26">21. 备忘录模式（Memento）</h3>
+<p><strong>一句话：</strong> 保存对象当前状态的快照，之后可以恢复，而不必直接暴露修改内部状态的细节。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Editor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="s2">""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">+=</span> <span class="n">content</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">save</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">text</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">restore</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">snapshot</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="n">snapshot</span>
+
+<span class="n">editor</span> <span class="o">=</span> <span class="n">Editor</span><span class="p">()</span>
+<span class="n">editor</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">)</span>
+<span class="n">snapshot</span> <span class="o">=</span> <span class="n">editor</span><span class="o">.</span><span class="n">save</span><span class="p">()</span>
+<span class="n">editor</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">" World"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">editor</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># Hello World</span>
+<span class="n">editor</span><span class="o">.</span><span class="n">restore</span><span class="p">(</span><span class="n">snapshot</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">editor</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>  <span class="c1"># Hello</span>
+</code></pre></div>
+<p><strong>与命令模式区别：</strong> 命令记录“做过什么操作”，备忘录记录“某个时刻是什么状态”。若状态很大，保存全部快照可能非常耗内存，可以采用增量快照或与操作日志结合。</p>
+<h3 id="sec-27">22. 访问者模式（Visitor）</h3>
+<p><strong>一句话：</strong> 对象结构比较稳定但希望不断增加新操作时，把操作放入独立访问者。</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Circle</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">radius</span> <span class="o">=</span> <span class="n">radius</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">accept</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visitor</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">visitor</span><span class="o">.</span><span class="n">visit_circle</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Rectangle</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="n">width</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">height</span> <span class="o">=</span> <span class="n">height</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">accept</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">visitor</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">visitor</span><span class="o">.</span><span class="n">visit_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">AreaVisitor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_circle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">circle</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mf">3.14</span> <span class="o">*</span> <span class="n">circle</span><span class="o">.</span><span class="n">radius</span> <span class="o">**</span> <span class="mi">2</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit_rectangle</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rectangle</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">rectangle</span><span class="o">.</span><span class="n">width</span> <span class="o">*</span> <span class="n">rectangle</span><span class="o">.</span><span class="n">height</span>
+
+<span class="n">shapes</span> <span class="o">=</span> <span class="p">[</span><span class="n">Circle</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">Rectangle</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="n">shapes</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">accept</span><span class="p">(</span><span class="n">AreaVisitor</span><span class="p">()))</span>  <span class="c1"># 12.56、12</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>accept(visitor)</code> 把自身交给访问者，访问者根据节点具体类型执行相应的 <code>visit_xxx()</code>。新增求周长操作容易，但新增一种图形往往要让所有访问者支持新节点。</p>
+<p><strong>适合：</strong> 编译器 AST、文档结构、稳定类型系统上的多种分析操作。</p>
+<h3 id="sec-28">23. 解释器模式（Interpreter）</h3>
+<p><strong>一句话：</strong> 用表达式对象组成树，让每个节点递归解释和计算自身。</p>
+<figure class="diagram"><svg aria-label="解释器模式表达式树" height="390" role="img" viewbox="0 0 1000 390" width="1000" xmlns="http://www.w3.org/2000/svg"><title>解释器模式表达式树</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="390" rx="16" width="1000"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="500" y="42">解释器模式：把表达式组织成可递归求值的树</text><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="500" y="72">计算 1 + (2 + 3)</text><rect fill="#2563eb" fill-opacity=".085" height="65" rx="12" stroke="#2563eb" stroke-width="1.6" width="196" x="402" y="95"></rect><text font-size="18" font-weight="650" text-anchor="middle" x="500.0" y="133.5">Add</text><rect fill="#0d9488" fill-opacity=".085" height="65" rx="12" stroke="#0d9488" stroke-width="1.6" width="184" x="208" y="205"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="300.0" y="243.5">Number(1)</text><rect fill="#2563eb" fill-opacity=".085" height="65" rx="12" stroke="#2563eb" stroke-width="1.6" width="184" x="614" y="205"></rect><text font-size="17" font-weight="650" text-anchor="middle" x="706.0" y="243.5">Add</text><rect fill="#0d9488" fill-opacity=".085" height="61" rx="12" stroke="#0d9488" stroke-width="1.6" width="175" x="495" y="306"></rect><text font-size="16" font-weight="650" text-anchor="middle" x="582.5" y="342.5">Number(2)</text><rect fill="#0d9488" fill-opacity=".085" height="61" rx="12" stroke="#0d9488" stroke-width="1.6" width="175" x="743" y="306"></rect><text font-size="16" font-weight="650" text-anchor="middle" x="830.5" y="342.5">Number(3)</text><path d="M468 160 L303 195" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M538 160 L706 195" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M668 270 L582 298" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><path d="M745 270 L823 298" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path></svg><figcaption>图 15：表达式 1 + (2 + 3) 被拆成 Add 和 Number 节点，每个节点实现 interpret() 。</figcaption></figure>
+
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">class</span><span class="w"> </span><span class="nc">Number</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">interpret</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Add</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">left</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">right</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">interpret</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">interpret</span><span class="p">()</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">interpret</span><span class="p">()</span>
+
+<span class="n">expression</span> <span class="o">=</span> <span class="n">Add</span><span class="p">(</span><span class="n">Number</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="n">Add</span><span class="p">(</span><span class="n">Number</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">Number</span><span class="p">(</span><span class="mi">3</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">expression</span><span class="o">.</span><span class="n">interpret</span><span class="p">())</span>  <span class="c1"># 6</span>
+</code></pre></div>
+<p><strong>关键机制：</strong> <code>Number</code> 是终结表达式，<code>Add</code> 是由其他表达式组成的非终结表达式。这里直接构建表达式树，并不包含字符串解析器；复杂语言通常应使用成熟的语法分析工具。</p>
+<hr/>
+<h2 id="sec-29">五、最容易混淆的模式：放在一起比较</h2>
+<h3 id="sec-30">5.1 适配器 vs 装饰器 vs 代理 vs 外观</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>主要问题</th>
+<th>对同一个视频模型的应用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适配器</td>
+<td>接口不一致</td>
+<td>让 <code>predict(tokens)</code> 兼容 <code>generate(prompt)</code></td>
+</tr>
+<tr>
+<td>装饰器</td>
+<td>需要附加功能</td>
+<td>增加日志、缓存、计时</td>
+</tr>
+<tr>
+<td>代理</td>
+<td>需要控制访问</td>
+<td>第一次调用才加载权重</td>
+</tr>
+<tr>
+<td>外观</td>
+<td>底层调用太复杂</td>
+<td><code>pipeline.generate(video)</code> 统一多步处理</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判断技巧：</strong> 问“包这一层到底为了什么？”若是转换接口，优先想适配器；若是叠加功能，想装饰器；若是控制访问，想代理；若是简化子系统，想外观。</p>
+<h3 id="sec-31">5.2 策略 vs 模板方法 vs 状态</h3>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>变化来自哪里？</th>
+<th>主要手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>策略</td>
+<td>外部希望切换算法</td>
+<td>组合，注入可替换策略</td>
+</tr>
+<tr>
+<td>模板方法</td>
+<td>固定流程里某些步骤不同</td>
+<td>继承，覆写扩展点</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>对象当前状态变化</td>
+<td>状态对象、合法状态迁移</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>选择 SGD 或 Adam：偏策略。</li>
+<li>一个 Trainer 固定执行“准备 → 训练 → 保存”：偏模板方法。</li>
+<li>作业从 Pending → Running → Completed：偏状态。</li>
+</ul>
+<h3 id="sec-32">5.3 工厂 vs 策略</h3>
+<p>工厂回答的是：<strong>“创建哪个对象？”</strong></p>
+<p>策略回答的是：<strong>“执行哪一种算法？”</strong></p>
+<p>两者可以组合：先通过工厂按配置创建策略，再将策略注入训练器。</p>
+<h3 id="sec-33">5.4 组合 vs 装饰器</h3>
+<p>组合模式通常形成一棵树，一个容器包含多个子节点；装饰器模式通常构成一条嵌套链，一层包装另一层。两者都能保持统一接口，但目标不同。</p>
+<hr/>
+<h2 id="sec-34">六、在实际机器学习项目中如何组合使用？</h2>
+<p>现在把学过的模式应用到一个完整的推理系统：</p>
+<ol>
+<li><strong>外观：</strong> 对外只暴露 <code>pipeline.generate()</code>。</li>
+<li><strong>工厂：</strong> 根据配置构建不同的模型或组件。</li>
+<li><strong>适配器：</strong> 把不同模型的推理调用统一起来。</li>
+<li><strong>代理：</strong> 推迟庞大模型的加载。</li>
+<li><strong>装饰器：</strong> 在模型外添加日志和缓存。</li>
+<li><strong>策略：</strong> 选择不同的采样算法。</li>
+</ol>
+<figure class="diagram"><svg aria-label="综合设计模式推理系统架构" height="560" role="img" viewbox="0 0 1200 560" width="1200" xmlns="http://www.w3.org/2000/svg"><title>综合设计模式推理系统架构</title><defs><marker id="arrow" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#55657a"></path></marker><marker id="arrblue" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"></path></marker><style>text {font-family:'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif;fill:#172334}.muted {fill:#55657a}</style></defs><rect fill="#f8fafc" height="560" rx="16" width="1200"></rect><text fill="#172334" font-size="23" font-weight="700" text-anchor="middle" x="600" y="43">多个设计模式可以组合成一套可扩展的推理系统</text><rect fill="#55657a" fill-opacity=".085" height="72" rx="12" stroke="#55657a" stroke-width="1.6" width="360" x="420" y="80"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="600.0" y="111.0">业务调用方</text><text class="muted" font-size="14" text-anchor="middle" x="600.0" y="137.0">pipeline.generate(video)</text><path d="M600 152 L600 177" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.3"></path><rect fill="#2563eb" fill-opacity=".085" height="70" rx="12" stroke="#2563eb" stroke-width="1.6" width="360" x="420" y="187"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="600.0" y="217.0">InferencePipeline</text><text class="muted" font-size="14" text-anchor="middle" x="600.0" y="243.0">外观模式</text><path d="M600 258 V285 H295 V302" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M600 285 H923 V302" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#7c3aed" fill-opacity=".085" height="68" rx="12" stroke="#7c3aed" stroke-width="1.6" width="380" x="105" y="309"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="295.0" y="338.0">ModelFactory</text><text class="muted" font-size="14" text-anchor="middle" x="295.0" y="364.0">创建模型：工厂模式</text><rect fill="#d97706" fill-opacity=".085" height="68" rx="12" stroke="#d97706" stroke-width="1.6" width="380" x="720" y="309"></rect><text font-size="18" font-weight="700" text-anchor="middle" x="910.0" y="338.0">SamplingStrategy</text><text class="muted" font-size="14" text-anchor="middle" x="910.0" y="364.0">可切换采样算法：策略模式</text><path d="M295 377 V397 H295 V404" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><rect fill="#0d9488" fill-opacity=".085" height="85" rx="12" stroke="#0d9488" stroke-width="1.6" width="236" x="54" y="417"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="172.0" y="454.5">ModelAdapter</text><text class="muted" font-size="14" text-anchor="middle" x="172.0" y="480.5">统一推理接口</text><rect fill="#2563eb" fill-opacity=".085" height="85" rx="12" stroke="#2563eb" stroke-width="1.6" width="238" x="327" y="417"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="446.0" y="454.5">Logging / Cache</text><text class="muted" font-size="14" text-anchor="middle" x="446.0" y="480.5">装饰器包装</text><rect fill="#7c3aed" fill-opacity=".085" height="85" rx="12" stroke="#7c3aed" stroke-width="1.6" width="238" x="603" y="417"></rect><text font-size="17" font-weight="700" text-anchor="middle" x="722.0" y="454.5">LazyModelProxy</text><text class="muted" font-size="14" text-anchor="middle" x="722.0" y="480.5">首次访问才加载</text><path d="M485 344 V400 H172 V408" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M172 458 H316" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><path d="M565 458 H592" fill="none" marker-end="url(#arrow)" stroke="#55657a" stroke-width="2.2"></path><text fill="#55657a" font-size="16" font-weight="400" text-anchor="middle" x="600" y="540">每个模式各司其职：创建、兼容、访问控制、功能扩展、统一入口、算法切换。</text></svg><figcaption>图 16：多个模式可以组合使用。此图说明模块责任划分，不要求每个真实项目都增加这些层。</figcaption></figure>
+
+<p>这里最值得理解的不是类名，而是每个部分负责隔离何种变化：</p>
+<ul>
+<li>模型种类经常变：工厂隔离创建逻辑。</li>
+<li>模型 API 来自不同来源：适配器隔离接口差异。</li>
+<li>推理启动成本高：代理隔离初始化时机。</li>
+<li>日志、缓存属于横切需求：装饰器隔离附加能力。</li>
+<li>采样算法可能替换：策略隔离算法实现。</li>
+<li>业务程序不想了解以上细节：外观隔离整体复杂度。</li>
+</ul>
+<p><strong>重要提醒：</strong> 模式越多不意味着架构越好。如果项目只有一个模型、一个采样函数，并且没有复杂接口差异，直接调用函数通常更合理。</p>
+<hr/>
+<h2 id="sec-35">七、Python 开发中不必照搬 GoF 类图</h2>
+<p>Python 支持函数是一等对象、生成器、模块级状态、鸭子类型和 <code>dataclass</code>。因此很多经典模式都可以简化。</p>
+<table>
+<thead>
+<tr>
+<th>经典模式</th>
+<th>常见 Python 实现方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>策略</td>
+<td>直接传函数或可调用对象</td>
+</tr>
+<tr>
+<td>工厂</td>
+<td>工厂函数、类型注册表</td>
+</tr>
+<tr>
+<td>装饰器</td>
+<td><code>@decorator</code>、类包装</td>
+</tr>
+<tr>
+<td>迭代器</td>
+<td><code>__iter__()</code>、<code>yield</code></td>
+</tr>
+<tr>
+<td>单例</td>
+<td>模块级共享实例</td>
+</tr>
+<tr>
+<td>建造者</td>
+<td>关键字参数、链式方法、<code>dataclass</code></td>
+</tr>
+<tr>
+<td>观察者</td>
+<td>Callback 列表、事件系统</td>
+</tr>
+<tr>
+<td>适配器</td>
+<td>包装类、参数转换函数</td>
+</tr>
+</tbody>
+</table>
+<p>例如简单策略不一定需要抽象基类和多个子类：</p>
+<div class="codewrap"><div class="codetop"><span class="code-lang">PYTHON</span><button class="copy" onclick="copyCode(this)" type="button">复制代码</button></div><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">algorithm</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">algorithm</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+</code></pre></div>
+<p>只要外部算法可以独立替换，设计目的就已经成立。</p>
+<hr/>
+<h2 id="sec-36">八、设计模式选型速查表</h2>
+<table>
+<thead>
+<tr>
+<th>当前遇到的问题</th>
+<th>优先考虑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第三方 API 不兼容</td>
+<td>适配器</td>
+</tr>
+<tr>
+<td>不改原逻辑却要增加日志/缓存</td>
+<td>装饰器</td>
+</tr>
+<tr>
+<td>按需加载或控制访问</td>
+<td>代理</td>
+</tr>
+<tr>
+<td>多个组件调用顺序复杂</td>
+<td>外观</td>
+</tr>
+<tr>
+<td>两个维度需要独立扩展</td>
+<td>桥接</td>
+</tr>
+<tr>
+<td>树形节点需要统一操作</td>
+<td>组合</td>
+</tr>
+<tr>
+<td>大量对象拥有重复属性</td>
+<td>享元</td>
+</tr>
+<tr>
+<td>希望把创建逻辑从业务中移走</td>
+<td>简单工厂 / 工厂方法</td>
+</tr>
+<tr>
+<td>一次创建一套相互匹配的产品</td>
+<td>抽象工厂</td>
+</tr>
+<tr>
+<td>对象要按复杂步骤构建</td>
+<td>建造者</td>
+</tr>
+<tr>
+<td>需要一个约定范围内的共享实例</td>
+<td>单例（谨慎）</td>
+</tr>
+<tr>
+<td>根据模板复制对象</td>
+<td>原型</td>
+</tr>
+<tr>
+<td>希望动态切换不同算法</td>
+<td>策略</td>
+</tr>
+<tr>
+<td>一个事件通知多个监听者</td>
+<td>观察者</td>
+</tr>
+<tr>
+<td>主流程固定，个别步骤可变</td>
+<td>模板方法</td>
+</tr>
+<tr>
+<td>操作要记录、排队、撤销</td>
+<td>命令</td>
+</tr>
+<tr>
+<td>不同状态下行为不同</td>
+<td>状态</td>
+</tr>
+<tr>
+<td>请求经过顺序处理的关卡</td>
+<td>责任链</td>
+</tr>
+<tr>
+<td>集合需要统一遍历</td>
+<td>迭代器</td>
+</tr>
+<tr>
+<td>多个对象交互过于复杂</td>
+<td>中介者</td>
+</tr>
+<tr>
+<td>保存 / 恢复内部状态</td>
+<td>备忘录</td>
+</tr>
+<tr>
+<td>稳定结构上不断添加新操作</td>
+<td>访问者</td>
+</tr>
+<tr>
+<td>自定义简单表达式语言</td>
+<td>解释器</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="sec-37">九、真正重要的设计原则</h2>
+<p><strong>（1）优先组合，而不是无意义地增加继承层级。</strong> 策略、装饰器、适配器都展示了如何用组合隔离变化。但如果存在稳定的“是一种”关系，继承仍然有价值。</p>
+<p><strong>（2）面向接口，而不是紧耦合具体实现。</strong> <code>run_model(model)</code> 只依赖模型满足的调用约定，不应无故依赖特定模型的全部内部结构。</p>
+<p><strong>（3）对扩展开放，对修改关闭。</strong> 新增算法、监听者、装饰层时，尽量不破坏已有模块。注意，这不是“永远不能修改代码”的绝对规则。</p>
+<p><strong>（4）单一职责。</strong> 训练器应聚焦训练逻辑；日志、缓存、接口转换可以在需求复杂时交给专门组件。切勿为了拆分而制造过多无意义的类。</p>
+<h2 id="sec-38">十、推荐学习路线</h2>
+<p><strong>第一阶段（优先）：</strong> 适配器 → 装饰器 → 工厂方法 → 策略 → 观察者 → 模板方法。</p>
+<p><strong>第二阶段（框架源码）：</strong> 代理 → 外观 → 组合 → 责任链 → 状态 → 迭代器。</p>
+<p><strong>第三阶段（复杂系统）：</strong> 抽象工厂、建造者、单例、原型、桥接、享元、命令、中介者、备忘录、访问者、解释器。</p>
+<h2 id="sec-39">十一、总结</h2>
+<p>23 种设计模式并不是必须同时使用的“模板工具箱”。更有价值的训练是阅读源码时反复追问：</p>
+<ol>
+<li><strong>这个类为什么存在？</strong> 它隔离了什么变化？</li>
+<li><strong>如果拿掉它，哪些调用方会受到影响？</strong></li>
+<li><strong>以后新增一个需求时，应该扩展哪里，还是必须到处修改？</strong></li>
+</ol>
+<p>当我们能够回答这些问题，就逐渐从“记住设计模式的名字”走向“理解软件为什么这样设计”。</p>
+<blockquote>
+<p><strong>最终原则：模式应该让软件更清晰、更稳定、更容易扩展；如果引入一个模式反而让简单问题变复杂，就应该考虑更直接的方案。</strong></p>
+</blockquote>
+<div class="footer">本博客的图示为真实 SVG 矢量图，放大后仍清晰；可在浏览器中离线打开阅读。</div></article></main></div>
+<script>
+function copyCode(button){const text=button.closest('.codewrap').querySelector('code').innerText; navigator.clipboard.writeText(text).then(()=>{const old=button.textContent;button.textContent='已复制';setTimeout(()=>button.textContent=old,1300)}).catch(()=>{button.textContent='请手动复制'})}
+function updateProgress(){const el=document.documentElement;const max=el.scrollHeight-el.clientHeight;document.getElementById('progress').style.width=(max>0?(el.scrollTop/max*100):0)+'%'}
+window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+const links=[...document.querySelectorAll('.sidebar a')];const observer=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting);if(!visible.length)return;const id=visible[0].target.id;links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));},{rootMargin:'-10% 0px -75% 0px'});document.querySelectorAll('.article h2,.article h3').forEach(h=>observer.observe(h));
+</script></body></html>

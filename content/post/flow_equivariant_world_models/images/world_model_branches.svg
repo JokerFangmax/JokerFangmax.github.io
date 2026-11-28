@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" role="img" aria-labelledby="title desc">
+<title id="title">背景与交互分工的世界模型建议架构</title>
+<desc id="desc">观测融合到静态背景、外生动态与交互状态。动作分别驱动位姿预测和交互动力学。背景几何供动态分支使用，最终通过遮挡感知的读出和解码生成未来观测。</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#60738e" stroke-width="1.5" /></marker></defs>
+<rect width="1200" height="880" rx="20" fill="#f7f9fc" />
+<text class="title" x="42" y="55" font-family="sans-serif" fill="#172b4d" font-size="32" font-weight="700">让几何对齐、外部运动与动作交互各有职责</text>
+<text class="small" x="42" y="91" font-family="sans-serif" fill="#52647c" font-size="20">面向机器人背景建模的建议架构，并非 FloWM 原论文的完整实现</text>
+<rect x="38" y="123" width="1124" height="84" rx="14" fill="white" stroke="#cbd5e1" />
+<text class="head" text-anchor="middle" x="600" y="158" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">当前观测与已有记忆</text>
+<text class="body" text-anchor="middle" x="600" y="188" font-family="sans-serif" fill="#172b4d" font-size="22">编码、可见性判断、可信度估计与分区融合</text>
+<path class="arrow" d="M220 207V261" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" /><path class="arrow" d="M600 207V261" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" /><path class="arrow" d="M980 207V261" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<rect x="38" y="264" width="348" height="194" rx="15" fill="#eff6ff" stroke="#93c5fd" />
+<rect x="426" y="264" width="348" height="194" rx="15" fill="#ecfdf5" stroke="#6ee7b7" />
+<rect x="814" y="264" width="348" height="194" rx="15" fill="#fff7ed" stroke="#fdba74" />
+<text class="head" x="62" y="306" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">静态背景 B</text><text class="body" x="62" y="348" font-family="sans-serif" fill="#172b4d" font-size="22">世界坐标中保持静止</text><text class="body" x="62" y="385" font-family="sans-serif" fill="#172b4d" font-size="22">持久记忆与几何约束</text><text class="small" x="62" y="425" font-family="sans-serif" fill="#52647c" font-size="20">起步配置：仅零速度通道</text>
+<text class="head" x="450" y="306" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">外生动态 E</text><text class="body" x="450" y="348" font-family="sans-serif" fill="#172b4d" font-size="22">按自身动力学演化</text><text class="body" x="450" y="385" font-family="sans-serif" fill="#172b4d" font-size="22">离屏时继续预测</text><text class="small" x="450" y="425" font-family="sans-serif" fill="#52647c" font-size="20">规则运动：flow + 残差</text>
+<text class="head" x="838" y="306" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">交互状态 I</text><text class="body" x="838" y="348" font-family="sans-serif" fill="#172b4d" font-size="22">读取背景与外部状态</text><text class="body" x="838" y="385" font-family="sans-serif" fill="#172b4d" font-size="22">预测接触与动作后果</text><text class="small" x="838" y="425" font-family="sans-serif" fill="#52647c" font-size="20">action-conditioned dynamics</text>
+<path class="arrow" d="M150 458V488H900V458" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<path class="arrow" d="M540 488V458" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<rect x="248" y="475" width="270" height="28" fill="#f7f9fc" /><text class="small" x="256" y="496" font-family="sans-serif" fill="#52647c" font-size="20">背景提供碰撞与支撑几何</text>
+<path class="arrow" d="M220 458V620" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" /><path class="arrow" d="M600 458V620" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<path class="arrow" d="M980 458V620" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<rect x="660" y="524" width="160" height="62" rx="12" fill="white" stroke="#94a3b8" />
+<text class="head" text-anchor="middle" x="740" y="564" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">动作 a</text>
+<rect x="324" y="524" width="240" height="62" rx="12" fill="white" stroke="#94a3b8" />
+<text class="head" text-anchor="middle" x="444" y="564" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">相机位姿预测</text>
+<path class="arrow" d="M660 555H564" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<path class="arrow" d="M820 555H1104V458" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<path class="arrow" d="M444 586V620" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<rect x="38" y="622" width="1124" height="110" rx="15" fill="#eef2ff" stroke="#a5b4fc" />
+<text class="head" text-anchor="middle" x="600" y="660" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">按下一时刻的相机位姿读取与合成</text>
+<text class="body" text-anchor="middle" x="600" y="697" font-family="sans-serif" fill="#172b4d" font-size="22">参考系变换 / 投影 + 深度与遮挡 + 未知区域补全</text>
+<path class="arrow" d="M600 732V770" stroke="#60738e" stroke-width="2.5" fill="none" marker-end="url(#a)" />
+<rect x="272" y="773" width="656" height="64" rx="12" fill="white" stroke="#94a3b8" />
+<text class="head" text-anchor="middle" x="600" y="814" font-family="sans-serif" fill="#172b4d" font-size="25" font-weight="650">未来观测或供规划使用的预测表征</text>
+<text class="small" x="42" y="865" font-family="sans-serif" fill="#52647c" font-size="20">背景不受动作直接改变，仍可能因相机运动而改变图像，并影响交互对象的动力学。</text>
+</svg>
