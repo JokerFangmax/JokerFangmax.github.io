@@ -1,7 +1,5 @@
 {{ if eq .Type "post" }}
 <script type="module">
-  import { Transformer } from 'https://cdn.jsdelivr.net/npm/markmap-lib@0.18.12/+esm';
-  import { Markmap } from 'https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/+esm';
 
   const shell = document.querySelector('.js-post-markmap-shell');
   const svg = document.querySelector('.js-post-markmap');
@@ -25,6 +23,8 @@
 
   const escapeMarkdown = (value) =>
     value.replace(/([\[\]\(\)])/g, '\\$1').trim();
+
+  const escapeHTML = (value) => value.replace(/[&<>"']/g, (ch) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 
   const cleanHeadingText = (heading) => (heading?.textContent || '').replace(/\s+/g, ' ').trim();
 
@@ -113,6 +113,8 @@
     });
   }
 
+  async function renderPostMindmap() {
+    try {
   if (shell && svg && article) {
     const title = shell.dataset.title || document.title || 'Mindmap';
     const headings = Array.from(article.querySelectorAll('h2, h3, h4')).filter(shouldIncludeHeading);
@@ -130,6 +132,10 @@
         markdownLines.push(`${prefix} [${label}](#${heading.id})`);
       });
 
+      const [{ Transformer }, { Markmap }] = await Promise.all([
+        import('https://cdn.jsdelivr.net/npm/markmap-lib@0.18.12/+esm'),
+        import('https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/+esm')
+      ]);
       const transformer = new Transformer();
       const { root } = transformer.transform(markdownLines.join('\n'));
 
@@ -155,6 +161,13 @@
     }
   }
 
+    } catch (error) {
+      if (shell) shell.classList.add("is-hidden");
+      console.warn("Mindmap unavailable; article navigation remains usable.", error);
+    }
+  }
+  renderPostMindmap();
+
   if (article && sectionNavList) {
     const navHeadings = Array.from(article.querySelectorAll('h2, h3, h4')).filter(shouldIncludeHeading);
     navHeadings.forEach((heading) => {
@@ -165,7 +178,7 @@
       .map((heading) => {
         const level = inferHeadingLevel(heading);
         const label = cleanHeadingText(heading);
-        return `<a class="post-section-nav-item" data-level="${level}" href="#${heading.id}"><span class="post-section-nav-bullet"></span><span>${label}</span></a>`;
+        return `<a class="post-section-nav-item" data-level="${level}" href="#${escapeHTML(heading.id)}"><span class="post-section-nav-bullet"></span><span>${escapeHTML(label)}</span></a>`;
       })
       .join('');
 

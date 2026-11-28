@@ -1,0 +1,6 @@
+{{- /* Escape TeX for HTML so inequalities never become HTML tags. */ -}}
+{{- if eq .Type "block" -}}
+<div class="math-display">$${{- .Inner | htmlEscape | safeHTML -}}$$</div>
+{{- else -}}
+<span class="math-inline">${{- .Inner | htmlEscape | safeHTML -}}$</span>
+{{- end -}}

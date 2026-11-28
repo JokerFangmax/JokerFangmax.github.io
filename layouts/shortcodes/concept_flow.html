@@ -1,0 +1,13 @@
+<figure class="concept-flow" aria-label="{{ .Get "title" }}">
+  <figcaption>{{ .Get "title" }}</figcaption>
+  <ol>
+    {{- range split (trim .Inner "\n\r ") "\n" -}}
+      {{- $parts := split . " | " -}}
+      {{- if eq (len $parts) 2 -}}
+      <li><strong>{{ index $parts 0 }}</strong><span>{{ index $parts 1 }}</span></li>
+      {{- else -}}
+        {{- errorf "concept_flow requires label | explanation at %s" $.Position -}}
+      {{- end -}}
+    {{- end -}}
+  </ol>
+</figure>

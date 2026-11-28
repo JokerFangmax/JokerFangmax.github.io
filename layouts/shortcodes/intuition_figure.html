@@ -1,0 +1,12 @@
+{{- $key := .Get "key" -}}
+{{- $meta := index site.Data.intuition_figures $key -}}
+{{- if not $meta -}}{{ errorf "Unknown intuition figure %q at %s" $key .Position }}{{- end -}}
+{{- $src := printf "images/intuition/%s.svg" $key | relURL -}}
+<figure class="intuition-figure">
+  <div class="intuition-figure-scroll" tabindex="0" role="region" aria-label="{{ $meta.title }}，小屏可横向滚动">
+    <a href="{{ $src }}" target="_blank" rel="noopener" aria-label="放大查看：{{ $meta.title }}">
+      <img src="{{ $src }}" alt="{{ $meta.description }}" width="{{ $meta.width }}" height="{{ $meta.height }}" loading="lazy" decoding="async">
+    </a>
+  </div>
+  <figcaption><strong>{{ $meta.title }}</strong> · <a href="{{ $src }}" target="_blank" rel="noopener">查看大图</a><div>{{ .Inner | markdownify }}</div></figcaption>
+</figure>

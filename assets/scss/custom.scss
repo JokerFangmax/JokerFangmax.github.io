@@ -130,3 +130,48 @@
     color: rgba(255, 255, 255, 0.72);
   }
 }
+
+/* Diagrams remain readable without JavaScript and stack on narrow screens. */
+.article-style .concept-flow {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #91a9c4;
+  border-radius: .6rem;
+  background: rgba(90, 140, 200, .06);
+  figcaption { margin: 0 0 .8rem; font-weight: 700; color: inherit; text-align: left; }
+  ol { display: flex; gap: 1.6rem; padding: 0; margin: 0; list-style: none; }
+  li { position: relative; flex: 1; min-width: 0; padding: .7rem; border: 1px solid #91a9c4; border-radius: .4rem; }
+  li + li::before { content: '→'; position: absolute; left: -1.4rem; top: .7rem; }
+  strong, span { display: block; }
+  span { margin-top: .4rem; font-size: .9em; line-height: 1.65; }
+}
+.article-style .math-display, .article-style mjx-container[display="true"] {
+  max-width: 100%; overflow-x: auto; overflow-y: hidden;
+}
+.article-style table { display: block; max-width: 100%; overflow-x: auto; }
+@media (max-width: 768px) {
+  .article-style .concept-flow ol { flex-direction: column; }
+  .article-style .concept-flow li + li::before { content: '↓'; left: .7rem; top: -1.6rem; }
+  .post-layout-aside .post-section-nav-list { max-height: 25vh; }
+  .post-layout-aside .post-markmap-canvas { height: 220px; }
+}
+
+/* Original explanatory figures: preserve labels on mobile without page overflow. */
+.article-style .intuition-figure {
+  margin: 1.8rem 0 2rem;
+  border: 1px solid #ccd8e3;
+  border-radius: .65rem;
+  overflow: hidden;
+  .intuition-figure-scroll { overflow-x: auto; background: #fbfcfe; }
+  .intuition-figure-scroll:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
+  .intuition-figure-scroll > a { display: block; min-width: 640px; }
+  img { display: block; width: 100%; max-width: none; height: auto; margin: 0; }
+  figcaption { padding: .8rem 1rem; margin: 0; text-align: left; font-size: .88rem; line-height: 1.7; color: inherit; }
+  figcaption p { font-size: inherit; margin: .35rem 0 0; }
+  figcaption > a { white-space: nowrap; }
+}
+.dark .article-style .intuition-figure { border-color: #52677c; background: rgba(255,255,255,.04); }
+@media print {
+  .article-style .intuition-figure .intuition-figure-scroll > a { min-width: 0; }
+  .article-style .intuition-figure { break-inside: avoid; }
+}
