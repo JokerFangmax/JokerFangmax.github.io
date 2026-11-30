@@ -10,7 +10,7 @@ authors:
 superuser: true
 
 # Role/position
-role: First Year Master's Student
+role: Second Year Master's Student
 
 # Organizations/Affiliations
 organizations:
@@ -36,6 +36,18 @@ education:
   - course: Bachelor in Computer Science & Technology
     institution: Tsinghua University
     year: 2021.9-2025.7
+
+# Internship experience shown alongside Interests and Education on wide screens.
+# Add a period (for example, "2024.6-2024.9") when dates are available.
+internships:
+- company: Microsoft Research Asia
+  team: Multimedia Innovation Group
+  period: ""
+  description: 3D digital human head generation.
+- company: Microsoft Research Asia
+  team: Engineering Foundation Group
+  period: ""
+  description: Interdisciplinary research in geological science.
 
 # Social/Academic Networking
 # For available icons, see: https://sourcethemes.com/academic/docs/page-builder/#icons

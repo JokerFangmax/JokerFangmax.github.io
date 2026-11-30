@@ -1,3 +1,95 @@
+// Keep the profile compact and let the homepage use the available screen width.
+.wg-about {
+  .about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .about-profile,
+  .about-content,
+  .about-detail {
+    min-width: 0;
+  }
+
+  .about-profile #profile {
+    padding: 0 0 1rem;
+  }
+
+  .about-profile .avatar {
+    width: 240px;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .about-content > p {
+    max-width: 88ch;
+  }
+
+  .about-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .about-detail h3 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .wg-about .about-details {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .wg-about .about-internships {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 992px) {
+  .home-section > .container {
+    width: 94%;
+    max-width: 1800px;
+  }
+
+  .wg-about .about-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 3vw;
+  }
+}
+
+@media (min-width: 1200px) {
+  .wg-about .about-details {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1.35fr);
+  }
+
+  .wg-about .about-internships {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .wg-about .about-profile .avatar {
+    width: 200px;
+  }
+}
+
+ul.ul-internships {
+  li + li {
+    margin-top: 0.85rem;
+  }
+
+  li .description p.internship-summary {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+  }
+}
+
 .post-categories-page {
   .post-category-nav {
     display: flex;

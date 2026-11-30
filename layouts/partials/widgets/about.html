@@ -21,8 +21,8 @@
 {{ $avatar_shape := site.Params.avatar.shape | default "circle" }}
 
 <!-- About widget -->
-<div class="row">
-  <div class="col-12 col-lg-4">
+<div class="about-layout">
+  <div class="about-profile">
     <div id="profile">
 
       {{ if site.Params.avatar.gravatar }}
@@ -70,16 +70,16 @@
 
     </div>
   </div>
-  <div class="col-12 col-lg-8">
+  <div class="about-content">
 
     {{ if and $page.Params.widget $page.Title }}<h1>{{ $page.Title | markdownify | emojify }}</h1>{{ end }}
 
     {{ $person_page.Content }}
 
-    <div class="row">
+    <div class="about-details">
 
       {{ with $person.interests }}
-      <div class="col-md-5">
+      <div class="about-detail">
         <h3>{{ i18n "interests" | markdownify }}</h3>
         <ul class="ul-interests">
           {{ range . }}
@@ -90,7 +90,7 @@
       {{ end }}
 
       {{ with $person.education }}
-      <div class="col-md-7">
+      <div class="about-detail">
         <h3>{{ i18n "education" | markdownify }}</h3>
         <ul class="ul-edu fa-ul">
           {{ range .courses }}
@@ -104,6 +104,24 @@
           {{ end }}
         </ul>
       </div>
+      {{ end }}
+
+      {{ with $person.internships }}
+      <section class="about-detail about-internships" aria-labelledby="about-internships-heading">
+        <h3 id="about-internships-heading">Internship Experience</h3>
+        <ul class="ul-edu ul-internships fa-ul">
+          {{ range . }}
+          <li>
+            <i class="fa-li fas fa-briefcase" aria-hidden="true"></i>
+            <div class="description">
+              <p class="course">{{ .company }}{{ with .period }}, {{ . }}{{ end }}</p>
+              {{ with .team }}<p class="institution">{{ . }}</p>{{ end }}
+              {{ with .description }}<p class="internship-summary">{{ . }}</p>{{ end }}
+            </div>
+          </li>
+          {{ end }}
+        </ul>
+      </section>
       {{ end }}
 
     </div>
